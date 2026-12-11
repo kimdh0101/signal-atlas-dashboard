@@ -25,6 +25,29 @@ MAX_TRIES = 3  # 제안서: 추가 검색은 후보당 3회까지
 
 pack = json.loads((DATA / "workpack.json").read_text(encoding="utf8"))
 cards = pack["cards"]
+
+
+def merge_extra_evidence():
+    """public/data/추가_단계근거.csv 에서 '확인'된 줄만 합친다 (src/lib/extraEvidence.ts 와 같은 규칙)."""
+    import csv
+    f = DATA / "추가_단계근거.csv"
+    if not f.exists():
+        return
+    allowed = {"계획·전망", "기술화·실증", "사업화·현장 운영", "산업화·확산"}
+    with f.open(encoding="utf-8-sig", newline="") as fh:
+        for r in csv.DictReader(fh):
+            g = lambda k: (r.get(k) or "").strip()
+            if g("확인") not in {"확인", "o", "O", "✔", "y", "Y", "yes"} or not g("원문_링크").startswith("http") \
+                    or not g("근거_문장") or g("근거_문장").startswith("(") or g("단계") not in allowed \
+                    or not re.match(r"^\d{4}-\d{2}", g("날짜")):
+                continue
+            for c in cards:
+                if c["concept"] == g("기술"):
+                    c["stage_evidence"].append({"stage": g("단계"), "action": g("행동"), "claim": g("근거_문장"), "date": g("날짜"),
+                                                "publisher": g("발표_주체"), "url": g("원문_링크"), "added": True})
+
+
+merge_extra_evidence()
 def doc_sources(card):
     """sources 에 섞인 '위키 조회수'(pageviews)는 문서가 아니므로 뺀다."""
     return [(k, s) for k, s in card["sources"].items() if "actors" in s]

@@ -50,11 +50,11 @@ export default function CandidateDetail({ d, viewer = false }: { d: AtlasData; v
           <p className="note">다음에 필요한 근거: <b>{c.next_evidence_needed || "—"}</b></p>
         </Panel>
       </div>
-      <Panel title="단계 근거" sub="원문 링크가 붙은 근거만 단계 판정에 씁니다.">
+      <Panel title="단계 근거" sub="원문 링크가 붙은 근거만 단계 판정에 씁니다. '분석자 확인'은 사람이 원문을 열어 확인하고 추가한 근거입니다.">
         <table className="tbl"><thead><tr><th>날짜</th><th>단계</th><th>행동</th><th>내용</th><th>발표 주체</th></tr></thead>
           <tbody>{c.stage_evidence.map((s, i) => (
             <tr key={i}><td>{s.date}</td><td><Badge>{s.stage}</Badge></td><td>{s.action}</td><td>{s.claim}</td>
-              <td><a href={s.url} target="_blank" rel="noreferrer">{s.publisher} ↗</a></td></tr>
+              <td><a href={s.url} target="_blank" rel="noreferrer">{s.publisher} ↗</a>{s.added ? <><br /><Badge tone="info">분석자 확인{s.checked_by ? ` · ${String(s.checked_by)}` : ""}</Badge></> : null}</td></tr>
           ))}</tbody></table>
         {!c.stage_evidence.length && <p className="note">단계 근거가 아직 없습니다. 이 후보는 '언급' 수준으로만 전달합니다.</p>}
       </Panel>

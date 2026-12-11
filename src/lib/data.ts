@@ -1,5 +1,6 @@
 import { supabase } from "./supabase";
 import type { AtlasData, CandidateCases, Mock, Workpack } from "./types";
+import { EXTRA_FILE, mergeExtra, readExtra } from "./extraEvidence";
 
 const TIMEOUT_MS = 6000; // Supabase 무료 프로젝트가 잠들어 있으면 오래 걸린다 → 6초 뒤 정적 파일로
 
@@ -18,12 +19,23 @@ async function fromSupabase(): Promise<AtlasData> {
   return { mock: by.mock as Mock, pack: by.workpack as Workpack, cand: by.candidates as CandidateCases, source: "supabase" };
 }
 
+/** 분석자가 확인한 추가 단계 근거를 합친다 (파일이 없거나 비어 있으면 그대로) */
+async function withExtra(d: AtlasData): Promise<AtlasData> {
+  try {
+    const r = await fetch(`${import.meta.env.BASE_URL}data/${encodeURIComponent(EXTRA_FILE)}`);
+    if (!r.ok) return d;
+    const { rows } = readExtra(await r.text());
+    return rows.length ? { ...d, pack: { ...d.pack, cards: mergeExtra(d.pack.cards, rows) } } : d;
+  } catch { return d; }
+}
+
 let cache: Promise<AtlasData> | null = null;
 export function loadAtlas(): Promise<AtlasData> {
   if (!cache) {
-    cache = supabase
+    const base = supabase
       ? fromSupabase().catch((e) => { console.warn("[atlas] Supabase 읽기 실패, 정적 파일 사용:", e.message); return fromStatic(); })
       : fromStatic();
+    cache = base.then(withExtra);
   }
   return cache;
 }
