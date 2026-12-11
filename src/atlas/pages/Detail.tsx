@@ -7,6 +7,7 @@ import { REVIEW_KEY, saveLS, setS, useS } from "../store";
 import { usePageHead } from "../Shell";
 import { labelFor } from "./Overview";
 import type { Card, CaseEvidence } from "../../lib/types";
+import { saveDecision } from "../../lib/data";
 
 const SECURITY = "AI 에이전트 보안";
 
@@ -126,6 +127,7 @@ function CandidateDetail({ ctx }: { ctx: Ctx }) {
     if (!canConfirm) return;
     const next = { ...s.approved, [c.concept]: !s.approved[c.concept] };
     if (saveLS(REVIEW_KEY, next)) setS({ approved: next }); else setNote("브라우저에서 저장을 허용해야 확정을 기록할 수 있습니다.");
+    saveDecision({ target: `card:${c.concept}`, kind: "publish", verdict: next[c.concept] ? "확정" : "확정 취소" });
   };
   const ppste: [string, string | undefined][] = i === 12 ? [] : [["목적", c.pst?.PURPOSE?.[0]], ["문제", c.pst?.PROBLEM?.[0]], ["해결·기술", [c.pst?.SOLUTION?.[0], c.concept].filter(Boolean).join(" · ")], ["기술 역할 변화", a.stage]];
   const cs = ctx.cases?.[c.concept];

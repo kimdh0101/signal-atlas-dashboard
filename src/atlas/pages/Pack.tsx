@@ -5,6 +5,7 @@ import { nf, type Any, type Ctx } from "../core";
 import { Choices, SafeLink, Tile, toast } from "../parts";
 import { HUMAN_KEY, saveLS, setS, useS } from "../store";
 import { Proof } from "./Detail";
+import { saveDecision } from "../../lib/data";
 
 export function Field({ ctx }: { ctx: Ctx }) {
   const s = useS(), pack = ctx.pack as Any, p = pack.kisti.seeds[s.seed], terms: Any[] = pack.kisti.next_terms[p.kisti_technology] || [];
@@ -62,7 +63,12 @@ export function Review({ ctx }: { ctx: Ctx }) {
   const rows = (pack.reviews as Any[][]).map((r, id) => ({ r, id })).filter(({ r }) => (!card || urls!.has(r[5]) || r.slice(1, 5).some((v) => String(v).toLowerCase().includes(card.concept.toLowerCase())))
     && (s.group === "전체" || r[0] === s.group) && (s.grade === "전체" || r[2] === s.grade));
   const pages = Math.max(1, Math.ceil(rows.length / 8)), page = Math.min(s.page, pages - 1);
-  const decide = (id: number, v: string) => { const decisions = { ...s.decisions, [id]: v }; setS({ decisions }); if (!saveLS(HUMAN_KEY, decisions)) toast("이 브라우저에서는 저장할 수 없습니다."); };
+  const decide = (id: number, v: string) => {
+    const decisions = { ...s.decisions, [id]: v }; setS({ decisions });
+    if (!saveLS(HUMAN_KEY, decisions)) toast("이 브라우저에서는 저장할 수 없습니다.");
+    // 우리 추가: 분석자 로그인 상태면 Supabase decisions 표에도 기록
+    saveDecision({ target: `review:${id}`, kind: "evidence", verdict: v }).then((where) => { if (where === "supabase") toast("DB에 기록했습니다."); });
+  };
   return (
     <Tile title="근거 검토">
       {card && <p><b>{card.concept}</b> · 카드의 원문 URL이 일치하거나 검수표에 후보명이 직접 등장한 기록입니다. <Link to={`/detail/${i}`}>후보 상세</Link> · <Link to="/review">전체 검토 기록</Link></p>}

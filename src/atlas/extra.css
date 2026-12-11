@@ -13,3 +13,8 @@
 .case-evidence .verdict-why { margin: 2px 0 0; font-size: 12.5px; }
 .verdict { display: inline-grid; place-items: center; min-width: 20px; padding: 0 6px; border-radius: 6px; font-size: 12px; }
 .verdict.v-o { background: var(--ok-2); color: var(--ok); } .verdict.v-x { background: var(--warn-2); color: var(--warn); } .verdict.v-m { background: var(--gap-2); color: var(--sub); }
+
+/* 분석자 로그인 (Supabase 연결 시 사이드바 아래) */
+.side-foot .login { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; font-size: 11px; }
+.side-foot .login input { padding: 5px 7px; border: 1px solid var(--line); border-radius: 6px; font: inherit; background: var(--surface); color: inherit; }
+.side-foot .login .err { color: #b42318; }

@@ -1,6 +1,7 @@
 // 탐지 절차 공용 조각 (목업 flowLink · flowContent · agentRobot · flowHistory)
 import { useState, type ReactNode } from "react";
 import { isUrl, type Any, type Ctx } from "./core";
+import { saveDecision } from "../lib/data";
 
 export const FLOW_HISTORY_KEY = "hj-candidate-review-v1";
 export interface FlowRecord { term: string; choice: string; reason: string; date: string }
@@ -47,6 +48,7 @@ function FlowVerdict({ c, onSaved }: { c: Any; onSaved?: () => void }) {
     try {
       localStorage.setItem(FLOW_HISTORY_KEY, JSON.stringify([...flowHistory, record]));
       flowHistory.push(record); setReason(""); setMsg("이 브라우저에 저장했습니다."); bump((n) => n + 1); onSaved?.();
+      saveDecision({ target: `flow:${c.term}`, kind: "flow", verdict: choice, note: record.reason }).then((w) => { if (w === "supabase") setMsg("이 브라우저와 DB에 저장했습니다."); });
     } catch { setMsg("브라우저 저장소를 사용할 수 없습니다."); }
   };
   const mine = flowHistory.filter((h) => h.term === c.term).slice(-5).reverse();
