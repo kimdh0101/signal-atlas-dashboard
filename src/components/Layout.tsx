@@ -30,6 +30,7 @@ export default function Layout({ data, children }: { data: AtlasData | null; chi
         <div className="side-foot lbl">
           <div className="side-meta">
             <span>관측 기간</span><b>2021.11 – 2026.11</b>
+            <span>업데이트</span><b>{__BUILD_DATE__}</b>
             <span>자료 출처</span><b>{data ? (data.source === "supabase" ? "Supabase" : "정적 파일") : "…"}</b>
           </div>
           {supabase ? <LoginBox /> : <p className="mock-note">Supabase 미연결: 분석자 결정은 이 브라우저에만 저장됩니다.</p>}

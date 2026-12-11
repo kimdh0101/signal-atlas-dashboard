@@ -25,6 +25,7 @@ export default function About({ d }: { d: AtlasData }) {
         <div className="stat"><span>자동 공개 기준 통과</span><b>{pass}개</b></div>
       </div>
       <Link to="/m" className="btn primary block">직접 물어보기 →</Link>
+      <p className="note" style={{ textAlign: "center" }}>업데이트 {__BUILD_DATE__}</p>
     </>
   );
 }
