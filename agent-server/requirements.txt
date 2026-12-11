@@ -1,0 +1,5 @@
+fastapi>=0.110
+uvicorn>=0.29
+pydantic>=2
+# LLM_MODE=openai 일 때만
+# openai>=1.30

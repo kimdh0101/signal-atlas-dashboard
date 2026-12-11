@@ -1,0 +1,97 @@
+# 시그널 아틀라스 대시보드
+
+KISTI "에이전트 기반 미래기술 탐지·분석" 공모전 발표용 대시보드입니다.
+React(Vite) + 서버리스 정적 배포 + Supabase 무료 플랜. 에이전트는 GPU 없이 규칙 기반으로 돕니다.
+
+## 구조
+
+```
+signal-atlas-dashboard/
+├─ src/                 React 화면 11개 (src/pages)
+│  └─ lib/              데이터 계층(data.ts), Supabase 연결, 표현 상한·공개 기준 규칙, 규칙 기반 답변
+├─ public/data/         목업에서 꺼낸 JSON (workpack, candidates, mock)
+├─ public/pst-network.html  3D PST 네트워크 (목업에 들어 있던 독립 문서)
+├─ scripts/build_data.py    목업 HTML → public/data/*.json
+├─ scripts/seed.mjs         public/data → Supabase datasets 테이블
+├─ supabase/schema.sql      테이블·권한·검색 3회 제한
+├─ agent-server/            조사·전달 에이전트 (FastAPI)
+└─ api/                     Vercel 서버리스 함수 자리
+```
+
+## 화면
+
+| 메뉴 | 경로 | 내용 |
+|---|---|---|
+| 후보 현황 | `#/overview` | 34개 후보 카드, 공개 기준·표현 상한 |
+| 후보 상세 | `#/overview/:번호` | 공개 기준 판정, 근거 단계, 출처별 관측, 출처 이동, PPSTE |
+| 미래 기술 탐지 | `#/candidates` | 탐지 경로 A·B·C, 월별 추이, 과거 시점 시험 |
+| 예측 이후의 현장 | `#/field` | 기관 예측 기술의 이후 추적 (사례 D) |
+| 신호 발견 지도 | `#/map` | 개념 × 출처 히트맵, 연결 카드 |
+| PST 네트워크 | `#/pst?node=번호` | 3D 네트워크 |
+| 물어보기 | `#/ask` | 대상별 답변(학생·시민·정책 담당자), 인용, 연결 |
+| 근거 심사대 | `#/review` | 에이전트 1차 판정 215건을 사람이 채택·보류·제외 |
+| 시점 재생실 | `#/replay` | 그 시점에 알 수 있던 근거와 판정 |
+| 다음 조사 작업대 | `#/tasks` | 추가 검색(후보당 3회), 에이전트 행동 기록 |
+| 방법론·검증 기록 | `#/method` | 자료, 처리 단계, 검증 수치 |
+
+## 관람 모드 (QR 접속용 휴대폰 화면)
+
+주소 뒤에 `#/m`을 붙이면 관람 모드가 열려요. 휴대폰으로 첫 화면에 들어와도 자동으로 관람 모드로 바뀌어요.
+
+| 탭 | 경로 | 내용 |
+|---|---|---|
+| 물어보기 | `#/m` | 첫 화면. 예시 질문 버튼, 대상 선택, 근거가 붙은 답변 |
+| 기술 후보 | `#/m/c` | 34개 후보 카드 → 상세(공개 기준, 표현 상한, 근거, 출처) |
+| 시점 재생 | `#/m/replay` | 시점 슬라이더 |
+| 소개 | `#/m/about` | 시그널 아틀라스 한 장 요약 |
+
+- 분석자 기능(근거 심사, 공개 승인, PST 네트워크 이동)은 보이지 않아요.
+- 물어보기는 서버를 거치지 않고 브라우저에서 규칙 기반으로 답해요. 그래서 여러 명이 동시에 접속해도 서버 부담이 없어요.
+- 발표자 화면 오른쪽 위의 **📱 관람 모드** 버튼으로 미리 볼 수 있어요.
+- QR에는 `https://signal-atlas-kr.vercel.app/#/m`을 넣어요.
+
+## 실행
+
+```bash
+npm install
+npm run dev            # http://localhost:5173
+```
+
+Supabase 값이 없으면 `public/data`의 정적 파일로 화면이 뜹니다.
+
+에이전트 서버 (선택):
+
+```bash
+cd agent-server
+pip install -r requirements.txt
+uvicorn main:app --port 8000      # 기본 LLM_MODE=rule (비용 0원)
+```
+
+서버가 꺼져 있으면 물어보기 화면은 같은 규칙으로 브라우저에서 "오프라인 예시 답변"을 만듭니다.
+`LLM_MODE=openai`로 켜면 외부 LLM이 문장만 다듬고, 표현 상한보다 강한 단어가 생기면 코드가 원래 문장으로 되돌립니다.
+
+## Supabase 연결 (무료 플랜)
+
+1. https://supabase.com 가입 → **New project** (Region: Northeast Asia (Seoul))
+2. 왼쪽 **SQL Editor** → `supabase/schema.sql` 내용을 붙여 넣고 **Run**
+3. **Project Settings → API**에서 Project URL, `anon` 키, `service_role` 키 복사
+4. 프로젝트 폴더에 `.env.local` 만들기 (`.env.example` 참고)
+   ```
+   VITE_SUPABASE_URL=...
+   VITE_SUPABASE_ANON_KEY=...
+   SUPABASE_SERVICE_ROLE_KEY=...
+   ```
+   `service_role` 키에는 절대 `VITE_`를 붙이지 마세요 (브라우저로 새어 나갑니다).
+5. `npm run db:seed` → 데이터 올리기
+6. **Authentication → Users → Add user**로 분석자 계정 생성 (Auto Confirm 체크)
+7. `npm run dev` → 왼쪽 아래 "자료 출처"가 **Supabase**로 바뀌고 로그인 칸이 보이면 성공
+
+권한 규칙: 원문(`datasets`)은 브라우저에서 수정·삭제할 수 없고, 분석자 결정(`decisions`)은 로그인한 분석자만 추가할 수 있으며 고치거나 지우지 않고 새 줄로 쌓입니다. 추가 검색은 후보당 3회를 넘으면 DB가 거부합니다.
+
+무료 프로젝트는 7일 동안 쓰지 않으면 일시 정지됩니다. 발표 전날 한 번 열어 두세요. 읽기가 6초를 넘으면 정적 파일로 자동 전환됩니다.
+
+## 데이터 다시 만들기
+
+```bash
+npm run data -- "<목업 HTML 경로>"
+```
