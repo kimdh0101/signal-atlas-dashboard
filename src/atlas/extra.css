@@ -5,3 +5,11 @@
 .app.collapsed .side-foot { display: none; }
 .loading { padding: 40px 24px; color: var(--sub); }
 .side .side-foot .side-meta { font-size: 11px; gap: 2px 8px; }
+/* 원본 사례 근거 패널 */
+.case-evidence .case-docs { margin-top: 10px; border-top: 1px solid var(--line-2); padding-top: 8px; }
+.case-evidence .case-docs summary { cursor: pointer; font-weight: 600; color: var(--head); }
+.case-evidence .case-docs ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 8px; }
+.case-evidence blockquote { margin: 4px 0 0; padding-left: 10px; border-left: 2px solid var(--line); color: var(--sub); font-size: 12.5px; overflow-wrap: anywhere; }
+.case-evidence .verdict-why { margin: 2px 0 0; font-size: 12.5px; }
+.verdict { display: inline-grid; place-items: center; min-width: 20px; padding: 0 6px; border-radius: 6px; font-size: 12px; }
+.verdict.v-o { background: var(--ok-2); color: var(--ok); } .verdict.v-x { background: var(--warn-2); color: var(--warn); } .verdict.v-m { background: var(--gap-2); color: var(--sub); }

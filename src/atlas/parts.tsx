@@ -2,8 +2,8 @@
 import { useState, type ReactNode } from "react";
 import { historyLabel, isLowerBound, isUrl, monthValues, nf, type AtlasExtra, type Any } from "./core";
 
-export const Tile = ({ title, children, className = "" }: { title: ReactNode; children?: ReactNode; className?: string }) => (
-  <section className={"panel obs-tile" + (className ? " " + className : "")}><h2>{title}</h2>{children}</section>
+export const Tile = ({ title, children, className = "", id }: { title: ReactNode; children?: ReactNode; className?: string; id?: string }) => (
+  <section id={id} className={"panel obs-tile" + (className ? " " + className : "")}><h2>{title}</h2>{children}</section>
 );
 export const SafeLink = ({ url, label }: { url?: string; label: ReactNode }) =>
   isUrl(url) ? <a href={url} target="_blank" rel="noopener noreferrer">{label} ↗</a> : <>{label}</>;
