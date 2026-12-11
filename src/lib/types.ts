@@ -55,7 +55,14 @@ export interface CandidateCases {
     obs: { src: string; n: number; halves: [number, number]; month: string; examples: Example[] }[] }[];
   coverage: Record<string, { first: string; last: string; n: number }>; model: string; small: string; p200: number;
 }
-export interface AtlasData { mock: Mock; pack: Workpack; cand: CandidateCases; source: "supabase" | "static" }
+/** 원본 작업물 08_사례_기술발견의 사례 근거 (scripts/build_cases.py) */
+export interface CaseEvidence {
+  case: string; title: string; docs_core: number; docs_focus: number;
+  flow: { when: string; source: string; content: string }[];
+  roles_change: string; interpretation: string; limits: string;
+  evidence: { date: string; source: string; actor: string; title: string; url: string; snippet: string; suspect: boolean }[];
+}
+export interface AtlasData { mock: Mock; pack: Workpack; cand: CandidateCases; source: "supabase" | "static"; cases?: Record<string, CaseEvidence> }
 
 /** 위키 조회수처럼 문서가 아닌 관측을 뺀 문서 출처만 */
 export function docSources(card: Card): [string, SourceStat][] {

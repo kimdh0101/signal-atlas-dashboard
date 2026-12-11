@@ -95,3 +95,13 @@ uvicorn main:app --port 8000      # 기본 LLM_MODE=rule (비용 0원)
 ```bash
 npm run data -- "<목업 HTML 경로>"
 ```
+
+## 사례 A·B·C 원본 근거
+
+`public/data/case_evidence.json`은 원본 작업물(`작업물_20261126/08_사례_기술발견`)의 `case_evidence.json`과 `사례_기술발견_4건.md`에서 옮긴 거예요. 다시 만들려면 아래처럼 실행해요.
+
+```
+python3 scripts/build_cases.py <case_evidence.json 경로> <사례_기술발견_4건.md 경로>
+```
+
+원본에는 단계(언급·전망·실증·도입·확산) 판정이 없어서, 이 파일은 단계 판정에 쓰지 않아요. 단계 근거는 팀이 원문을 확인한 뒤 `public/data/추가_단계근거.csv`에 적어요.

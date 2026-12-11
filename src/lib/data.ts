@@ -29,13 +29,23 @@ async function withExtra(d: AtlasData): Promise<AtlasData> {
   } catch { return d; }
 }
 
+/** 사례 A·B·C 원본 근거 문서 (없으면 그대로) */
+async function withCases(d: AtlasData): Promise<AtlasData> {
+  try {
+    const r = await fetch(`${import.meta.env.BASE_URL}data/case_evidence.json`);
+    if (!r.ok) return d;
+    const j = await r.json();
+    return { ...d, cases: j.cards };
+  } catch { return d; }
+}
+
 let cache: Promise<AtlasData> | null = null;
 export function loadAtlas(): Promise<AtlasData> {
   if (!cache) {
     const base = supabase
       ? fromSupabase().catch((e) => { console.warn("[atlas] Supabase 읽기 실패, 정적 파일 사용:", e.message); return fromStatic(); })
       : fromStatic();
-    cache = base.then(withExtra);
+    cache = base.then(withExtra).then(withCases);
   }
   return cache;
 }

@@ -18,6 +18,7 @@ export default function CandidateDetail({ d, viewer = false }: { d: AtlasData; v
   if (!c) return <Panel title="후보를 찾을 수 없습니다"><Link to={home}>후보 목록으로</Link></Panel>;
   const g = publicGate(c);
   const pv = pageviews(c);
+  const cs = d.cases?.[c.concept];
   const srcRows = docSources(c).filter(([, s]) => s.n > 0).sort((a, b) => b[1].n - a[1].n)
     .map(([k, s]) => ({ label: k, value: s.n, note: `주체 ${s.actors}` }));
 
@@ -56,8 +57,23 @@ export default function CandidateDetail({ d, viewer = false }: { d: AtlasData; v
             <tr key={i}><td>{s.date}</td><td><Badge>{s.stage}</Badge></td><td>{s.action}</td><td>{s.claim}</td>
               <td><a href={s.url} target="_blank" rel="noreferrer">{s.publisher} ↗</a>{s.added ? <><br /><Badge tone="info">분석자 확인{s.checked_by ? ` · ${String(s.checked_by)}` : ""}</Badge></> : null}</td></tr>
           ))}</tbody></table>
-        {!c.stage_evidence.length && <p className="note">단계 근거가 아직 없습니다. 이 후보는 '언급' 수준으로만 전달합니다.</p>}
+        {!c.stage_evidence.length && <p className="note">단계 근거가 아직 없습니다. 이 후보는 '언급' 수준으로만 전달합니다.{cs ? " 원본 작업물에도 단계 판정은 없고, 아래 원문 근거 문서만 있습니다." : ""}</p>}
       </Panel>
+      {cs && <Panel title={`원본 사례 근거 · ${cs.case}`} sub={`${cs.title} — 관련 문서 ${fmt(cs.docs_core)}건, 그중 핵심 표현 ${fmt(cs.docs_focus)}건. 원본 작업물(08_사례_기술발견)에서 옮겼습니다.`}>
+        <table className="tbl"><thead><tr><th>시점</th><th>출처</th><th>내용</th></tr></thead>
+          <tbody>{cs.flow.map((f, i) => <tr key={i}><td>{f.when}</td><td>{f.source}</td><td>{f.content}</td></tr>)}</tbody></table>
+        {cs.roles_change && <p className="note">기술 역할 변화: {cs.roles_change}</p>}
+        {cs.interpretation && <p className="note">해석: {cs.interpretation}</p>}
+        {cs.limits && <p className="note">한계: {cs.limits}</p>}
+        <details className="case-docs"><summary>원문 근거 문서 {cs.evidence.length}건 보기</summary>
+          <ul className="examples">{cs.evidence.map((e) => (
+            <li key={e.url}><time>{e.date}</time> <Badge tone="plain">{e.source}</Badge> <a href={e.url} target="_blank" rel="noreferrer">{e.title || e.actor}</a> <small>{e.actor}</small>
+              {e.suspect && <> <Badge tone="warn">혼입 의심</Badge></>}
+              <blockquote>{e.snippet.length > 220 ? e.snippet.slice(0, 220) + "…" : e.snippet}</blockquote></li>
+          ))}</ul>
+        </details>
+        <p className="note">구조화(목적·문제·해결·기술)는 로컬 LLM 결과이며 사람이 검수하지 않았습니다. 단계 판정에는 쓰지 않습니다.</p>
+      </Panel>}
       <div className="grid-2">
         <Panel title="출처별 관측" sub="문서 수 (주체 수). 위키 조회수는 문서가 아니라 따로 표시합니다."><HBars rows={srcRows} />
           {pv && <p className="note">참고: 위키 조회수 {fmt(pv)}회 (관심도 지표, 공개 기준 계산에는 쓰지 않음)</p>}</Panel>
