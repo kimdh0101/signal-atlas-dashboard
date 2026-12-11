@@ -1,0 +1,7 @@
+/* 목업에 없는 우리 추가 요소 (업데이트 날짜·관람 모드 링크·원본 사례 근거) */
+.side .side-foot { margin: 0 12px 12px; padding: 10px 12px; border-radius: 12px; background: var(--glass-in); border: 1px solid var(--ring); display: grid; gap: 8px; }
+.side .side-foot .mode-link { font-size: 12px; color: var(--sub); text-decoration: none; }
+.side .side-foot .mode-link:hover { color: var(--head); }
+.app.collapsed .side-foot { display: none; }
+.loading { padding: 40px 24px; color: var(--sub); }
+.side .side-foot .side-meta { font-size: 11px; gap: 2px 8px; }

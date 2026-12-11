@@ -1,0 +1,36 @@
+// 데스크톱 화면 경로 (목업의 #/화면/번호 구조와 같게)
+import { useEffect } from "react";
+import { Navigate, Route, Routes, useParams } from "react-router-dom";
+import type { Ctx } from "./core";
+import { setS, S } from "./store";
+import Overview from "./pages/Overview";
+
+/** 목업 route(): detail·network·ask·candidates 뒤의 번호를 선택 후보로 */
+function Pick({ ctx, children }: { ctx: Ctx; children: JSX.Element }) {
+  const { i } = useParams();
+  const n = Number(i);
+  if (i && /^\d+$/.test(i) && n < ctx.briefs.length && S.concept !== n) S.concept = n;
+  useEffect(() => { if (i && /^\d+$/.test(i) && n < ctx.briefs.length) setS({ concept: n }); }, [i]); // eslint-disable-line
+  return children;
+}
+const Todo = ({ name }: { name: string }) => <section className="panel obs-tile"><h2>{name}</h2><p>옮기는 중</p></section>;
+
+export default function AtlasRoutes({ ctx }: { ctx: Ctx }) {
+  return (
+    <Routes>
+      <Route path="/" element={<Navigate to="/overview" replace />} />
+      <Route path="/overview" element={<Overview ctx={ctx} />} />
+      <Route path="/detail/:i" element={<Pick ctx={ctx}><Todo name="detail" /></Pick>} />
+      <Route path="/network/:i?" element={<Pick ctx={ctx}><Todo name="network" /></Pick>} />
+      <Route path="/ask/:i?" element={<Pick ctx={ctx}><Todo name="ask" /></Pick>} />
+      <Route path="/candidates/:i?" element={<Pick ctx={ctx}><Todo name="candidates" /></Pick>} />
+      <Route path="/field" element={<Todo name="field" />} />
+      <Route path="/map" element={<Todo name="map" />} />
+      <Route path="/review/:i?" element={<Todo name="review" />} />
+      <Route path="/replay" element={<Todo name="replay" />} />
+      <Route path="/tasks" element={<Todo name="tasks" />} />
+      <Route path="/method" element={<Todo name="method" />} />
+      <Route path="*" element={<Navigate to="/overview" replace />} />
+    </Routes>
+  );
+}

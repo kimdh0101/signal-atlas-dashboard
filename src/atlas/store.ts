@@ -1,0 +1,31 @@
+// 화면을 옮겨 다녀도 유지되는 상태 (목업의 모듈 변수 obs·state·필터 값과 같은 역할)
+import { useSyncExternalStore } from "react";
+
+export const REVIEW_KEY = "signal-atlas-publication-v1"; // 분석자 확정
+export const HUMAN_KEY = "hj-workpack-review-20261126"; // 근거 검토 사람 판정
+
+function readLS<T>(k: string, fallback: T): T {
+  try { return JSON.parse(localStorage.getItem(k) || "null") ?? fallback; } catch { return fallback; }
+}
+
+export const S = {
+  concept: -1, // 선택된 후보 (목업 obs.concept)
+  seed: 0, cut: "12", group: "전체", grade: "전체", page: 0, source: "", reviewScope: undefined as string | undefined,
+  reader: "시민", topic: "어떤 문제를 해결하나요?", question: "",
+  searchTerm: "", domain: "전체", statusFilter: "전체", pathFilter: "전체", stageFilter: "전체", verdictFilter: "전체",
+  networkNode: null as number | null, mapQuery: "",
+  approved: readLS<Record<string, boolean>>(REVIEW_KEY, {}),
+  decisions: readLS<Record<string, string>>(HUMAN_KEY, {}),
+};
+export type State = typeof S;
+
+let version = 0;
+const listeners = new Set<() => void>();
+export function setS(patch: Partial<State>) { Object.assign(S, patch); version++; listeners.forEach((f) => f()); }
+export function useS(): State {
+  useSyncExternalStore((f) => { listeners.add(f); return () => listeners.delete(f); }, () => version);
+  return S;
+}
+export function saveLS(k: string, v: unknown): boolean {
+  try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; }
+}

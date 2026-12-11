@@ -1,3 +1,4 @@
+import "../styles.css";
 import { useEffect, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 
