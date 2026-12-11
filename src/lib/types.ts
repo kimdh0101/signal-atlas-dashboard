@@ -60,7 +60,8 @@ export interface CaseEvidence {
   case: string; title: string; docs_core: number; docs_focus: number;
   flow: { when: string; source: string; content: string }[];
   roles_change: string; interpretation: string; limits: string;
-  evidence: { date: string; source: string; actor: string; title: string; url: string; snippet: string; suspect: boolean }[];
+  evidence: { date: string; source: string; actor: string; title: string; url: string; snippet: string; suspect: boolean;
+    verdict?: "O" | "△" | "X"; reason?: string; human?: string | null; memo?: string | null }[];
 }
 export interface AtlasData { mock: Mock; pack: Workpack; cand: CandidateCases; source: "supabase" | "static"; cases?: Record<string, CaseEvidence> }
 

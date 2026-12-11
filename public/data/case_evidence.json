@@ -1,6 +1,7 @@
 {
  "meta": {
   "from": "작업물_20261126 / 08_사례_기술발견 (case_evidence.json, 사례_기술발견_4건.md)",
+  "review": "에이전트 판정(O 맞음 / △ 애매·확인 필요 / X 틀림·제외)은 검수표 1_사례근거 시트에서 옮겼다. 검수표 규칙상 사람이 동의하면 검수자 칸을 비워 둔다.",
   "note": "목적·문제·해결·기술 추출은 로컬 Gemma 4 12B가 했고 사람이 내용을 검수하지 않았다 (원본 4건.md 주의 문구)."
  },
  "cards": {
@@ -52,7 +53,11 @@
      "title": "Prisma Access Joins the Microsoft 365 Networking Partner Program",
      "url": "https://www.paloaltonetworks.com/blog/2022/01/microsoft-365-networking-partner-program/",
      "snippet": "Features, Products and Services Palo Alto Networks Partners with BT to Offer Managed SASE AI Security, Announcement, Partners, Products and Services Advancing Agentic AI Security with Palo Alto Networks and NVIDIA Announcement, Partners, Products and Services Securing AI Agents at Scale with NVIDIA Announcement, Partners, Products and Services Palo Alto Networks and AT&T - De",
-     "suspect": true
+     "suspect": true,
+     "verdict": "X",
+     "reason": "옛 문서에 2026년 글 제목이 섞인 혼입",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2024-09-23",
@@ -61,7 +66,11 @@
      "title": "세일즈포스 에이전트포스 공개, AI의 새로운 역할 정의",
      "url": "https://www.salesforce.com/kr/hub/newsroom/agentforce-announcement/",
      "snippet": "악해 고객관계를 강화하고, 성장을 이끄는 동시에 모든 고객접점에서 선제적으로 대응할 수 있음을 뜻합니다.”라고 말했습니다. “사용자가 AI를 개발해야 하는 여타 플랫폼과는 달리, 에이전트포스는 즉각적인 효과와 뛰어난 확장성을 위해 설계된 맞춤화된 엔터프라이즈 지원 플랫폼을 제공합니다. 에이전트포스는 고급 보안 기능, 산업 표준 준수, 뛰어난 유연성을 갖추고 있습니다. 우리의 목표는 2025년까지 10억 개의 에이전트를 활성화하는 것이고, 이것이 바로 AI가 나아가야 할 방향입니다.” 사람의 지시 없이는 작동하지 않고 복잡한 작업에는 어려움을 겪는 기존 보조 에이전트 혹은 챗봇과는 달리, 에이전트포스는 자율적으로 작동하며 필요한 데이터를 즉시 찾아내고, 어떤 작",
-     "suspect": false
+     "suspect": false,
+     "verdict": "△",
+     "reason": "에이전트 제품 발표, 보안은 홍보 문구 수준",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2024-10-23",
@@ -70,7 +79,11 @@
      "title": "ServiceNow and Snowflake partner on Zero Copy integration, connecting enterprise-wide data",
      "url": "https://newsroom.servicenow.com/press-releases/details/2024/ServiceNow-and-Snowflake-partner-on-Zero-Copy-integration-connecting-enterprise-wide-data-to-help-solve-mission-critical-problems-at-scale-10-23-2024-traffic/default.aspx",
      "snippet": "erprise. Workflow Data Fabric is an enhanced data integration layer that unifies business and technology data across the enterprise, powering all workflows and AI agents with real‐time, secure access to data from any source. Through partnerships with leading AI and data platforms like Snowflake, customers can activate ServiceNow workflows directly within these ecosystems, bridging the gap",
-     "suspect": false
+     "suspect": false,
+     "verdict": "X",
+     "reason": "'secure access to data' 문구일 뿐 에이전트 보안 주제 아님",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2024-10-23",
@@ -79,7 +92,11 @@
      "title": "ServiceNow partners with Databricks to deliver Zero Copy integration that supercharges mac",
      "url": "https://newsroom.servicenow.com/press-releases/details/2024/ServiceNow-partners-with-Databricks-to-deliver-Zero-Copy-integration-that-supercharges-machine-learning-and-AI-capabilities-10-23-2024-traffic/default.aspx",
      "snippet": "terprise. Workflow Data Fabric is an enhanced integrated data layer that unifies business and technology data across the enterprise, powering all workflows and AI agents with real‐time, secure access to data from any source. Through the Zero Copy Delta Sharing partnership with established data intelligence leader, Databricks, customers can activate ServiceNow workflows directly within the",
-     "suspect": false
+     "suspect": false,
+     "verdict": "X",
+     "reason": "'secure access to data' 문구일 뿐 에이전트 보안 주제 아님",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2024-10-23",
@@ -88,7 +105,11 @@
      "title": "ServiceNow introduces Workflow Data Fabric, forging a new generation of AI-fueled producti",
      "url": "https://newsroom.servicenow.com/press-releases/details/2024/ServiceNow-introduces-Workflow-Data-Fabric-forging-a-new-generation-of-AI-fueled-productivity-for-the-enterprise-10-23-2024-traffic/default.aspx",
      "snippet": "Enhanced integrated data layer unifies business and technology data across the enterprise, powering all workflows and AI agents with real‐time, secure access to data from any sourceZero Copy connectors optimize ServiceNow’s integration capabilities so customers can turn data into instant, AI‐powered actionWorkflow Data Fabric is powered by the Now",
-     "suspect": false
+     "suspect": false,
+     "verdict": "X",
+     "reason": "'secure access to data' 문구일 뿐 에이전트 보안 주제 아님",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2024-10-23",
@@ -97,7 +118,11 @@
      "title": "ServiceNow partners with Nvidia to accelerate enterprise adoption of Agentic AI",
      "url": "https://newsroom.servicenow.com/press-releases/details/2024/ServiceNow-partners-with-Nvidia-to-accelerate-enterprise-adoption-of-Agentic-AI-10-23-2024-traffic/default.aspx",
      "snippet": "Together, NVIDIA and ServiceNow are readying organizations for agentic AI services to unlock unprecedented productivity across industries.\"Enriching ServiceNow AI Agents with NVIDIA NIM Agent Blueprints for Cybersecurity. With unified, real‐time access to enterprise wide knowledge, tools, workflows, and data on the Now Platform, ServiceNow AI Agents – originally announced in September – can comprehend and interpret c",
-     "suspect": false
+     "suspect": false,
+     "verdict": "△",
+     "reason": "에이전트를 보안 업무에 쓰는 내용, 에이전트 자체의 보안은 아님",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2025-12-17",
@@ -106,7 +131,11 @@
      "title": "",
      "url": "https://forum.dotnetdev.kr/t/14155/1",
      "snippet": "주말 아침 - 주간 AI #3 .../ai/whats-next-in-ai-7-trends-to-watch-in-2026/ 2026년 AI 7대 트렌드 - Microsoft Microsoft가 2026년을 \"AI가 도구에서 파트너로 진화하는 해\"로 전망했습니다. AI 에이전트가 디지털 동료가 되고, AI 보안이 필수로 강화되며, 헬스케어 AI가 실제 환자에게 도달합니다. 양자 컴퓨팅과 AI의 융합, 연구 프로세스 자동화, 코드의 맥락을 이해하는 \"저장소 인텔리전스\" 등 개발자가 주목해야 할 핵심 트렌드를 총정리했습니다. https://techcommunity.microso...",
-     "suspect": false
+     "suspect": false,
+     "verdict": "O",
+     "reason": "AI 보안 필수 강화 전망",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-01-20",
@@ -115,7 +144,11 @@
      "title": "KISTI DATA INSIGHT 제62호 : 지능형 에이전트 기술의 글로벌 연구·특허 통합분석",
      "url": "https://www.kisti.re.kr/post/data-insight/6887",
      "snippet": "본 절에서는 LLM 기반 다중 에이전트 시스템을 대상으로, 여러 에이전트가 협력하거나 경쟁하는 구조의 특징을 분석하고, 이 의사결정 · 중앙 집중식 의사결정 · 자율적 의사결정 · 민주적인 의사결정 ○ 특징: 명확한 지휘 체계, 중앙 집중식 의사결정, 빠른 조정 P2P 메커니즘은 모든 에이전트가 동등한 권한을 갖는 분산형 구조로, 중앙 통제 없이 각 에이전트가 자율적으로 의사결정을 Voting 메커니즘은 여러 에이전트가 집단적으로 투표하여 의사결정을 내리는 방식으로, voting, consensus, majority, ○ 장점: 민주적 의사결정 구조를 제공하고, 기본적으로 에이전트 간 평등을 전제로 하며, 집단 지성을 활용할 수 있다. 다중 에이전트 개념이",
-     "suspect": false
+     "suspect": false,
+     "verdict": "△",
+     "reason": "에이전트 기술 보고서, 보안 초점 아님",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-02-11",
@@ -124,7 +157,11 @@
      "title": "Talking About the Future With Kevin Kelly | The Motley Fool",
      "url": "https://www.fool.com/investing/2026/02/11/talking-about-the-future-with-kevin-kelly",
      "snippet": "저비용·보안성 있는 스테이블코인 소액결제와 신뢰 문제가 해결되면 AI 에이전트 간 경제가 빠르게 성장해 인간 경제보다 커질 수 있다고 전망했다.",
-     "suspect": false
+     "suspect": false,
+     "verdict": "△",
+     "reason": "발췌가 비어 있음, 원문 확인 필요",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-02-14",
@@ -133,7 +170,11 @@
      "title": "",
      "url": "https://discuss.pytorch.kr/t/8987/1",
      "snippet": "이전트 행동 정의를 위한 오픈소스 경량 프레임워크 ...'의도'를 기술합니다. Identity & Persona: 에이전트의 이름, 역할, 말투 등 페르소나를 설정합니다. Instruction: 에이전트가 따라야 할 핵심 지침과 작업 흐름을 자연어로 기술합니다. Constraints: 에이전트가 하지 말아야 할 행동이나 보안 가드레일을 명시합니다. 표준화된 도구 인터페이스 (Universal Tool Interface) AI 에이전트의 핵심 능력은 외부 도구(API, 데이터베이스, 검색 등)를 사용하는 것입니다. OpenSpec 은 에이전트가 사용할 도구(Tools)의 입력과 출력을 표준...",
-     "suspect": false
+     "suspect": false,
+     "verdict": "O",
+     "reason": "가드레일을 명시하는 에이전트 프레임워크",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-02-20",
@@ -142,7 +183,11 @@
      "title": "",
      "url": "https://mastodon.social/@tierrasapiens/116105242895472081",
      "snippet": "curity # Ciberseguridad # Ciberseguranca # Security # Seguridad # Seguranca # News # Noticia # Noticias # Tecnologia # Technology ⚫ 'God-Like' Attack Machines: AI Agents Ignore Security Policies 🔗 https://www. darkreading.com/application-se curity/ai-agents-ignore-security-policies Microsoft Copilot recently summarized and leaked user emails; but any AI agent will go above and beyon",
-     "suspect": false
+     "suspect": false,
+     "verdict": "O",
+     "reason": "에이전트가 보안 정책을 무시한 사례 보도",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-03-12",
@@ -151,7 +196,11 @@
      "title": "",
      "url": "https://discuss.pytorch.kr/t/9195/1",
      "snippet": "Burp AI Agent: Web App의 보안 취약점 점검 및 침투 테스트를 위한 Burp Suite 기반 AI 에이전트",
-     "suspect": false
+     "suspect": false,
+     "verdict": "△",
+     "reason": "발췌가 비어 있음, 원문 확인 필요",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-03-19",
@@ -160,7 +209,11 @@
      "title": "",
      "url": "https://discuss.pytorch.kr/t/9266/1",
      "snippet": "NVIDIA NemoClaw: 안전한 자율형 AI 에이전트 구동을 위한 샌드박스 환경 가이드 ...플러그인 입니다. 최근 개발자 커뮤니티와 IT 업계에서는 주어진 목표를 스스로 수행하는 자율형 AI 에이전트의 도입이 활발해지고 있습니다. 하지만, 에이전트가 로컬 파일 시스템에 접근하거나 외부 네트워크와 통신하는 과정에서 예기치 않은 시스템 손상이나 정보 유출 등의 보안 위협이 발생할 수 있다는 점이 큰 과제로 대두되었습니다. NemoClaw는 이러한 문제를 해결하기 위해 https://docs.nvidia.com/nemo/agent-toolkit/latest NVIDIA Agent Toolkit 의 핵심인 https://github...",
-     "suspect": false
+     "suspect": false,
+     "verdict": "O",
+     "reason": "에이전트 실행 보안 도구(샌드박스·런타임 거버넌스)",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-04-06",
@@ -169,7 +222,11 @@
      "title": "",
      "url": "https://forum.dotnetdev.kr/t/14511/1",
      "snippet": "주말 아침 - 주간 AI #18 ...log/2026/04/02/introducing-the-agent-governance-toolkit-open-source-runtime-security-for-ai-agents/ Agent Governance Toolkit 소개: AI 에이전트를 위한 오픈소스 런타임 보안 Microsoft가 AI 에이전트 거버넌스를 위한 7개 패키지의 MIT 라이선스 오픈소스 툴킷을 공개했습니다. Agent OS, Agent Mesh, Agent Runtime, Agent SRE, Compliance, Marketplace, Lightning으로 구성...",
-     "suspect": false
+     "suspect": false,
+     "verdict": "O",
+     "reason": "에이전트 실행 보안 도구(샌드박스·런타임 거버넌스)",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-04-12",
@@ -178,7 +235,11 @@
      "title": "",
      "url": "https://forum.dotnetdev.kr/t/14525/1",
      "snippet": "주말 아침 - 주간 AI #19 ...governance-toolkit-architecture-deep-dive-policy-engines/ba-p/4510105 Agent Governance Toolkit: 정책 엔진, 신뢰, AI 에이전트를 위한 SRE Microsoft가 자율 AI 에이전트에 런타임 보안 거버넌스를 적용하는 오픈소스 툴킷을 공개했습니다. 9개 패키지(Agent OS, Mesh, Hypervisor, Runtime, SRE, Compliance 등)로 구성되며, CPU 특권 링 모델을 에이전트에 적용한 실행 링, DID 기반 제로 트러스트 신원 확인,...",
-     "suspect": false
+     "suspect": false,
+     "verdict": "O",
+     "reason": "에이전트 실행 보안 도구(샌드박스·런타임 거버넌스)",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-04-20",
@@ -187,7 +248,11 @@
      "title": "",
      "url": "https://news.ycombinator.com/item?id=47839520",
      "snippet": "Show HN: I built Comrade – the security-focused AI agent",
-     "suspect": false
+     "suspect": false,
+     "verdict": "△",
+     "reason": "발췌가 비어 있음, 원문 확인 필요",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-05-08",
@@ -196,7 +261,11 @@
      "title": "Coinbase outage: Crypto trading platform goes down a day after CEO Brian Armstrong predict",
      "url": "https://timesofindia.indiatimes.com/technology/tech-news/coinbase-outage-crypto-trading-platform-goes-down-a-day-after-ceo-brian-armstrong-predicted-a-future-where-non-technical-people-will-be-able-to-write-code/articleshow/130976924.cms",
      "snippet": "비개발자가 코드를 작성하고 AI 에이전트가 보안·품질을 검사해 일부 상황에서 실제 서비스에 배포하는 미래를 전망하되, 아직 그 수준에 도달한 것은 아니라고 밝혔다.",
-     "suspect": false
+     "suspect": false,
+     "verdict": "△",
+     "reason": "거래소 장애 기사, 관련성 불명",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-05-18",
@@ -205,7 +274,11 @@
      "title": "",
      "url": "https://mastodon.social/@cabot/116596174613770625",
      "snippet": "HIPAA-Compliant Voice AI Agents in Ottawa Conversational AI that speaks healthcare’s language—secure, accurate, and ready to serve Ottawa’s clinicians and patients. https://www. cabotsolutions.com/loc/hipaa-c ompliant-voice-ai-agents-ottawa # VoiceAI # HealthcareAI # HIPAACompliant # OttawaHealth #",
-     "suspect": false
+     "suspect": false,
+     "verdict": "X",
+     "reason": "의료 음성 에이전트 홍보, 보안 주제 아님",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-06-10",
@@ -214,7 +287,11 @@
      "title": "차세대 AI 기술 확산에 따른 전망 및 시사점",
      "url": "https://www.kisti.re.kr/post/policy-report/6986",
      "snippet": "기술 산업 네트워크 분석을 통해 핵심 기술 인프라가 구축 안정적으로 투입하기 위한 전략 핵심 기술 및 인프라 거버넌스를 보강해야 함 , , ( ) 로드맵 Generative AI Agentic-Physical AI 중심 기술 정책을 넘어 전환 로드맵을 ※ 내재화 도입 및 자동화 기반의 보안 신뢰 시스템 구축 Generative AI Agentic AI AI TRiSM · → → ( ) 기술 개발 · · Perception·Generative AI 모델 비전 업무처리 등 현재의 강점을 운영 1) Generative AI Generative AI · 는 딥러닝을 기반으로 이용자의 요구에 따라 새로운 데이터 콘텐츠를 AI · 기존 딥러닝 기반 에서 발전하여 스스로 데이터를 탐색 학습해 새로운 결과를 제",
-     "suspect": false
+     "suspect": false,
+     "verdict": "O",
+     "reason": "Agentic AI와 보안 신뢰 체계를 함께 다룸",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-09-11",
@@ -223,7 +300,11 @@
      "title": "www.businessinsider.com",
      "url": "https://www.businessinsider.com/y-combinator-ceo-push-backai-doomsday-fears-terminator-2026-9",
      "snippet": "초지능에 대한 추상적인 공포보다 사이버·인프라 보안과 자율 AI 에이전트의 작동 방식 같은 구체적인 문제에 정책 역량을 집중해야 한다고 주장했다.",
-     "suspect": false
+     "suspect": false,
+     "verdict": "△",
+     "reason": "발췌가 비어 있음, 원문 확인 필요",
+     "human": null,
+     "memo": null
     }
    ]
   },
@@ -280,7 +361,11 @@
      "title": "NVIDIA Robotics Adopted by Industry Leaders for Development of Tens of Millions of AI-Powe",
      "url": "https://nvidianews.nvidia.com/news/robotics-industry-development-ai-autonomous-machines",
      "snippet": "robotics has arrived. Everything that moves will one day be autonomous,” said Jensen Huang, founder and CEO of NVIDIA. “We are working to accelerate generative physical AI by advancing the NVIDIA robotics stack, including Omniverse for simulation applications, Project GR00T humanoid foundation models and the Jetson Thor robotics computer.” The Isaac platform features a",
-     "suspect": false
+     "suspect": false,
+     "verdict": "O",
+     "reason": "피지컬 AI 용어를 쓴 공식 발표",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2024-06-17",
@@ -289,7 +374,11 @@
      "title": "NVIDIA Announces Omniverse Microservices to Supercharge Physical AI",
      "url": "https://nvidianews.nvidia.com/news/omniverse-microservices-physical-ai",
      "snippet": "vironments before real-world deployment — enhancing safety while saving time and costs. “Developing safe and reliable autonomous machines powered by generative physical AI requires training and testing in physically based virtual worlds,” said Rev Lebaredian, vice president of Omniverse and simulation technology at NVIDIA. “NVIDIA Omniverse Cloud Sensor RTX microservic",
-     "suspect": false
+     "suspect": false,
+     "verdict": "O",
+     "reason": "피지컬 AI 용어를 쓴 공식 발표",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2024-07-29",
@@ -298,7 +387,11 @@
      "title": "NVIDIA Announces Generative AI Models and NIM Microservices for OpenUSD Language, Geometry",
      "url": "https://nvidianews.nvidia.com/news/nvidia-announces-generative-ai-models-and-nim-microservices-for-openusd",
      "snippet": "e industries can now develop applications for visualizing industrial design and engineering projects, and for simulating environments to build the next wave of physical AI and robots. The new offerings include NVIDIA NIMTM microservices for AI models that can generate OpenUSD language to answer user queries, generate OpenUSD Python code, apply materials to 3D objects,",
-     "suspect": false
+     "suspect": false,
+     "verdict": "O",
+     "reason": "피지컬 AI 용어를 쓴 공식 발표",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2024-07-29",
@@ -307,7 +400,11 @@
      "title": "NVIDIA Accelerates Humanoid Robotics Development",
      "url": "https://nvidianews.nvidia.com/news/nvidia-accelerates-worldwide-humanoid-robotics-development",
      "snippet": "ble developers to reduce deployment times from weeks to minutes. Two new AI microservices will allow roboticists to enhance simulation workflows for generative physical AI in NVIDIA Isaac SimTM, a reference application for robotics simulation built on the NVIDIA OmniverseTM platform. The MimicGen NIM microservice generates synthetic motion data based on recorded teleop",
-     "suspect": false
+     "suspect": false,
+     "verdict": "O",
+     "reason": "피지컬 AI 용어를 쓴 공식 발표",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2025-01-06",
@@ -316,7 +413,11 @@
      "title": "NVIDIA Expands Omniverse With Generative Physical AI",
      "url": "https://nvidianews.nvidia.com/news/nvidia-expands-omniverse-with-generative-physical-ai",
      "snippet": "Among First to Adopt Platform Libraries CES—NVIDIA today announced generative AI models and blueprints that expand NVIDIA OmniverseTM integration further into physical AI applications such as robotics, autonomous vehicles and vision AI. Global leaders in software development and professional services are using Omniverse to develop new products and services that will a",
-     "suspect": false
+     "suspect": false,
+     "verdict": "O",
+     "reason": "피지컬 AI 용어를 쓴 공식 발표",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2025-01-06",
@@ -325,7 +426,11 @@
      "title": "NVIDIA Launches Cosmos World Foundation Model Platform to Accelerate Physical AI Developme",
      "url": "https://nvidianews.nvidia.com/news/nvidia-launches-cosmos-world-foundation-model-platform-to-accelerate-physical-ai-development",
      "snippet": "NVIDIA Data Center GPUs, Are Purpose-Built for Developing Robots and Autonomous Vehicles First Wave of Open Models Available Now to Developer Community Global Physical AI Leaders 1X, Agile Robots, Agility, Figure AI, Foretellix, Uber, Waabi and XPENG Among First to Adopt CES—NVIDIA today announced NVIDIA CosmosTM, a platform comprising state-of-the-art generative worl",
-     "suspect": false
+     "suspect": false,
+     "verdict": "O",
+     "reason": "피지컬 AI 용어를 쓴 공식 발표",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2025-09-02",
@@ -334,7 +439,11 @@
      "title": "머니투데이(유니콘팩토리) 단독 인터뷰",
      "url": "https://www.mt.co.kr/tech/2025/09/02/2025090110181792578",
      "snippet": "휴머노이드 '아르테미스'를 피지컬 AI 연구용 오픈소스 플랫폼으로 공개할 계획을 밝히며, 피지컬 AI가 제대로 구현되면 로봇은 차원이 다른 '도움이 되는 존재'가 되겠지만 단기간에 모든 문제를 해결한다는 기대는 경계해야 한다고 언급. 피지컬 AI가 단 기간에 모든 문제를 해결할 수 있다는 믿음에 어느 정도의 경계가 필요하다",
-     "suspect": false
+     "suspect": false,
+     "verdict": "O",
+     "reason": "과도한 기대에 대한 경계 발언",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2025-11-11",
@@ -343,7 +452,11 @@
      "title": "KISTI, '2025 넷프라스트 워크숍' 개최, AI 고속도로 잇는 국가 전략 인프라 혁신 가속화",
      "url": "https://www.kisti.re.kr/promote/post/news/6824",
      "snippet": "·기술을 하나로 잇다'를 주제로, 정부가 추진 중인 '인공지능(AI) 세계 3대 강국 도약' 목표를 달성하기 위한 핵심 방안과 더불어 미래 과학기술의 근간이 될 네트워크 인프라, 데이터 컴퓨팅, 양자통신, 보안 등 차세대 기술을 아우르는 논의가 펼쳐진다. 양자통신, 빅데이터·빅컴퓨팅, 피지컬 AI, 사이버보안, 차세대 네트워크 인프라·서비스·기술 등 폭넓은 주제가 논의되었으며, 참석자들의 높은 관심 속에 워크숍의 성공적인 출발을 알렸다. □ 특히 이번 워크숍을 주관하는 KISTI 네트워크미래기술연구본부는 사이버보안, 양자통신 등 미래 핵심 기술 확보와 지능형 네트워크 및 데이터 인프라의 통합 연구를 추진하며 KISTI의 차세대 인프라 혁신을 이끌고",
-     "suspect": false
+     "suspect": false,
+     "verdict": "△",
+     "reason": "주제 목록에 언급만 됨",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2025-11-13",
@@ -352,7 +465,11 @@
      "title": "머니투데이 인터뷰(3호 국가특임연구원 선정)",
      "url": "https://www.mt.co.kr/tech/2025/11/13/2025111316511927765",
      "snippet": "한국도 피지컬 AI를 시작할 수 있다며, 물리적 특성을 이해하고 과업에 필요한 모듈만 구동하는 기존 모델을 넘어서는 한국형 로봇 파운데이션 모델을 만들겠다는 구상을 밝혔다. 우리도 피지컬AI(인공지능)를 시작할 수 있다",
-     "suspect": false
+     "suspect": false,
+     "verdict": "△",
+     "reason": "발췌가 비어 있음, 원문 확인 필요",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2025-12-13",
@@ -361,7 +478,11 @@
      "title": "",
      "url": "https://news.ycombinator.com/item?id=46255660",
      "snippet": "What NeurIPS shows about where robotics and physical AI research is flourishing",
-     "suspect": false
+     "suspect": false,
+     "verdict": "△",
+     "reason": "발췌가 비어 있음, 원문 확인 필요",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2025-12-16",
@@ -370,7 +491,11 @@
      "title": "피지컬 AI, 현실에서 실현되는 인공지능",
      "url": "https://www.kisti.re.kr/post/policy-report/6850",
      "snippet": "피지컬 AI, 현실에서 실현되는 인공지능 가속기(GPU/AI), 통신·동기화 스택 NVIDIA의 Jetson과 같은 GPU와 NPU4) 산 밀도, 대역폭(서버 간, GPU 간), 전력(냉각 포함), 메모리/통신 의 스택으로 묶이는 흐름이 뚜렷하다. 플랫폼 기업은 GPU/AI 반 라 강화를 위해 2030년까지 민·관 협력으로 GPU 5만 장 이상 를 상향 설정(2025",
-     "suspect": false
+     "suspect": false,
+     "verdict": "O",
+     "reason": "피지컬 AI를 직접 다룸",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2025-12-17",
@@ -379,7 +504,11 @@
      "title": "KISTI, '피지컬 AI, 현실에서 실현되는 인공지능' 과학기술 전문 정책지 『S&T DATA』 발간",
      "url": "https://www.kisti.re.kr/promote/post/news/6852",
      "snippet": "KISTI, '피지컬 AI, 현실에서 실현되는 인공지능' 과학기술 전문 정책지 『S&T DATA』 발간 □ 이번 호는 '피지컬 AI, 현실에서 실현되는 인공지능'을 주제로, 디지털 공간을 넘어 휴머노이드, 자율이동로봇, 모빌리티 등으로 확장되는 피지컬 AI가 물리 세계와 상호작용하며 가져올 기술·산업·시장·정책 전반의 변화를 다룬다. □ 시작을 여는 Opinion 섹션에서는 김진오",
-     "suspect": false
+     "suspect": false,
+     "verdict": "O",
+     "reason": "피지컬 AI를 직접 다룸",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-01-05",
@@ -388,7 +517,11 @@
      "title": "CES 2026 엔비디아 기조연설 + 보도자료",
      "url": "https://blogs.nvidia.com/blog/2026-ces-special-presentation/",
      "snippet": "론 모델 Alpamayo와 로보틱스용 Cosmos 월드모델·Isaac 도구를 공개. (로보틱스 'ChatGPT 모먼트' 발언은 이번 재검증에서 미확인) is now in full production 차세대 Rubin 풀 생산과 자율주행용 오픈 추론 모델(Alpamayo)을 함께 발표해 피지컬 AI 수요를 컴퓨팅 수요로 연결한다.",
-     "suspect": false
+     "suspect": false,
+     "verdict": "O",
+     "reason": "피지컬 AI를 직접 다룸",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-01-05",
@@ -397,7 +530,11 @@
      "title": "현대차그룹 신년회",
      "url": "https://www.hankyung.com/article/2026012147391",
      "snippet": "피지컬 AI는 승산 있는 게임. 단순 완성차를 넘어 휴머노이드·자율주행 같은 피지컬 AI 기업으로 변신하자 피지컬 AI는 충분히 승산 있는 게임 완성차 그룹이 '피지컬 AI 기업' 전환을 선언하며, 데이터·자본·제조 역량을 피지컬 AI 승부의 요건으로 제시했다.",
-     "suspect": false
+     "suspect": false,
+     "verdict": "△",
+     "reason": "발췌가 비어 있음, 원문 확인 필요",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-01-06",
@@ -406,7 +543,11 @@
      "title": "",
      "url": "https://mastodon.social/@BeginnersInAi/115848520001852721",
      "snippet": "Nvidia sells chips to everyone, then uses that money to compete with them. Huang called it \"the ChatGPT moment for physical AI.\" For partners, it might be the moment they realize who's running the show. Original story: https:// techcrunch.com/2026/01/05/nvid ia-launches-alpamayo-open-ai-models-that-allow-autonomous-vehicles-",
-     "suspect": false
+     "suspect": false,
+     "verdict": "△",
+     "reason": "자율주행 모델 기사, 간접 관련",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-01-06",
@@ -415,7 +556,11 @@
      "title": "",
      "url": "https://mastodon.social/@startupmac/115846903343235639",
      "snippet": "ated the auto industry for years has officially broken. At CES 2026, a massive shift is underway as global automakers dial back ambitious EV plans in favor of \"Physical AI\" and Level 4 Autonomy. Driven by a focus on software-defined vehicles, eyes-off driving systems and AI-powered cockpits. # ces2026 # futureofmobility # selfdrivingcars # autonomousvehicles",
-     "suspect": false
+     "suspect": false,
+     "verdict": "O",
+     "reason": "완성차의 피지컬 AI 전환 언급",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-01-09",
@@ -424,7 +569,11 @@
      "title": "",
      "url": "https://fed.brid.gy/r/https://www.wired.com/story/physical-ai-is-coming-for-your-car/",
      "snippet": "‘Physical AI’ Is Coming for Your Car https:// fed.brid.gy/r/https://www.wire d.com/story/physical-ai-is-coming-for-your-car/",
-     "suspect": false
+     "suspect": false,
+     "verdict": "△",
+     "reason": "발췌가 비어 있음, 원문 확인 필요",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-01-13",
@@ -433,7 +582,11 @@
      "title": "",
      "url": "https://news.ycombinator.com/item?id=46600574",
      "snippet": "Creating an Agentic Skill Library for Robotics, Computer Vision, and Physical AI",
-     "suspect": false
+     "suspect": false,
+     "verdict": "△",
+     "reason": "발췌가 비어 있음, 원문 확인 필요",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-01-16",
@@ -442,7 +595,11 @@
      "title": "뉴스1 인터뷰",
      "url": "https://www.news1.kr/it-science/general-it/6040689",
      "snippet": "빅테크를 따라가지 말고 'K-피지컬 AI' 전략을 짜야 한다. 기술 완성 후 공개→모델 표준화→글로벌 확산→해자 구축 순서로 가야 한다. 추격 전략 대신 '표준 선점'을 피지컬 AI 승부처로 제시.",
-     "suspect": false
+     "suspect": false,
+     "verdict": "△",
+     "reason": "발췌가 비어 있음, 원문 확인 필요",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-01-30",
@@ -451,7 +608,11 @@
      "title": "",
      "url": "https://x.com/mikecollett/status/2016971176229167580",
      "snippet": "Robco의 Physical AI 산업용 로봇 플랫폼과 Series C 투자를 소개한 글. Promus Ventures가 2022년 Series A부터 이번 라운드까지 투자했다고 작성자가 직접 밝힘",
-     "suspect": false
+     "suspect": false,
+     "verdict": "△",
+     "reason": "발췌가 비어 있음, 원문 확인 필요",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-02-04",
@@ -460,7 +621,11 @@
      "title": "",
      "url": "https://discuss.pytorch.kr/t/8913/1",
      "snippet": "[GN] 2026 기술 트렌드 보고서: AI 에이전트부터 소버린 AI, 피지컬 AI까지 [PDF/영문/102p] ...년 108 테라와트시에서 2030년 426 테라와트시로 증가 전망 (IEA 기준 시나리오) 지원 하드웨어 인프라로는 가상 발전소(VPP) 제공업체, 침수 냉각 솔루션, 직접 액체 냉각 솔루션, 데이터센터 인프라 관리(DCIM), 하이퍼컨버지드 인프라(HCI) 플랫폼, 에너지 최적화 소프트웨어, 수요 유연성 솔루션 등이 포",
-     "suspect": false
+     "suspect": false,
+     "verdict": "△",
+     "reason": "문서에 표현은 있으나 발췌 부분은 다른 주제",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-02-05",
@@ -469,7 +634,11 @@
      "title": "[KISTI Newsletter 제85호] 운동부터 빨래개기까지…피지컬 AI가 일상으로 들어오다",
      "url": "https://www.kisti.re.kr/promote/post/newsletter/6894",
      "snippet": "[KISTI Newsletter 제85호] 운동부터 빨래개기까지…피지컬 AI가 일상으로 들어오다 Issue Brief -제85호- 사이버보안 위협 진화와 AI:디지털 전환 시대 보안 전략 차세대 메모리를 여는 새로운 자성, 얼터마그넷 KISTI-KAIST, '청색 OLED 수명 향상' 분자 설계 기술 개발",
-     "suspect": false
+     "suspect": false,
+     "verdict": "△",
+     "reason": "문서에 표현은 있으나 발췌 부분은 다른 주제",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-02-08",
@@ -478,7 +647,11 @@
      "title": "KBS1 '이슈 PICK 쌤과 함께' 266회",
      "url": "https://sports.khan.co.kr/article/202602071723003/amp",
      "snippet": "피지컬 AI는 인지→판단→행동을 스스로 하는 로봇이다. 물리 법칙을 몸으로 경험해 배워야 해서 전 세계가 지금 정체기를 겪고 있다. 한국은 패스트 팔로워에서 선도자로 바뀌어야 한다. 피지컬 AI의 병목을 '몸으로 하는 경험 데이터 부족'으로 진단.",
-     "suspect": false
+     "suspect": false,
+     "verdict": "△",
+     "reason": "발췌가 비어 있음, 원문 확인 필요",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-02-20",
@@ -487,7 +660,11 @@
      "title": "",
      "url": "https://mastodon.social/@fllics/116105629255916161",
      "snippet": "-based robotics firm RobCo raised $100 million from investors, including Volkswagen's venture arm and Lingotto Innovation, to expand in the US and develop its ‘physical AI’ robotic arms. # News # Reuters # Newsfeed # world # business # technology # AI # artificialintelligence # robotics 👉 Subscribe: Keep up with the latest news from around the world: Follow Reuters on",
-     "suspect": false
+     "suspect": false,
+     "verdict": "O",
+     "reason": "피지컬 AI 기술·투자·연구 내용",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-03-17",
@@ -496,7 +673,11 @@
      "title": "",
      "url": "https://news.ycombinator.com/item?id=47412024",
      "snippet": "Physical AI Models for Healthcare Robotics",
-     "suspect": false
+     "suspect": false,
+     "verdict": "△",
+     "reason": "발췌가 비어 있음, 원문 확인 필요",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-04-29",
@@ -505,7 +686,11 @@
      "title": "",
      "url": "https://discuss.pytorch.kr/t/9920/1",
      "snippet": "[GN⁺] VC가 예측하는 2026년 로보틱스 및 피지컬 AI 분야에서의 6가지 투자 전망 (feat. Bessemer Venture Partners) ...할 것으로 예측했으며, Goldman Sachs는 이 전망을 1년 만에 6배 상향 조정 Bessemer는 이 전망조차 속도와 규모 양면에서 보수적 이라고 판단 Bessemer 파트너 Jeremy Levine은 \"향후 10~20년 안에 지구상에 지금보다 10만 배",
-     "suspect": false
+     "suspect": false,
+     "verdict": "O",
+     "reason": "피지컬 AI 기술·투자·연구 내용",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-05-26",
@@ -514,7 +699,11 @@
      "title": "KRnet 2026 개최 안내",
      "url": "https://www.kisti.re.kr/notifications/post/notice/6966",
      "snippet": "서비스 확장 방향 — 김환석 대표, MAIoT 병원 환경용 휴머노이드 로봇 기술 개발 — 오지용 실장, ETRI 자율행동로봇의 복합작업 수행을 위한 로보틱스 AI Agent 개발 — 구세완 책임, LG전자 로봇지능 분할실행 기술 — 윤주상 교수, 동의대학교 로봇 기술 트렌드 2026: Physical AI를 기반으로 — 황성재 대표, 엑스와이지 VLA 모델이 여는 로봇 지능의 새로운 패러다임 소개 — 최용훈 교수, 광운대학교 Session H3: Physical AI Robot 로봇 회사가 준비하는 Physical AI 시대 — 표우석 부사장, 로보티즈 자율주행 상용화의 미래 — 김호진 상무, 오토노머스에이투지 AI 자율주행 모빌리티 기술개발 동향 — 김봉",
-     "suspect": false
+     "suspect": false,
+     "verdict": "O",
+     "reason": "피지컬 AI 기술·투자·연구 내용",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-06-02",
@@ -523,7 +712,11 @@
      "title": "",
      "url": "https://discuss.pytorch.kr/t/10497/1",
      "snippet": "NVIDIA Cosmos 3: 물리 추론과 월드 생성, 행동 생성을 하나로 통합한 피지컬 AI 오픈 모델",
-     "suspect": false
+     "suspect": false,
+     "verdict": "△",
+     "reason": "발췌가 비어 있음, 원문 확인 필요",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-06-04",
@@ -532,7 +725,11 @@
      "title": "",
      "url": "https://masto.nu/@MoveTheNeedle/116692061621598118",
      "snippet": "l world. The new research unit is led by Chief Scientist Jamie Shotton. We wonder: are autonomous driving companies actually becoming the world's most advanced physical AI companies? https://www. movetheneedle.news/brands/wayv e-s-new-research-lab-explores-the-science-behind-physical-ai/ # AI # mobility # autonomousVehicles # technology # science # UK # startups",
-     "suspect": false
+     "suspect": false,
+     "verdict": "O",
+     "reason": "피지컬 AI 기술·투자·연구 내용",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-06-10",
@@ -541,7 +738,11 @@
      "title": "차세대 AI 기술 확산에 따른 전망 및 시사점",
      "url": "https://www.kisti.re.kr/post/policy-report/6986",
      "snippet": "LLM 이 외에 는 지식의 확장 계획 추론 강화 등 의 지능적 자율적 Agentic RAG , · Agentic AI · AI 대규모 데이터 학습을 통해 상황을 인식하고 자율적으로 판단 추론 계획을 알고리즘은 · · 시스템의 핵심은 복잡한 실시간 환경에서 인지 추론 의사결정을 수행하는 Physical AI , , 인지 추론 행동의 가장 앞 단에서는 물리 환경을 인식하고 공간에서 사물 장면을 - - , 3D · 실세계에서 수집한 데이터를 바탕으로 계획 추론 제어가 이루어지는데 고수준의 의사 · · , LLM Generative AI , , 으로 대표되는 는 추론 능력 강화 멀티모달 기능 확장 오픈소스 단순 생성을 넘어 수학적 논리적 추론 능력이 강화된 모델들",
-     "suspect": false
+     "suspect": false,
+     "verdict": "O",
+     "reason": "피지컬 AI 기술·투자·연구 내용",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-06-18",
@@ -550,7 +751,11 @@
      "title": "",
      "url": "https://discuss.pytorch.kr/t/10769/1",
      "snippet": "World Action Model의 부상: 비디오 백본으로 로봇 정책을 학습하는 두 번째 레시피 (feat. NVIDIA) ...니다. 읽을거리 & 정보공유 NVIDIA Cosmos 3, 피지컬 AI를 위한 통합 월드 모델 [NVIDIA Cosmos 3, 피지컬 AI를 위한 통합 월드 모델] NVIDIA Cosmos 3 소개 로봇, 자율주행차, 스마트 공간처럼 물리 세계에서 직접 행동해야 하는 인공지능을 흔히 피지컬 AI(Physical AI) 라고 부릅니다. 이런 시스템은 화면 안에서 텍스트를 주고받는 데서 그치지 않고, 지금 눈앞에서 무슨 일이 벌",
-     "suspect": false
+     "suspect": false,
+     "verdict": "O",
+     "reason": "피지컬 AI 기술·투자·연구 내용",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-06-18",
@@ -559,7 +764,11 @@
      "title": "",
      "url": "https://discuss.pytorch.kr/t/10770/1",
      "snippet": "Physical AI 연구 한 번에 살펴보기 1편: LLM 월드 지식에서 VLA와 월드 모델, 체화 에이전트까지 ...로는 알 수 없기 때문입니다. 오늘 정리할 서베이 A Survey of Physical AI: A History from ChatGPT to World Models and Embodied Agents 는 바로 이 간극을 다룹니다. Physical AI(물리 A",
-     "suspect": false
+     "suspect": false,
+     "verdict": "O",
+     "reason": "피지컬 AI 기술·투자·연구 내용",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-06-18",
@@ -568,7 +777,11 @@
      "title": "",
      "url": "https://discuss.pytorch.kr/t/10771/1",
      "snippet": "Physical AI 연구 한 번에 살펴보기 2편: 물리를 이해하는 생성 모델과 월드 시뮬레이터 ...퓨터 비전 생성 모델링을 가리킵니다. 저자들의 진단은 날카롭습니다. \"현재의 최첨단 모델들은 주로 픽셀 공간에서의 시각적 사실성을 위해 최적화되어 있을 뿐, 개체나 개념 공간에서의 물리적 타당성을 위해 최적화되어 있지 않다.\" 이 간극은 단순한 미적 결함이 아닙니다. 로봇공학",
-     "suspect": false
+     "suspect": false,
+     "verdict": "O",
+     "reason": "피지컬 AI 기술·투자·연구 내용",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-07-15",
@@ -577,7 +790,11 @@
      "title": "",
      "url": "https://www.youtube.com/watch?v=fewvZrckA5c",
      "snippet": "Walden Robotics: General-purpose robots that continuously learn & improve while performing real work Walden Robotics is a full-stack Physical AI company building and deploying general-purpose robots that put human ingenuity to work at industrial scale. Found...",
-     "suspect": false
+     "suspect": false,
+     "verdict": "△",
+     "reason": "로봇 회사·장비 소개, 용어 사용 맥락 확인 필요",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-08-19",
@@ -586,7 +803,11 @@
      "title": "",
      "url": "https://masto.nu/@MoveTheNeedle/117122017821469565",
      "snippet": "Europe has a new robotics unicorn: Switzerland’s Gravis Robotics has raised $200 million from SoftBank. Its physical AI does more than navigate: it enables excavators to dig, load and reshape terrain while measuring how the environment changes. We examined the team and engineering behind Gravis, as well as their real-",
-     "suspect": false
+     "suspect": false,
+     "verdict": "△",
+     "reason": "로봇 회사·장비 소개, 용어 사용 맥락 확인 필요",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-08-19",
@@ -595,7 +816,11 @@
      "title": "",
      "url": "https://news.ycombinator.com/item?id=49360345",
      "snippet": "YC is betting on robotics and physical AI startups",
-     "suspect": false
+     "suspect": false,
+     "verdict": "△",
+     "reason": "발췌가 비어 있음, 원문 확인 필요",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-08-28",
@@ -604,7 +829,11 @@
      "title": "Smart Pick-and-Place on OMY with GraspNet and Gemini",
      "url": "https://discourse.openrobotics.org/t/smart-pick-and-place-on-omy-with-graspnet-and-gemini/57718",
      "snippet": "Pick-and-Place on OMY with GraspNet and Gemini Video: https://youtu.be/OxMBVGkFJHM Code: • GitHub - ROBOTIS-GIT/cyclo_control: Control packages for the ROBOTIS Physical AI lineup · GitHub • GitHub - ROBOTIS-GIT/open_manipulator: AI …",
-     "suspect": false
+     "suspect": false,
+     "verdict": "O",
+     "reason": "피지컬 AI 제품·논의",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-10-14",
@@ -613,7 +842,11 @@
      "title": "",
      "url": "https://x.com/gregisenberg/status/2110414696037716372",
      "snippet": "mer company told me the next fight is over memory. The model that remembers the most about you wins, and the smartest model matters less than people think. 14. Physical AI came up a lot. Astra I think was the first model that got people into AI can actually do CAD, and I think a lot of people are thinking what does vibe manufacturing really look like. The line I keep t",
-     "suspect": false
+     "suspect": false,
+     "verdict": "O",
+     "reason": "피지컬 AI 제품·논의",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-10-20",
@@ -622,7 +855,11 @@
      "title": "",
      "url": "https://news.ycombinator.com/item?id=50170661",
      "snippet": "Nvidia's big bet on physical AI aims for safer robotaxis, humanoid robots",
-     "suspect": false
+     "suspect": false,
+     "verdict": "△",
+     "reason": "발췌 없음",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-10-20",
@@ -631,7 +868,11 @@
      "title": "",
      "url": "https://news.ycombinator.com/item?id=50170843",
      "snippet": "AWS launches open-source Physical AI Toolchain for robotics",
-     "suspect": false
+     "suspect": false,
+     "verdict": "X",
+     "reason": "60번과 같은 글 중복",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-11-20",
@@ -640,7 +881,11 @@
      "title": "",
      "url": "https://www.youtube.com/watch?v=gTldaFaYDXQ",
      "snippet": "사람 없이 밤새 일하는 로봇이 등장했다? 다이나 로보틱스 기술 리드에게 직접 물었습니다 🤖 100만 시간 학습한 로봇, 이제 사람 없이 일한다? 미국 다이나 로보틱스 기술 리드 인터뷰로봇이 빨래를 개는 것을 넘어 세탁기와 건조기를 관리하고, 실수까지 스스로 복구한다면 어떨까요?미국 피지컬 AI 기업 '다이나 로보틱스(Dyna Robotics)'의 테크 리드 '에단 ...",
-     "suspect": false
+     "suspect": false,
+     "verdict": "O",
+     "reason": "피지컬 AI 제품·논의",
+     "human": null,
+     "memo": null
     }
    ]
   },
@@ -692,7 +937,11 @@
      "title": "오라클 2025회계연도 1분기 실적발표 컨퍼런스콜",
      "url": "https://www.theregister.com/2024/09/11/oracle_1gw_datacenter_smr_plan",
      "snippet": "오라클이 곧 1기가와트가 넘는 데이터센터 건설을 시작하며, 세계 최대 AI 모델을 학습시킬 엔비디아 GPU 클러스터가 들어설 것이라고 발언. 이 데이터센터를 소형모듈원자로(SMR) 3기로 가동하는 설계와 건축 허가도 함께 공개됨. Soon Oracle will begin construction of datacenters that are more than a gigawatt.",
-     "suspect": false
+     "suspect": false,
+     "verdict": "O",
+     "reason": "AI 데이터센터 전력과 원전·SMR을 직접 연결",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2024-10-16",
@@ -701,7 +950,11 @@
      "title": "Amazon signs agreements for innovative nuclear energy projects to address growing energy d",
      "url": "https://www.aboutamazon.com/news/sustainability/amazon-nuclear-small-modular-reactor-net-carbon-zero",
      "snippet": "hat power demands will increase by 85% over the next 15 years.Helping preserve existing nuclear reactors. We also previously signed an agreement to co-locate a data center facility next to the Talen Energy’s nuclear facility in Pennsylvania, which will directly power our data centers with carbon-free energy, and helps preserve this existing reactor.An AWS data center.Investing in local communities. In addition t",
-     "suspect": false
+     "suspect": false,
+     "verdict": "O",
+     "reason": "AI 데이터센터 전력과 원전·SMR을 직접 연결",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2025-07-15",
@@ -710,7 +963,11 @@
      "title": "How Amazon is helping power America's AI future",
      "url": "https://www.aboutamazon.com/news/aws/amazon-aws-trump-summit-ai-energy-future",
      "snippet": "o strengthening U.S. energy production and exploring how to bring new energy to the grid.In Pennsylvania, for example, our investment in the new Salem Township data center campus includes significant financial support for the neighboring Susquehanna nuclear power plant, owned and operated by Talen Energy. The Talen and Amazon relationship will ensure that safe, reliable nuclear energy continues to be generated at Susquehanna for years to come, maintaini",
-     "suspect": false
+     "suspect": false,
+     "verdict": "O",
+     "reason": "AI 데이터센터 전력과 원전·SMR을 직접 연결",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2025-08-04",
@@ -719,7 +976,11 @@
      "title": "[The Age of Semiconductors] What if a Single Word Could Heat up Data Centers?",
      "url": "https://news.skhynix.com/en/the-age-of-semiconductors-ai-data-centers/",
      "snippet": "h as energy management systems and workload scheduling, has the potential to cut energy consumption by up to 15%. Additionally, efforts are underway to improve data center efficiency, adopt eco-friendly renewable energy, and explore new alternative energy solutions such as small modular reactors* and carbon capture utilization and storage* . * Small Modular Reactor (SMR): A smaller version of traditional nuclear reactors, designed in a modular format for on-site installation. They a",
-     "suspect": false
+     "suspect": false,
+     "verdict": "O",
+     "reason": "AI 데이터센터 전력과 원전·SMR을 직접 연결",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2025-09-23",
@@ -728,7 +989,11 @@
      "title": "데이터, 에너지 위기를 기회로 바꾸다.",
      "url": "https://www.kisti.re.kr/post/policy-report/6767",
      "snippet": "까지 대형원전 2기와 소형모듈원전 1기를 추가 건설 다변화, 원자력과 탄소포집·저장·활용기술(CCUS)5) 원자력 등 저탄소 전원의 비중을 늘리되, 원유·LNG 등 화석연료 기 등 주요 기기를 하나의 용기에 일체화한 소형 원자로로, 기존 대형 원전 출력의 발전소 및 설비 관리: 한국수력원자력은 실시간 강우 예측 AI 모 에너지가 몰린 지역의 출력 제한, 원자력의 출력 조정, 수도권 데 고 있다. 더구나 우리나라는 탈탄소 전략에서 원전 비중 확대도 병행 중이다. 2024년 상반기 원전 발전량은 석탄·가스를 추월했 으로 돌아간다. 여기서 문제가 생긴다. 화력이나 원자력처럼 중 인 원자력도 예외는 아니다. 봄철과 같이 수요가 낮은 시기 에는 원전 또한 출력 조정을 논의해야",
-     "suspect": false
+     "suspect": false,
+     "verdict": "△",
+     "reason": "원전·전력망 내용, AI 데이터센터와의 직접 연결은 약함",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2025-10-16",
@@ -737,7 +1002,11 @@
      "title": "How Amazon is helping to build one of the first modular nuclear reactor facilities in the",
      "url": "https://www.aboutamazon.com/news/sustainability/amazon-smr-nuclear-energy",
      "snippet": "y Facility, or Cascade, will help us reduce our carbon emissions, support our sustainability goals, and bring a new source of energy to the grid. This advanced nuclear energy will also help power AI and the digital tools that are part of our everyday lives with reliable, safe, around-the-clock carbon-free energy.Inside the delivery station putting dozens of sustainability strategies to the test.",
-     "suspect": false
+     "suspect": false,
+     "verdict": "O",
+     "reason": "AI 전력을 위한 SMR 투자 명시",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2025-10-22",
@@ -746,7 +1015,11 @@
      "title": "Amazon's newest AI and robotics systems are empowering employees and speeding up delivery",
      "url": "https://www.aboutamazon.com/news/operations/amazon-delivering-future-2025-online-shopping-speed-delivery",
      "snippet": "Helene, Amazon’s Disaster Relief team is using AI to analyze drone imagery and help first responders accelerate search and rescue operations.To help power its AI infrastructure sustainably, Amazon is investing in next-generation nuclear energy—specifically, small modular reactors—and its partnership with X-energy is expected to generate enough clean energy to power 3.8 million U.S. homes annually by 2039.Amazon is also advancing water conservation, which includes sca",
-     "suspect": false
+     "suspect": false,
+     "verdict": "O",
+     "reason": "AI 전력을 위한 SMR 투자 명시",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-02-19",
@@ -755,7 +1028,11 @@
      "title": "Amazon continues to be one of the world’s leading corporate purchasers of carbon-free ener",
      "url": "https://www.aboutamazon.com/news/sustainability/amazon-leading-corporate-carbon-free-energy-purchaser",
      "snippet": "our energy goals,” said Maria Korsnick, president and chief executive officer of the Nuclear Energy Institute. “As electricity demand continues to grow due to AI and data centers, corporate investments in nuclear technologies like small modular reactors are critical to fueling innovation while reducing emissions.“Amazon's leadership in this space is helping to accelerate the deployment of next-generation nuclear energy that will cleanly and",
-     "suspect": false
+     "suspect": false,
+     "verdict": "O",
+     "reason": "AI 전력을 위한 SMR 투자 명시",
+     "human": null,
+     "memo": null
     },
     {
      "date": "2026-06-10",
@@ -764,7 +1041,11 @@
      "title": "차세대 AI 기술 확산에 따른 전망 및 시사점",
      "url": "https://www.kisti.re.kr/post/policy-report/6986",
      "snippet": "을 연내 발표 예정임 AI for S&T TF 차관과 연구원장을 공동 팀장으로 총괄위원회와 실무분과로 는 과기정통부 1 LG AI 분과로 구성 운영되고 있음 · AI , 를 과학기술 분야에 적극 활용하여 연구개발의 속도와 효율성을 혁신적으로 제고하고 바이오 반도체 이차전지 에너지 소재 원자력 등 우리나라 강점 분야에 를 결합 초격차 · · · · · AI , [ 7 조직도 그림 ] AI for S&T TF 본격적인 대전환에 착수하기 위해 과기정통부는 장관 직속 핵심 프로젝트 를 AI ‘AI TF’ 민관 협업 체계를 바탕으로 국가 전략의 추진력을 끌어올려 도전적 핵심 미션을 제시 AI , 즉시 실행이 필요한 국민 체감형 서비스 창출 기반 과학기술 연구혁신 공공 ‘ AI ’, ‘AI ’, ‘ AI ’, ‘ ·",
-     "suspect": false
+     "suspect": false,
+     "verdict": "X",
+     "reason": "원자력과 AI가 한 목록에 나열될 뿐",
+     "human": null,
+     "memo": null
     }
    ]
   }

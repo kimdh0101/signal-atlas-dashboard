@@ -7,6 +7,7 @@ import { Badge, Panel, fmt } from "../components/ui";
 import { HBars } from "../components/charts";
 
 const PST_LABEL = { PURPOSE: "목적", PROBLEM: "문제", SOLUTION: "해결", TECHNOLOGY: "기술" } as const;
+const VERDICTS: [string, string, boolean][] = [["O", "사례와 맞는 근거", true], ["△", "애매·원문 확인 필요", false], ["X", "제외 (혼입·주제 무관)", false]];
 const ROLE_LABEL: Record<string, string> = { DISCUSSED: "논의", PROPOSED: "제안", IN_DEVELOPMENT: "개발 중", IMPLEMENTED: "구현", COMPARED: "비교", REQUIRED: "요구" };
 
 /** [그림 4](나) 후보 상세 */
@@ -65,13 +66,20 @@ export default function CandidateDetail({ d, viewer = false }: { d: AtlasData; v
         {cs.roles_change && <p className="note">기술 역할 변화: {cs.roles_change}</p>}
         {cs.interpretation && <p className="note">해석: {cs.interpretation}</p>}
         {cs.limits && <p className="note">한계: {cs.limits}</p>}
-        <details className="case-docs"><summary>원문 근거 문서 {cs.evidence.length}건 보기</summary>
-          <ul className="examples">{cs.evidence.map((e) => (
-            <li key={e.url}><time>{e.date}</time> <Badge tone="plain">{e.source}</Badge> <a href={e.url} target="_blank" rel="noreferrer">{e.title || e.actor}</a> <small>{e.actor}</small>
-              {e.suspect && <> <Badge tone="warn">혼입 의심</Badge></>}
-              <blockquote>{e.snippet.length > 220 ? e.snippet.slice(0, 220) + "…" : e.snippet}</blockquote></li>
-          ))}</ul>
-        </details>
+        {VERDICTS.map(([v, label, open]) => {
+          const list = cs.evidence.filter((e) => (e.verdict ?? "△") === v);
+          if (!list.length) return null;
+          return <details key={v} className="case-docs" open={open && list.length <= 8}>
+            <summary><Badge tone={v === "O" ? "ok" : v === "X" ? "warn" : "plain"}>{v}</Badge> {label} {list.length}건</summary>
+            <ul className="examples">{list.map((e) => (
+              <li key={e.url + e.date}><time>{e.date}</time> <Badge tone="plain">{e.source}</Badge> <a href={e.url} target="_blank" rel="noreferrer">{e.title || e.actor}</a> <small>{e.actor}</small>
+                {e.suspect && <> <Badge tone="warn">혼입 의심</Badge></>}
+                {e.reason && <div className="verdict-why">판정 이유: {e.reason}{e.human ? ` · 검수자 확정 ${e.human}` : ""}{e.memo ? ` · ${e.memo}` : ""}</div>}
+                {e.snippet && <blockquote>{e.snippet.length > 220 ? e.snippet.slice(0, 220) + "…" : e.snippet}</blockquote>}</li>
+            ))}</ul>
+          </details>;
+        })}
+        <p className="note">O·△·X는 근거가 이 사례와 맞는지에 대한 에이전트 판정이에요(검수표 1_사례근거). 검수표 규칙상 사람이 동의하면 검수자 칸을 비워 둬요. 단계(언급·전망·실증) 판정은 아니에요.</p>
         <p className="note">구조화(목적·문제·해결·기술)는 로컬 LLM 결과이며 사람이 검수하지 않았습니다. 단계 판정에는 쓰지 않습니다.</p>
       </Panel>}
       <div className="grid-2">

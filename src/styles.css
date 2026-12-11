@@ -206,3 +206,4 @@ small { color: var(--muted); }
 .case-docs summary { cursor: pointer; font-size: 13px; font-weight: 600; }
 .case-docs .examples { margin-top: 8px; }
 .case-docs blockquote { margin: 4px 0 6px; padding-left: 8px; border-left: 2px solid #ddd; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.verdict-why { font-size: 12px; color: #333; margin-top: 2px; }
