@@ -7,6 +7,7 @@ import Overview from "./pages/Overview";
 import Detail from "./pages/Detail";
 import Ask, { Network } from "./pages/Ask";
 import Detection from "./pages/Detection";
+import Tasks from "./pages/Tasks";
 import { Field, MapView, Method, Replay, Review } from "./pages/Pack";
 
 /** 목업 route(): detail·network·ask·candidates 뒤의 번호를 선택 후보로 */
@@ -17,7 +18,6 @@ function Pick({ ctx, children }: { ctx: Ctx; children: JSX.Element }) {
   useEffect(() => { if (i && /^\d+$/.test(i) && n < ctx.briefs.length) setS({ concept: n }); }, [i]); // eslint-disable-line
   return children;
 }
-const Todo = ({ name }: { name: string }) => <section className="panel obs-tile"><h2>{name}</h2><p>옮기는 중</p></section>;
 
 export default function AtlasRoutes({ ctx }: { ctx: Ctx }) {
   return (
@@ -32,7 +32,7 @@ export default function AtlasRoutes({ ctx }: { ctx: Ctx }) {
       <Route path="/map" element={<MapView ctx={ctx} />} />
       <Route path="/review/:i?" element={<Review ctx={ctx} />} />
       <Route path="/replay" element={<Replay ctx={ctx} />} />
-      <Route path="/tasks" element={<Todo name="tasks" />} />
+      <Route path="/tasks" element={<Tasks ctx={ctx} />} />
       <Route path="/method" element={<Method ctx={ctx} />} />
       <Route path="*" element={<Navigate to="/overview" replace />} />
     </Routes>
