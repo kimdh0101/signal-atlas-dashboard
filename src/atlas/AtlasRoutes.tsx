@@ -6,6 +6,7 @@ import { setS, S } from "./store";
 import Overview from "./pages/Overview";
 import Detail from "./pages/Detail";
 import Ask, { Network } from "./pages/Ask";
+import Detection from "./pages/Detection";
 
 /** 목업 route(): detail·network·ask·candidates 뒤의 번호를 선택 후보로 */
 function Pick({ ctx, children }: { ctx: Ctx; children: JSX.Element }) {
@@ -25,7 +26,7 @@ export default function AtlasRoutes({ ctx }: { ctx: Ctx }) {
       <Route path="/detail/:i" element={<Pick ctx={ctx}><Detail ctx={ctx} /></Pick>} />
       <Route path="/network/:i?" element={<Pick ctx={ctx}><Network ctx={ctx} /></Pick>} />
       <Route path="/ask/:i?" element={<Pick ctx={ctx}><Ask ctx={ctx} /></Pick>} />
-      <Route path="/candidates/:i?" element={<Pick ctx={ctx}><Todo name="candidates" /></Pick>} />
+      <Route path="/candidates/:i?" element={<Pick ctx={ctx}><Detection ctx={ctx} /></Pick>} />
       <Route path="/field" element={<Todo name="field" />} />
       <Route path="/map" element={<Todo name="map" />} />
       <Route path="/review/:i?" element={<Todo name="review" />} />

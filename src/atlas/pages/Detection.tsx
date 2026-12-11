@@ -1,0 +1,177 @@
+// 미래 기술 탐지 (목업 renderDetection + mountRuleDesk + routeAudit)
+import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { assessment, historyLabel, nf, type Any, type Brief, type Ctx } from "../core";
+import { HistoryMarkup, SafeLink, Tile } from "../parts";
+import { useS } from "../store";
+import { AgentRobot } from "../flow";
+import { Selector } from "./Ask";
+import { Proof } from "./Detail";
+import Comparison from "./Comparison";
+
+type Ref4 = [string, string, string, string]; // 날짜, 주체, 링크, 발췌
+interface Check { key: string; recorded: boolean; description: string; refs: Ref4[]; label?: string }
+
+const Docs = ({ refs }: { refs: Ref4[] }) => <>{refs.map(([date, actor, url, excerpt], k) => <li key={k}><SafeLink url={url} label={[date, actor].join(" · ")} /> — {excerpt}</li>)}</>;
+
+function RouteAudit({ ctx, name }: { ctx: Ctx; name: string }) {
+  const audit = ctx.A.routeReview[name]; if (!audit) return null;
+  const ordered = [...audit.panels].sort((a: Any, b: Any) => (b.ratio ?? -1) - (a.ratio ?? -1));
+  const best = ordered[0], pct = (n: number | null) => n == null ? "산출 불가" : n.toFixed(3) + "%";
+  const sources = ordered.filter((p: Any) => p.ratio >= 2), top = sources.length ? sources : [best];
+  return (
+    <Tile title="A·B·C 원문 대조">
+      <p><b>{audit.paths.length ? "관측 자료로 확인한 경로 · " + audit.paths.join(" · ") : "경로 판정 보류"}</b> · 기준월 2026년 10월</p>
+      <section data-rule-section="A"><h3>A · 언급률 가속도</h3>
+        <p>{sources.length ? "2배 이상인 출처 · " + sources.map((p: Any) => p.source + " " + p.ratio.toFixed(2) + "배").join(", ") : best.ratio == null ? "비교 가능한 출처에서 이전 6개월의 양수 기준선을 확보하지 못했습니다." : "계산 가능한 출처 중 최대 " + best.ratio.toFixed(2) + "배로 2배 기준에 미달합니다."} 월별 자료가 없거나 이전 언급률이 0이면 배수를 산출하지 않습니다.</p>
+        <ul><Docs refs={top.flatMap((p: Any) => p.examples)} /></ul>
+        <details><summary>7개 출처의 월별 분자·분모와 산식</summary><p>같은 출처에서 URL 중복을 제거하고 해시태그를 뺀 수집 텍스트를 검색했습니다. 월별 언급률은 기술을 언급한 문서 수 ÷ 전체 문서 수입니다. 8~10월 평균을 2~7월 평균으로 나눕니다. 소수 문서의 증가도 포함되므로 건수를 함께 보세요.</p>
+          <div className="ob-scroll"><table className="t"><thead><tr><th>출처</th><th>2~7월 언급/전체 (월순)</th><th>8~10월 언급/전체 (월순)</th><th>월평균 언급률</th><th>배수</th></tr></thead>
+            <tbody>{ordered.map((p: Any) => <tr key={p.source}><th>{p.source}</th><td>{p.monthly.slice(0, 6).map((x: Any[]) => x.slice(1).join("/")).join(" · ")}</td><td>{p.monthly.slice(6).map((x: Any[]) => x.slice(1).join("/")).join(" · ")}</td>
+              <td>{pct(p.pre)} → {pct(p.post)}</td><td>{p.ratio == null ? "산출 불가" : p.ratio.toFixed(2)}</td></tr>)}</tbody></table></div></details>
+      </section>
+      <section data-rule-section="B"><h3>B · 새로운 문제와 해결책의 결합</h3>
+        {audit.history ? <HistoryMarkup h={audit.history} /> : <>
+          <p>기술 표현이 일치한 PPSTE 원문 조각 {audit.chunks}개 중 최근 3개월에 명시적 문제·해결 관계가 함께 기록된 조각은 {audit.pairs}개입니다. {audit.pairs ? "관련 조각은 있지만 같은 의미의 조합이 과거에 없었음을 판별할 전체 기간의 관계 색인이 부족합니다." : "최근 원문에서 해당 기술의 문제와 해결책이 처음 짝지어졌음을 확인할 관계 근거가 부족합니다."}</p>
+          <ul><Docs refs={audit.pairRefs} /></ul></>}
+      </section>
+      <section data-rule-section="C"><h3>C · 새로 관측된 기업·기관</h3>
+        <p>공식 발표에서 이 기술을 언급한 주체 {audit.actors}곳 중 2026년 8~10월에 처음 관측된 주체는 <b>{audit.new.length}곳</b>입니다. {audit.new.length >= 2 ? "신규 2곳 기준을 충족합니다." : "신규 2곳 기준에 미달합니다."} 신규 여부는 2021년 11월부터의 기업·기관·KISTI 발표 원장 안에서 비교했습니다.</p>
+        <ul><Docs refs={audit.new} /></ul></section>
+      <details><summary>대조 자료와 검색 표현</summary><p>통합 관측 원장 observations_unified.jsonl.gz 및 PPSTE 구조화 원본. URL이 있는 수집 문서에서 정규식으로 기술 표현을 확인하고, 기관명은 대소문자·공백·구두점을 정규화했습니다. 다른 표기나 수집 범위 밖 문서는 누락될 수 있습니다.</p>
+        <code style={{ overflowWrap: "anywhere" }}>{audit.pattern}</code></details>
+    </Tile>
+  );
+}
+
+/** 목업 evidenceFor(): 규칙별 설명, 원문 목록, 목록 제목 */
+function evidenceFor(ctx: Ctx, b: Brief, paths: string[], key: string): [string, Ref4[], string?] {
+  const c = b.card, A = ctx.A, audit = A.routeReview[c.concept];
+  const best = audit?.panels.filter((p: Any) => p.ratio !== null).sort((l: Any, r: Any) => r.ratio - l.ratio)[0], history = audit?.history;
+  if (audit) {
+    if (key === "A") return [best ? `${best.source}의 월평균 언급률이 이전 6개월 ${best.pre.toFixed(3)}%에서 최근 3개월 ${best.post.toFixed(3)}%로 변했습니다. ${best.ratio.toFixed(2)}배로 기준(2배)에 ${best.ratio >= 2 ? "도달했습니다" : "미달합니다"}.` : "이전 6개월의 양수 기준선과 최근 3개월 자료를 함께 확보한 출처가 없어 배수를 계산할 수 없습니다.", best?.examples || [], "언급률 집계에 포함된 원문 예시"];
+    if (key === "B") return history ? [historyLabel(history) + " · " + [history.problem, history.solution].filter(Boolean).join(" → ") + " " + history.note, [history.ref, history.contrast].filter(Boolean).map((r: Any) => [r.date, r.actor, r.url, r.text]), "결합 시점을 대조한 원문"]
+      : [`최근 문제·해결 관계가 기록된 조각은 ${audit.pairs}개입니다. ${audit.pairs ? "같은 결합의 선행 기록을 배제할 자료가 부족합니다." : "최근에 처음 등장한 결합을 확인할 수 없습니다."}`, audit.pairRefs, "문제와 해결책을 대조한 원문"];
+    return [`공식 발표에서 최근 3개월에 처음 관측된 기업·기관은 ${audit.new.length}곳입니다. 신규 주체 2곳 기준을 ${audit.new.length >= 2 ? "충족합니다" : "충족하지 못합니다"}.`, audit.new, "새로 관측된 주체의 첫 발표"];
+  }
+  if (A.snapshots[c.concept] && paths.includes(key)) {
+    if (c.concept === "AI 에이전트 보안") {
+      if (key === "B") return ["제안서에 기록된 B 경로입니다. 협업 중인 에이전트를 격리하는 문제와 호스팅 샌드박스라는 해결책이 같은 원문에 등장합니다. 이 문서만으로 최초 시점까지 확정할 수는 없습니다.", [["2026-06-16", "PyTorch 한국 사용자 모임", "https://discuss.pytorch.kr/t/10705/1", "Daytona 같은 호스팅 샌드박스 제공자 위에서 실행해, 격리된 환경에서 안전하게 협업할 수 있습니다."]], "문제와 해결책이 함께 등장한 대목"];
+      return ["제안서 그림 4의 분기별 기업 문서가 5건에서 63건으로 증가했습니다. 그림에 기록된 A 판정이며, 개별 문서와 월별 언급률의 대응표는 수록되지 않았습니다.", []];
+    }
+    if (key === "B") return ["데이터센터의 전력 수요와 원전을 함께 언급한 문서 16건을 바탕으로 제안서가 B로 판정했습니다. 아래 두 기록은 계획 발언에서 협약으로 이어진 사례입니다.", [["2024-09-09", "래리 엘리슨", "https://www.theregister.com/2024/09/11/oracle_1gw_datacenter_smr_plan", "오라클 실적 발표에서 언급한 데이터센터 전력 공급 계획"], ["2024-10-16", "Amazon", "https://www.aboutamazon.com/news/sustainability/amazon-nuclear-small-modular-reactor-net-carbon-zero", "원전 프로젝트 협약 발표"]], "제안서 사례에 연결된 원문"];
+    return ["제안서 그림 4에 C 경로로 기록됐습니다. 이 판정에 사용한 주체별 최초 관측일과 대응 원문 목록은 수록되지 않았습니다.", []];
+  }
+  const reason: string | undefined = A.snapshots[c.concept] ? undefined : b.entry?.paths?.[key];
+  if (reason) return [reason, b.entry.obs.filter((o: Any) => reason.includes(o.src)).flatMap((o: Any) => (o.examples || []).slice(0, 1).map((r: Any) => [r.date, o.src, r.url, r.title])), "해당 출처의 관측 원문 예시"];
+  return [({ A: "이 후보의 이전 6개월과 최근 3개월을 비교한 출처별 언급률이 없습니다.", B: "문제와 해결책이 처음 함께 등장한 시점을 확인할 원문 대조 기록이 없습니다.", C: "출처 변화의 시점이나 신규 주체를 확인할 대조 기록이 없습니다." } as Record<string, string>)[key], []];
+}
+
+const FocusBody = ({ ctx, ch }: { ctx: Ctx; ch: Check }) => <>
+  <strong>{ch.key} · {ctx.A.pathLabels[ch.key]} <small>{ch.recorded ? "확인 경로" : "근거 부족"}</small></strong><p>{ch.description}</p>
+  {ch.refs.length ? <><b>{ch.label}</b><ul>{ch.refs.map(([date, actor, url, excerpt], k) => <li key={k}><SafeLink url={url} label={[date, actor].filter(Boolean).join(" · ") || "원문 보기"} /><span>{excerpt || ""}</span></li>)}</ul></>
+    : <small>이 점검에 연결된 개별 원문이 없습니다.</small>}
+</>;
+
+function CompareTable({ ctx, b }: { ctx: Ctx; b: Brief }) {
+  const c = b.card, a = assessment(ctx.A, b), other = ctx.briefs.filter((x) => x !== b);
+  const paired = ctx.A.peerOptions[c.concept]?.[0];
+  const initial = other.find((x) => x.card.concept === paired) || other.find((x) => x.card.domain === c.domain) || other[0];
+  const [sel, setSel] = useState(ctx.briefs.indexOf(initial));
+  const peer = ctx.briefs[sel], right = assessment(ctx.A, peer);
+  const cs = c.sources as Any, ps = peer.card.sources as Any;
+  const top = [...new Set([...Object.keys(cs), ...Object.keys(ps)])].filter((n) => n !== "위키 조회수")
+    .sort((x, y) => ((cs[y]?.n || 0) + (ps[y]?.n || 0)) - ((cs[x]?.n || 0) + (ps[x]?.n || 0))).slice(0, 3);
+  const metrics = [["확인된 탐지 경로", a.paths.join(" · ") || "판정 보류", right.paths.join(" · ") || "판정 보류"], ["발전 단계", a.stage, right.stage],
+    ...top.map((src) => [src, ...[c, peer.card].map((card) => Array.isArray(card.halves[src]) ? (card.halves[src] as number[]).map((n) => nf(n)).join(" → ") + "건" : "자료 없음")])];
+  return (
+    <div className="desk-compare">
+      <label>나란히 비교할 기술 <select className="sel" value={sel} onChange={(e) => setSel(Number(e.target.value))}>{other.map((x) => { const i = ctx.briefs.indexOf(x); return <option key={i} value={i}>{x.card.concept}</option>; })}</select></label>
+      <div className="ob-scroll"><table className="t"><caption>두 기술의 출처별 관측량 · 합산 상위 3종, 앞 6개월 → 뒤 6개월</caption>
+        <thead><tr><th>비교 항목</th><th>{c.concept}</th><th>{peer.card.concept}</th></tr></thead>
+        <tbody>{metrics.map(([label, l, r]) => <tr key={label}><th scope="row">{label}</th><td>{l}</td><td>{r}</td></tr>)}</tbody></table></div>
+    </div>
+  );
+}
+
+function RuleDesk({ ctx, b, rows, mirror }: { ctx: Ctx; b: Brief; rows: number; mirror: (ch: Check | null) => void }) {
+  const c = b.card, A = ctx.A, a = assessment(A, b), audit = A.routeReview[c.concept];
+  const best = audit?.panels.filter((p: Any) => p.ratio !== null).sort((l: Any, r: Any) => r.ratio - l.ratio)[0], history = audit?.history;
+  const checks: Check[] = ["A", "B", "C"].map((key) => { const [description, refs, label] = evidenceFor(ctx, b, a.paths, key); return { key, recorded: a.paths.includes(key), description, refs, label }; });
+  const [step, setStep] = useState(-1), [playing, setPlaying] = useState(false), [compareOpen, setCompareOpen] = useState(false);
+  const current = checks[step] || null, finished = step === 3;
+  const next = () => { const n = Math.min(3, step + 1); setStep(n); if (n === 3) setPlaying(false); };
+  useEffect(() => { if (!playing) return; const t = setTimeout(next, 6500); return () => clearTimeout(t); }); // eslint-disable-line react-hooks/exhaustive-deps
+  const target = () => document.querySelector<HTMLElement>(`[data-rule-section="${current?.key}"]`) || document.querySelector<HTMLElement>(".rule-mirror");
+  useLayoutEffect(() => mirror(current), [step]); // eslint-disable-line react-hooks/exhaustive-deps
+  const jump = (id: string) => { const t = document.getElementById(id)!; t.tabIndex = -1; t.focus({ preventScroll: true }); t.scrollIntoView({ block: "center" }); };
+  const match = (ctx.flow.cases as Any[]).findIndex((x) => x.term === c.concept);
+  return (
+    <section id="robot-desk" className={"panel" + (playing ? " working" : "")}>
+      <div className="desk-intro"><div className="desk-avatar"><AgentRobot mode={finished ? "done" : current ? ["collect", "extract", "collect"][step] : "idle"} /></div>
+        <div><small>규칙 비교 실험</small><h2>{c.concept} · 로봇 근거 점검</h2>
+          <p className="desk-speech" role="status">{finished ? (a.paths.length ? "점검 완료 · 확인 경로 " + a.paths.join(" · ") : "점검 완료 · 경로 판정 보류") + " · " + a.stage
+            : current ? current.key + " · " + A.pathLabels[current.key] + " 규칙 점검" : "선택한 기술의 A·B·C 규칙과 원문 근거를 순서대로 확인합니다."}</p></div>
+        <div className="desk-controls">
+          <button type="button" data-play onClick={() => { if (playing) { setPlaying(false); return; } const n = Math.min(3, (finished ? -1 : step) + 1); setStep(n); setPlaying(n !== 3); }}>
+            {playing ? "일시정지" : finished ? "다시 점검" : step < 0 ? "로봇 점검 시작" : "이어서 점검"}</button>
+          <button type="button" data-next disabled={finished} onClick={() => { setPlaying(false); next(); }}>한 단계씩</button></div></div>
+      <div className="desk-rules">{checks.map((r, i) => <button key={r.key} type="button" data-check={i} className={step === i ? "active" : undefined} aria-pressed={step === i} onClick={() => { setPlaying(false); setStep(i); }}>
+        <strong>{r.key}　{A.pathLabels[r.key]}</strong><small>{r.recorded ? "탐지 경로 확인" : audit ? "충족 근거 부족" : "추가 근거 필요"}</small></button>)}</div>
+      <section className="rule-focus" aria-label="현재 규칙의 판정 근거" hidden={!current}>{current && <><FocusBody ctx={ctx} ch={current} />
+        <button type="button" onClick={() => { setPlaying(false); const t = target(); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); t.scrollIntoView({ block: "start" }); } }}>강조된 근거 카드 보기 ↓</button></>}</section>
+      <section className="rule-summary" aria-label="규칙별 점검 결과" hidden={!finished}><h3>규칙별 점검 결과</h3><div className="rule-results">{checks.map(({ key, recorded, description, refs, label }) => {
+        const missed = audit && (key === "A" && best || key === "C" || key === "B" && history?.first && history.first < "2026-08-01");
+        const links = refs.map(([date, actor, url, excerpt], k) => <li key={k}><SafeLink url={url} label={[[actor, date].filter(Boolean).join(" · "), excerpt].filter(Boolean).join(" — ") || "원문 보기"} /></li>);
+        const primary = key === "A" ? 1 : 2;
+        return <article key={key}><header><h4>{key} · {A.pathLabels[key]}</h4><b className={recorded ? "confirmed" : ""}>{recorded ? "경로 확인" : missed ? "기준 미달" : "판정 보류"}</b></header><p>{description}</p>
+          <footer>{links.length ? <><strong>{label}</strong><ul>{links.slice(0, primary)}</ul>{links.length > primary && <details><summary>원문 {links.length - primary}건 더 보기</summary><ul>{links.slice(primary)}</ul></details>}</> : "연결된 개별 원문 없음"}</footer></article>;
+      })}</div></section>
+      <div className="desk-shortcuts"><button data-evidence onClick={() => jump("det-concept")}>탐지 판정 보기</button><button data-evidence onClick={() => jump("det-stage")}>발전 단계 근거 {c.stage_evidence.length}건</button><button data-evidence onClick={() => jump("det-sources")}>관측 출처 {rows}종</button></div>
+      <CompareTable ctx={ctx} b={b} />
+      <details id="rule-comparison" onToggle={(e) => setCompareOpen(e.currentTarget.open)}><summary>7개 표현의 비교 실험 열기</summary>
+        <p>{b.entry ? "선택 기술과 일치하는 비교 사례로 시작합니다." : "이 기술의 짝지은 비교 사례는 없습니다. 아래에서 별도 실험의 7개 표현을 비교할 수 있습니다."}</p>
+        <div className="rule-host">{compareOpen && <Comparison ctx={ctx} start={match >= 0 ? match : 0} />}</div></details>
+    </section>
+  );
+}
+
+export default function Detection({ ctx }: { ctx: Ctx }) {
+  const s = useS(), index = s.concept, b = ctx.briefs[index], c = b.card, A = ctx.A, a = assessment(A, b);
+  const [focus, setFocus] = useState<Check | null>(null);
+  const rows = Object.entries(c.sources as Any).filter(([, src]: Any) => src.actors != null && src.n > 0).sort((l: Any, r: Any) => r[1].n - l[1].n) as [string, Any][];
+  const cited = rows.flatMap(([name, src]) => (src.examples || []).map((doc: Any) => ({ name, doc })));
+  const audited = Boolean(A.routeReview[c.concept]);
+  // 목업 renderFocus(): 미러가 그려진 뒤, 해당 규칙의 원문 대조 칸과 같은 링크를 강조
+  useLayoutEffect(() => {
+    const view = document.getElementById("robot-desk")!.parentElement!;
+    view.querySelectorAll(".rule-tracked,.rule-linked").forEach((el) => el.classList.remove("rule-tracked", "rule-linked"));
+    if (!focus) return;
+    (view.querySelector(`[data-rule-section="${focus.key}"]`) || view.querySelector(".rule-mirror"))?.classList.add("rule-tracked");
+    const urls = new Set(focus.refs.map((r) => r[2]));
+    view.querySelectorAll<HTMLAnchorElement>(".obs-tile a[href]").forEach((link) => {
+      if (urls.has(link.href) || urls.has(link.getAttribute("href")!)) { link.classList.add("rule-linked"); link.closest("li,tr")?.classList.add("rule-linked"); }
+    });
+  }, [focus]);
+  let mirror: ReactNode = null;
+  if (!audited) mirror = <section className="rule-mirror" hidden={!focus}>{focus && <FocusBody ctx={ctx} ch={focus} />}</section>;
+  return <>
+    <Tile title="탐지 기술 선택"><div className="detect-picker"><Selector ctx={ctx} /><Link to={`/detail/${index}`}>이 기술의 후보 상세 ↗</Link><Link to="/overview">후보 현황</Link></div>
+      <p>후보 현황과 같은 {ctx.briefs.length}개 기술을 탐색합니다.</p></Tile>
+    <RuleDesk key={c.concept} ctx={ctx} b={b} rows={rows.length} mirror={setFocus} />
+    <div className="desk-evidence">
+      <Tile title={c.concept} id="det-concept"><small>{c.domain} · {A.snapshots[c.concept] ? "제안서 그림 4 판정" : "내장 관측 원장"}</small><h3>탐지 경로</h3>
+        <p>{a.paths.length ? a.paths.map((p) => p + " · " + A.pathLabels[p]).join(" / ") : "판정 보류 · 아래에서 기준별 근거를 확인하세요."}</p><p>판정 · {a.rec}</p><p>{a.why}</p>
+        {b.entry && !A.snapshots[c.concept] && Object.values(b.entry.paths as Record<string, string>).map((reason, k) => <p key={k}>{reason}</p>)}
+        {mirror}<p>추가 확인 · {c.next_evidence_needed || A.snapshots[c.concept]?.why || "독립적인 단계 근거 확보"}</p></Tile>
+      <Tile title="발전 단계 근거" id="det-stage"><p>{a.stage}</p><ul>{c.stage_evidence?.length ? <Proof c={c} /> : <li>내장 원장에 개별 단계 근거가 없습니다.</li>}</ul></Tile>
+    </div>
+    <Tile title="출처별 관측 근거" id="det-sources">
+      <div className="ob-scroll"><table className="t"><thead><tr><th>출처</th><th>관측 건수</th><th>최초 관측</th><th>예시 원문</th></tr></thead>
+        <tbody>{rows.length ? rows.map(([name, src]) => { const ex = src.examples?.[0]; return <tr key={name}><td>{name}</td><td>{nf(src.n)}</td><td>{src.first || "기록 없음"}</td><td>{ex ? <SafeLink url={ex.url} label={ex.title || ex.actor} /> : "원문 미수록"}</td></tr>; })
+          : <tr><td colSpan={4}>관측 기록 없음</td></tr>}</tbody></table></div>
+      <details><summary>출처별 예시 문서 전체 ({cited.length}건)</summary><ul>{cited.map(({ name, doc }, k) => <li key={k}>{name} · {doc.date || "날짜 미기재"} · <SafeLink url={doc.url} label={doc.title || doc.actor || "원문"} /></li>)}</ul></details>
+    </Tile>
+    <RouteAudit ctx={ctx} name={c.concept} />
+  </>;
+}

@@ -20,7 +20,7 @@ export function AtlasLinks({ i, omitDetail = false, children }: { i: number; omi
   );
 }
 
-const Proof = ({ c }: { c: Card }) => <>{(c.stage_evidence || []).map((e, k) => (
+export const Proof = ({ c }: { c: Card }) => <>{(c.stage_evidence || []).map((e, k) => (
   <li key={k}><b>{e.action}</b> · {e.stage}<p>{e.claim}</p><SafeLink url={e.url} label={e.publisher + " · " + e.date} />
     {e.added ? <small> · 분석자 확인{e.checked_by ? ` (${String(e.checked_by)})` : ""}</small> : null}</li>
 ))}</>;
