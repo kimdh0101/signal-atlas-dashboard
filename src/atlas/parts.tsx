@@ -18,10 +18,11 @@ export function toast(msg: string) {
 
 export function MiniTrend({ A, name, src = -1 }: { A: AtlasExtra; name: string; src?: number }) {
   const vals = monthValues(A, name, src), max = Math.max(1, ...vals.filter((n): n is number => n !== null));
-  let path = "", connected = false;
+  let tail = "", path = "", connected = false;
   const dots = vals.map((v, i) => {
     const x = 12 + i * 20, y = v === null ? 39 : 39 - 30 * v / max;
-    if (v !== null) { path += (connected ? "L" : "M") + x + " " + y + " "; connected = true; } else connected = false;
+    // 마지막 달(11월)은 20일까지의 부분 집계라 점선으로 잇는다
+    if (v !== null) { if (i === 11 && connected) tail = "M212 " + (39 - 30 * (vals[10] as number) / max) + "L232 " + y; else path += (connected ? "L" : "M") + x + " " + y + " "; connected = true; } else connected = false;
     const lower = isLowerBound(A, name, src, i);
     const mark = lower ? <path d={`M${x} ${y - 3.6}l3.6 6h-7.2Z`} stroke="#8b672b" fill="var(--surface)" />
       : v === null ? <path d={`M${x - 3} 36l6 6m-6 0l6 -6`} stroke="var(--sub)" fill="none" />
@@ -31,7 +32,7 @@ export function MiniTrend({ A, name, src = -1 }: { A: AtlasExtra; name: string; 
   const label = A.monthlyActual.months.map((m, i) => m + " " + (vals[i] === null ? "미관측" : vals[i] + "건" + (isLowerBound(A, name, src, i) ? " 이상" : ""))).join(", ");
   return (
     <div className="monthly-trend"><small>월별 관측 건수 · {src < 0 ? "전체 출처" : A.monthlyActual.sources[src]}</small>
-      <svg viewBox="0 0 244 49" role="img" aria-label={label}><path d="M12 39H232" stroke="var(--line)" /><path d={path} fill="none" stroke="#25868b" strokeWidth="1.8" />{dots}</svg>
+      <svg viewBox="0 0 244 49" role="img" aria-label={label}><path d="M12 39H232" stroke="var(--line)" /><path d={path} fill="none" stroke="#25868b" strokeWidth="1.8" /><rect x="222" width="21" height="45" fill="#c78a19" opacity=".12" /><path d={tail} fill="none" stroke="#25868b" strokeWidth="2" strokeDasharray="4 3" />{dots}</svg>
       <small className="trend-ticks"><span>25.12</span><span>26.06</span><span>26.11 (20일까지)</span></small></div>
   );
 }
@@ -65,7 +66,7 @@ export function DetailTrend({ A, name, src = -1 }: { A: AtlasExtra; name: string
     <div className="monthly-trend mt-detail">
       <div className="mt-caption"><b>{src < 0 ? "전체 출처" : A.monthlyActual.sources[src]}</b><span>2025.12 – 2026.11</span></div>
       <div className="mt-scroll" tabIndex={0} aria-label="월별 관측량 그래프">
-        <svg viewBox="0 0 544 202" role="img" aria-label={`${name} 월별 관측 건수. 월별 수치는 아래 표에서도 확인할 수 있습니다.`}><text x="27" y="22" textAnchor="end" className="mt-axis">건</text>{grid}{segments}{points}</svg>
+        <svg viewBox="0 0 544 202" role="img" aria-label={`${name} 월별 관측 건수. 월별 수치는 아래 표에서도 확인할 수 있습니다.`}><text x="27" y="22" textAnchor="end" className="mt-axis">건</text><rect x="495" y="26" width="39" height="144" fill="#c78a19" opacity=".12" />{grid}{segments}{points}</svg>
       </div>
       <div className="mt-key"><span>{legend}</span><span>11월은 20일까지 집계</span></div>
     </div>

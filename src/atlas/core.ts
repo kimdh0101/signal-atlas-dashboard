@@ -72,3 +72,27 @@ export function monthValues(A: AtlasExtra, name: string, src: number): (number |
 export function isLowerBound(A: AtlasExtra, name: string, src: number, i: number) {
   return (src < 0 || A.monthlyActual.sources[src] === "채용공고") && Boolean(A.monthlyActual.uncertain[name]?.[i]);
 }
+
+/** 목업 scanCandidate: 오픈소스·앱·위키를 뺀 출처 중 전반 1건 이상, 후반 3건 이상이면서 늘어난 출처를 센다 */
+export function scanCandidate(A: AtlasExtra, b: Brief, index: number) {
+  const paths = assessment(A, b).paths;
+  const sources = Object.entries(b.card.halves).filter(([name]) => name !== "위키 조회수" && !name.startsWith("오픈소스") && name !== "앱 출시");
+  const rising = sources.filter(([, p]) => p[0] > 0 && p[1] >= 3 && p[1] > p[0]).sort(([, l], [, r]) => (r[1] - r[0]) - (l[1] - l[0]));
+  const status: "priority" | "watch" | "pending" = !paths.length ? "pending" : rising.length >= 2 ? "priority" : "watch";
+  return { index, card: b.card, paths, rising, status };
+}
+export type RevRow = { b: Brief; c: Card; i: number; a: Snapshot; pre: number; post: number; level: number; score: number; rise: number; priority: "priority" | "watch" | "pending"; pass: number };
+const REV_LEVEL: Record<string, number> = { "AI 에이전트 보안": 2, "양자컴퓨팅": 3, "피지컬 AI": 0, "AI 데이터센터 전력–원전": 1 };
+/** 목업 revRows: 종합 대시보드·기술 후보 목록·아틀라스 탐지가 같이 쓰는 검토 순서 */
+export function reviewRows(ctx: Ctx): RevRow[] {
+  return ctx.briefs.map((b, i) => {
+    const a = assessment(ctx.A, b), c = b.card, scan = scanCandidate(ctx.A, b, i);
+    const [pre, post] = Object.entries(c.halves).filter(([k]) => !k.startsWith("오픈소스") && !["앱 출시", "위키 조회수"].includes(k)).reduce(([x, y], [, [v, w]]) => [x + v, y + w], [0, 0]);
+    const level = REV_LEVEL[c.concept] ?? b.level;
+    return { b, c, i, a, pre, post, level, score: (post - pre) / (pre + post || 1), rise: scan.rising.length, priority: scan.status, pass: a.checks.filter(Boolean).length };
+  }).sort((u, v) => Number(!!v.a.paths.length) - Number(!!u.a.paths.length) || v.rise - u.rise || v.post - v.pre - (u.post - u.pre));
+}
+export function labelFor(b: Brief, A: AtlasExtra, approved: Record<string, boolean>) {
+  if (!assessment(A, b).checks.every(Boolean)) return "근거 보완";
+  return approved[b.card.concept] ? "분석자 확정" : "확정 대기";
+}

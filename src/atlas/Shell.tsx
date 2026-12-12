@@ -9,11 +9,14 @@ import { setS } from "./store";
 import type { Ctx } from "./core";
 
 export const PAGES: Record<string, { title: string; q: string }> = {
-  overview: { title: "후보 현황", q: "현장 자료에서 포착된 기술과 근거 수준을 살펴보세요." },
+  overview: { title: "미래기술 한눈에 보기", q: "2026년 11월 20일 기준 · 저장된 관측 자료와 사전 평가로 검토할 기술을 찾습니다." },
+  catalog: { title: "기술 후보 목록", q: "분야별 변화를 비교하고 공개 전에 확인할 근거를 살펴보세요." },
+  priority: { title: "기술 후보 목록", q: "우선 검토 필터로 시작합니다. 조건을 변경해 다른 후보도 확인하세요." },
+  all: { title: "기술 후보 목록", q: "분야별 변화를 비교하고 공개 전에 확인할 근거를 살펴보세요." },
   detail: { title: "후보 상세", q: "후보가 된 이유와 다음으로 확인할 자료를 검토하세요." },
   network: { title: "PST 네트워크", q: "문제와 해결책을 잇는 원문 속 관계를 탐색하세요." },
-  ask: { title: "물어보기", q: "후보별 원문에서 발전 단계와 남은 질문을 확인하세요." },
-  candidates: { title: "미래 기술 탐지", q: "어떤 근거로 후보가 됐고, 비슷한 기술에서도 같은 변화가 보일까?" },
+  ask: { title: "물어보기", q: "답변 대상을 바꾸면 마지막 답변을 해당 관점으로 다시 볼 수 있습니다." },
+  candidates: { title: "미래 기술 탐지", q: "아틀라스가 저장된 관측 자료에서 검토할 후보를 찾습니다." },
   field: { title: "예측 이후의 현장", q: "KISTI가 주목한 기술은 지금 어디까지 왔는가?" },
   map: { title: "신호 발견 지도", q: "많이 언급되는 기술 외에 무엇을 살펴봐야 하는가?" },
   review: { title: "근거 검토", q: "왜 이 기술을 주목해야 한다고 판단했는가?" },
@@ -22,12 +25,16 @@ export const PAGES: Record<string, { title: string; q: string }> = {
   method: { title: "방법론·검증 기록", q: "에이전트의 각 단계는 실험에서 얼마나 작동했는가?" },
 };
 export const NAV: { group: string; items: [string, string][] }[] = [
-  { group: "현장 변화", items: [["overview", "후보 현황"], ["candidates", "미래 기술 탐지"], ["field", "예측 이후의 현장"], ["map", "신호 발견 지도"], ["ask", "물어보기"]] },
-  { group: "근거와 검증", items: [["review", "근거 검토"]] },
-  { group: "분석 방법", items: [["method", "분석 범위와 품질"], ["replay", "과거 자료로 검증"], ["tasks", "탐지 절차 시연"]] },
+  { group: "기술 탐색", items: [["overview", "종합 대시보드"], ["catalog", "기술 후보 목록"], ["candidates", "미래기술 탐지"]] },
+  { group: "현장 분석", items: [["network", "PST 네트워크"], ["map", "출처별 관측 지도"], ["field", "KISTI 예측 추적"]] },
+  { group: "조사와 검토", items: [["ask", "물어보기 · 시연"], ["tasks", "탐지 절차 · 시연"], ["review", "근거 검토"]] },
+  { group: "분석 검증", items: [["replay", "과거 자료로 검증"], ["method", "분석 범위와 품질"]] },
 ];
 
 const ICON_PATHS: Record<string, ReactNode> = {
+  overview: <><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></>,
+  candidates: <><circle cx="12" cy="12" r="9" /><path d="M16.6 10a5 5 0 1 1-6.6-2.6M12 12l6.3-6.3" /><circle cx="12" cy="12" r="1" fill="currentColor" /></>,
+  ask: <><path d="M7 4h10a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4H10l-6 3v-4.4A4 4 0 0 1 3 14V8a4 4 0 0 1 4-4Z" /><path d="M8 11h.1m3.9 0h.1m3.9 0h.1" strokeWidth="2.4" /></>,
   field: <path d="M3 17 8 12l4 3 9-11M15 4h6v6" />,
   map: <><circle cx="5" cy="5" r="2" /><circle cx="19" cy="8" r="2" /><circle cx="10" cy="19" r="2" /><path d="m7 5 10 3M6 7l3 10m3 0 6-7" /></>,
   review: <path d="M8 3h8l4 4v14H4V3h4m0 0v6h8V3M8 14l3 3 5-6" />,
@@ -36,8 +43,17 @@ const ICON_PATHS: Record<string, ReactNode> = {
   method: <path d="M9 3h6m-5 0v6L4 19q-1 2 2 2h12q3 0 2-2L14 9V3M8 15h8" />,
 };
 const NavIcon = ({ k }: { k: string }) => (
-  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICON_PATHS[k] ?? ICON_PATHS.field}</svg>
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICON_PATHS[k] ?? ICON_PATHS[({ network: "map", catalog: "review" } as Record<string, string>)[k]] ?? ICON_PATHS.field}</svg>
 );
+
+const DEMO_NOTES: Record<string, string> = { ask: "질문에서 키워드를 찾아 미리 작성한 답변과 저장 수치를 조합합니다.", tasks: "미리 작성한 분석 절차와 실행 예시를 재생합니다.", candidates: "기존 경로를 불러오고 저장된 반기 관측량으로 검토 순서를 계산합니다.", detail: "판정 의견은 사전 작성했습니다. 분석자의 확정 기록은 이 브라우저에만 저장됩니다.", overview: "저장 자료로 집계한 결과입니다. AI 판정과 대화는 사전 작성된 시연입니다.", catalog: "공개 기준과 탐지 경로는 저장 자료 및 사전 평가를 사용합니다." };
+
+/** 열리면 바로 모달로 띄우는 dialog (목업의 showModal) */
+function Modal({ onClose, children, ...rest }: { onClose: () => void; children: ReactNode } & React.HTMLAttributes<HTMLDialogElement>) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => { const d = ref.current!; d.showModal(); return () => { if (d.open) d.close(); }; }, []);
+  return <dialog ref={ref} {...rest} onClose={onClose} onKeyDown={(e) => e.stopPropagation()}>{children}</dialog>;
+}
 
 /** 화면별 제목·질문을 바꿀 때 쓴다 (후보 현황·후보 상세처럼 목업이 제목을 덮어쓰는 화면) */
 const HeadCtx = createContext<(t: string | null, q: string | null) => void>(() => {});
@@ -51,9 +67,9 @@ function NetworkBackground({ buttonRef }: { buttonRef: React.RefObject<HTMLButto
   useEffect(() => {
     const el = host.current!, button = buttonRef.current!;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-    let effect: any = null, blocked = false, preferred = true, lostCanvas: HTMLCanvasElement | null = null, alive = true; // eslint-disable-line
+    let effect: any = null, blocked = false, preferred = false, lostCanvas: HTMLCanvasElement | null = null, alive = true; // eslint-disable-line
     let NET: any = null, THREE: any = null; // eslint-disable-line
-    try { preferred = localStorage.getItem("hj-network-motion") !== "off"; } catch { /* 저장 불가 */ }
+    try { preferred = localStorage.getItem("hj-network-motion") === "on"; } catch { /* 저장 불가 */ }
     const webgl = !!(window.WebGLRenderingContext || (window as any).WebGL2RenderingContext); // eslint-disable-line
     const available = () => !!(NET && THREE && webgl);
     function syncButton() {
@@ -131,7 +147,9 @@ export default function Shell({ ctx, children }: { ctx: Ctx | null; children: Re
   const setHeadCb = useRef((t: string | null, q: string | null) => setHead({ t, q })).current;
   const pg = PAGES[current];
   const title = head.t ?? pg.title, q = head.q ?? pg.q;
-  const grp = NAV.find((g) => g.items.some(([k]) => k === current))?.group || "현장 변화";
+  const navKey = ["priority", "all", "detail"].includes(current) ? "catalog" : current;
+  const grp = NAV.find((g) => g.items.some(([k]) => k === navKey))?.group || "기술 탐색";
+  const [guide, setGuide] = useState(false), [scope, setScope] = useState(false);
 
   useEffect(() => { document.title = `${pg.title} · 시그널 아틀라스`; }, [pg.title]);
   useEffect(() => { window.scrollTo(0, 0); setSideOn(false); }, [current]);
@@ -172,17 +190,16 @@ export default function Shell({ ctx, children }: { ctx: Ctx | null; children: Re
           <nav id="nav">{NAV.map((g) => (
             <div className="nav-group" key={g.group}><span className="lbl">{g.group}</span>
               {g.items.map(([k, label]) => (
-                <Link key={k} className="nav-item" to={"/" + k} title={label} aria-current={k === current ? "page" : undefined}>
+                <Link key={k} className="nav-item" to={"/" + k} title={label} aria-current={k === navKey ? "page" : undefined}>
                   <span className="ni tf" aria-hidden="true"><NavIcon k={k} /></span><span className="lbl">{label}</span>
                   {k === "review" && ctx ? <span className="cnt">{ctx.pack.reviews.length}</span> : null}
                 </Link>
               ))}
             </div>
           ))}</nav>
-          <div className="user">
-            <span className="avatar tf" aria-hidden="true">🧑‍💼</span>
-            <div className="lbl"><b>분석자 (예시)</b><small>KISTI 미래기술 분석팀</small></div>
-          </div>
+          <div className="guide-launch"><button type="button" className="nav-item" id="open-guide" aria-label="사용법" title="사용법" aria-haspopup="dialog" onClick={() => setGuide(true)}>
+            <span className="ni" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M9 9a3 3 0 1 1 4.6 2.5Q12 12.4 12 14m0 3v.1" /></svg></span><span className="lbl">사용법</span>
+          </button></div>
           <div className="side-foot lbl">
             <div className="side-meta">
               <span>업데이트</span><b>{__BUILD_DATE__}</b>
@@ -200,7 +217,7 @@ export default function Shell({ ctx, children }: { ctx: Ctx | null; children: Re
             <span className="sp" />
             <label className="gsearch">
               <span className="tf" aria-hidden="true">🔍</span>
-              <input id="gsearch" ref={gs} type="search" placeholder="기술 개념 검색" aria-label="기술 개념 검색"
+              <input id="gsearch" ref={gs} type="search" placeholder="출처 지도 검색" aria-label="출처 지도 검색"
                 onKeyDown={(ev) => { if (ev.key !== "Enter") return; setS({ mapQuery: ev.currentTarget.value.trim() }); nav("/map"); ev.currentTarget.blur(); }} />
               <kbd>/</kbd>
             </label>
@@ -210,8 +227,8 @@ export default function Shell({ ctx, children }: { ctx: Ctx | null; children: Re
             <button className="icon-btn theme-btn" id="themeBtn" type="button" aria-pressed={dark} aria-label={dark ? "라이트 모드로 바꾸기" : "다크 모드로 바꾸기"} title="다크 모드 켜기·끄기 (D)" onClick={() => setTheme(dark ? "light" : "dark")}><span className="tf sun" aria-hidden="true">☀️</span><span className="tf moon" aria-hidden="true">🌙</span></button>
           </header>
           <div className="page-head">
-            <div><h1 id="pageTitle">{title}</h1><p id="pageQ">{q}</p></div>
-            <div className="work" id="workbar" aria-label="오늘 분석자가 할 일" />
+            <div><h1 id="pageTitle">{title}</h1><p id="pageQ">{DEMO_NOTES[current] && ["ask", "tasks", "candidates", "detail"].includes(current) ? "AI 시연 · " + DEMO_NOTES[current] : q}</p></div>
+            <div className="work" id="workbar" aria-label="오늘 분석자가 할 일"><button className="rvdemo" aria-haspopup="dialog" onClick={() => setScope(true)}>AI 시연 · 구현 범위 ⓘ</button></div>
           </div>
           <main id="view" tabIndex={-1} ref={view} data-page={current}>{children}</main>
         </div>
@@ -219,6 +236,22 @@ export default function Shell({ ctx, children }: { ctx: Ctx | null; children: Re
       <div className={"scrim" + (sideOn ? " on" : "")} id="scrim" onClick={() => setSideOn(false)} />
       <aside className="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="근거 상세" aria-hidden="true" />
       <div className="toast" id="toast" role="status" aria-live="polite" />
+      {scope && <Modal className="rvmodal rvbox" onClose={() => setScope(false)}><form method="dialog"><div className="rvhead"><h2>이 대시보드의 구현 범위</h2><button>닫기 ×</button></div><p>{DEMO_NOTES[current] || "파일에 포함된 분석 결과를 탐색합니다."}</p>
+        <h3>브라우저에서 계산</h3><p>저장된 34개 후보의 반기 증감, 증가 출처 수, 검토 순서와 필터 결과를 계산합니다. 기존 후보 밖의 기술을 새로 수집하지 않습니다.</p>
+        <h3>사전에 저장한 분석 결과</h3><p>탐지 경로, 원문 발췌, 문제·해결·기술 관계, 과거 검증 수치는 원본에 포함된 자료입니다. 원문 링크를 열 때는 인터넷 연결이 필요합니다.</p>
+        <h3>AI 시연 · 하드코딩</h3><p>대표 후보 4개의 판정과 에이전트 설명, 질문별 답변 양식은 미리 작성했습니다. 실시간 모델 호출이나 외부 검색은 수행하지 않습니다.</p></form></Modal>}
+      {guide && <Modal id="atlas-guide" aria-labelledby="guide-title" onClose={() => { setGuide(false); try { localStorage.setItem("signal-atlas-guide-seen-v1", "1"); } catch { /* 무시 */ } }}>
+        <form method="dialog">
+          <header><h2 id="guide-title">시그널 아틀라스 사용법</h2><button className="guide-close" aria-label="사용법 닫기">×</button></header>
+          <ol className="guide-body">
+            <li><span className="guide-symbol" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65">{ICON_PATHS.overview}</svg></span>
+              <div><b>후보 현황</b><p>종합 화면의 점을 선택해 기술별 변화를 비교하세요. 기술 후보 목록에서는 검색한 결과를 CSV로 저장할 수 있어요.</p></div></li>
+            <li><span className="agent-mini atlas-mini" aria-hidden="true" /><div><b>미래 기술 탐지</b><p>‘탐지 시작’을 누르면 아틀라스가 저장된 자료를 비교해 먼저 검토할 후보를 추천해요.</p></div></li>
+            <li><span className="agent-mini glosa-mini" aria-hidden="true" /><div><b>물어보기</b><p>질문 키워드에 따라 미리 작성된 답변을 표시합니다. 실시간 AI 모델이나 검색을 사용하지 않습니다.</p></div></li>
+          </ol>
+          <footer><small>왼쪽 메뉴 하단의 ‘사용법’에서 다시 볼 수 있어요.</small><button className="btn primary" autoFocus>시작하기</button></footer>
+        </form>
+      </Modal>}
     </HeadCtx.Provider>
   );
 }

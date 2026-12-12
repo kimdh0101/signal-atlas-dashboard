@@ -6,7 +6,7 @@ const NAMES = ["TODAY","SOURCES","FIELDS","RELATION","STAGES","PREDICTIONS","EVI
   "VERDICT_LOG","CONCEPTS","FLAG_INFO","EGO","TASKS","COLS","ST","PRI","REASONS","flowSteps","pstNodes","peerOptions","peerRecords",
   "matchReasons","evidenceSources","sourceEvidence","halfYearCounts","monthlyCounts","monthlyPatterns","guideContexts","signalGate",
   "signalQuadrant","signalSteps","quarterCorpus","citedRelations","routeReview","monthlyActual","snapshots","securityEvents","criteria",
-  "evidenceStages","pathLabels","METRICS","GROUPS","WHY","STEPS","PREC","EMB"];
+  "evidenceStages","pathLabels","METRICS","GROUPS","WHY","STEPS","PREC","EMB","topics","FIELD_NOTES","chatProfiles","chatQuestions","chatFollowups"];
 (async () => {
   const src = path.resolve(process.argv[2]);
   let html = fs.readFileSync(src, "utf8");

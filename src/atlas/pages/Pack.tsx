@@ -85,15 +85,23 @@ export function Review({ ctx }: { ctx: Ctx }) {
   );
 }
 
+/** 목업 validation(): 기준월별 상위 50/200/1,000개 적중률과 적중·미적중 예시 */
 export function Replay({ ctx }: { ctx: Ctx }) {
   const s = useS(), back = (ctx.pack as Any).back, v = back[s.cut];
+  const m = v.precision["가속도×기술성 관문"], hits = Math.round(m["P@200"] * 200);
   return (
-    <Tile title="기업 발표로 되돌려 본 약신호"><p>40개 기업 공식 발표의 60개월을 20분기로 나눠 이전 자료에서 후보를 고른 뒤 이후 관측과 비교했습니다.</p>
-      <label>기준 시점 <select id="ob-cut" className="sel" value={s.cut} onChange={(e) => setS({ cut: e.target.value, page: 0 })}>{Object.entries(back).map(([k, x]: Any) => <option key={k} value={k}>{x.cutoff}</option>)}</select></label>
-      <p>기준 시점 후보 {nf(v["candidates_pre_df>=3"])}개 · 이후 급증 {nf(v.took_off_terms)}개 · 기저율 {(100 * v.base_rate).toFixed(2)}%</p>
-      <div className="ob-scroll"><table className="t"><thead><tr><th>선별 방식</th><th>상위 200개 적중률</th><th>기저율 대비</th></tr></thead>
-        <tbody>{Object.entries(v.precision).map(([k, row]: Any) => <tr key={k}><td>{k}</td><td>{(100 * row["P@200"]).toFixed(1)}%</td><td>{row["lift@200"]}배</td></tr>)}</tbody></table></div>
-      <p>이 수치는 해당 분할에서 표현의 후속 급증을 맞힌 비율입니다. 기술 상용화 성공률과는 평가 대상이 다릅니다.</p></Tile>
+    <div className="rv"><section className="rvbox">
+      <div className="rvhead"><h2>기업 발표에서 이후 급증한 표현</h2><select id="ob-cut" className="sel" aria-label="검증 기준월" value={s.cut} onChange={(e) => setS({ cut: e.target.value, page: 0 })}>
+        {Object.entries(back).map(([k, t]: Any) => <option key={k} value={k}>{t.cutoff.slice(0, 7)} 기준</option>)}</select></div>
+      <p>40개 기업 · 60개월 · 20분기　|　기준 시점 이전 후보 {nf(v["candidates_pre_df>=3"])}개 중 이후 {nf(v.took_off_terms)}개 급증 (기저율 {(v.base_rate * 100).toFixed(2)}%)</p>
+      <h2>가속도 × 기술성 필터　{hits} / 200개 적중 · 기저율의 {m["lift@200"]}배</h2>
+      <p>상위 200개 표현 중 {200 - hits}개는 이후 급증 기준을 충족하지 않았습니다. 이는 기술 도입이나 상용화 성공을 측정한 결과가 아닙니다.</p>
+      <div className="ob-scroll"><table className="t"><thead><tr><th>선별 방식</th><th>상위 50개</th><th>상위 200개</th><th>상위 1,000개</th><th>기저율 대비 (200)</th></tr></thead>
+        <tbody>{Object.entries(v.precision).map(([k, x]: Any) => <tr key={k}><td>{k.replace("기술성 관문", "기술성 필터")}</td>
+          {[50, 200, 1000].map((n) => <td key={n}><b>{(100 * x["P@" + n]).toFixed(1)}%</b><div className="rvbar" style={{ width: `${100 * x["P@" + n] / .25}%` }} /></td>)}<td>{x["lift@200"]}배</td></tr>)}</tbody></table></div>
+      <small>표 안의 비율은 상위 N개 중 적중한 비율입니다. 막대의 오른쪽 끝은 25%입니다.</small></section>
+      <div className="rvgrid">{["top_hits_gated", "top_misses_gated"].map((k, i) => <section key={k} className="rvbox"><h2>{i ? "미적중" : "적중"} 표현 예시</h2>{(v[k] || []).slice(0, 5).map((x: string) => <p key={x}>{x}</p>)}</section>)}</div>
+      <p>일반적인 홍보 문구도 적중할 수 있습니다. 기술 용어로서의 적합성, 조기 탐지 선행기간, 실제 도입 여부는 별도 검증이 필요합니다.</p></div>
   );
 }
 

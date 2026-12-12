@@ -14,6 +14,7 @@ export const S = {
   reader: "시민", topic: "어떤 문제를 해결하나요?", question: "",
   searchTerm: "", domain: "전체", statusFilter: "전체", pathFilter: "전체", stageFilter: "전체", verdictFilter: "전체",
   networkNode: null as number | null, mapQuery: "",
+  rvFocus: -1, rvDomain: "전체", sortKey: "추천순", pstFlat: false,
   approved: readLS<Record<string, boolean>>(REVIEW_KEY, {}),
   decisions: readLS<Record<string, string>>(HUMAN_KEY, {}),
 };

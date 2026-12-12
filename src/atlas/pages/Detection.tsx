@@ -1,10 +1,9 @@
 // 미래 기술 탐지 (목업 renderDetection + mountRuleDesk + routeAudit)
 import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
-import { assessment, historyLabel, nf, type Any, type Brief, type Ctx } from "../core";
+import { Link, useParams } from "react-router-dom";
+import { assessment, historyLabel, nf, reviewRows, scanCandidate, type Any, type Brief, type Ctx } from "../core";
 import { HistoryMarkup, SafeLink, Tile } from "../parts";
-import { useS } from "../store";
-import { AgentRobot } from "../flow";
+import { setS, useS } from "../store";
 import { Selector } from "./Ask";
 import { Proof } from "./Detail";
 import Comparison from "./Comparison";
@@ -108,13 +107,13 @@ function RuleDesk({ ctx, b, rows, mirror }: { ctx: Ctx; b: Brief; rows: number; 
   const match = (ctx.flow.cases as Any[]).findIndex((x) => x.term === c.concept);
   return (
     <section id="robot-desk" className={"panel" + (playing ? " working" : "")}>
-      <div className="desk-intro"><div className="desk-avatar"><AgentRobot mode={finished ? "done" : current ? ["collect", "extract", "collect"][step] : "idle"} /></div>
-        <div><small>규칙 비교 실험</small><h2>{c.concept} · 로봇 근거 점검</h2>
+      <div className="desk-intro"><div className="desk-avatar"><span className="agent-name"><span className="agent-mini atlas-mini" role="img" aria-label="아틀라스" /></span></div>
+        <div><small>아틀라스 · 규칙 비교</small><h2>{c.concept} · 탐지 근거 점검</h2>
           <p className="desk-speech" role="status">{finished ? (a.paths.length ? "점검 완료 · 확인 경로 " + a.paths.join(" · ") : "점검 완료 · 경로 판정 보류") + " · " + a.stage
             : current ? current.key + " · " + A.pathLabels[current.key] + " 규칙 점검" : "선택한 기술의 A·B·C 규칙과 원문 근거를 순서대로 확인합니다."}</p></div>
         <div className="desk-controls">
           <button type="button" data-play onClick={() => { if (playing) { setPlaying(false); return; } const n = Math.min(3, (finished ? -1 : step) + 1); setStep(n); setPlaying(n !== 3); }}>
-            {playing ? "일시정지" : finished ? "다시 점검" : step < 0 ? "로봇 점검 시작" : "이어서 점검"}</button>
+            {playing ? "일시정지" : finished ? "다시 점검" : step < 0 ? "근거 점검 시작" : "이어서 점검"}</button>
           <button type="button" data-next disabled={finished} onClick={() => { setPlaying(false); next(); }}>한 단계씩</button></div></div>
       <div className="desk-rules">{checks.map((r, i) => <button key={r.key} type="button" data-check={i} className={step === i ? "active" : undefined} aria-pressed={step === i} onClick={() => { setPlaying(false); setStep(i); }}>
         <strong>{r.key}　{A.pathLabels[r.key]}</strong><small>{r.recorded ? "탐지 경로 확인" : audit ? "충족 근거 부족" : "추가 근거 필요"}</small></button>)}</div>
@@ -136,7 +135,65 @@ function RuleDesk({ ctx, b, rows, mirror }: { ctx: Ctx; b: Brief; rows: number; 
   );
 }
 
+// 목업 atlasDiscovery: 번호 없는 #/candidates 첫 화면. 상태는 목업처럼 화면을 떠나도 유지한다.
+type Scan = ReturnType<typeof scanCandidate>;
+const atlasScan = { step: 0, playing: false, filter: "priority", results: [] as Scan[] };
+const STAGES = ["원장 확인", "탐지 경로 대조", "출처별 증감 비교", "검토 후보 제안"];
+const GROUP: Record<string, string> = { priority: "우선 검토", watch: "계속 관찰", pending: "경로 보류", all: "전체" };
+
+function Discovery({ ctx }: { ctx: Ctx }) {
+  const s = useS(), A = ctx.A as Any, scan = atlasScan;
+  const [, tick] = useState(0), paint = () => tick((n) => n + 1);
+  const advance = () => {
+    if (scan.step === 0) scan.results = reviewRows(ctx).map((r) => scanCandidate(ctx.A, r.b, r.i));
+    scan.step++;
+    if (scan.step === 4) scan.playing = false;
+    paint();
+  };
+  useEffect(() => { if (!scan.playing) return; const t = setTimeout(advance, 1600); return () => clearTimeout(t); });
+  useEffect(() => () => { scan.playing = false; }, []);
+  const complete = scan.step === 4, list = scan.results;
+  const count = (key: string) => list.filter((x) => key === "all" || x.status === key).length;
+  const messages = [
+    `저는 아틀라스입니다. 저장된 기술 ${ctx.briefs.length}개를 살펴보고, 여러 출처에서 함께 언급이 늘어난 후보를 찾아볼게요.`,
+    `최근 1년 관측 원장 ${nf(ctx.pack.observations)}건을 바탕으로 만든 기술 카드 ${list.length}개를 확인했어요.`,
+    `탐지 경로가 기록된 후보는 ${list.length - count("pending")}개예요. 나머지 ${count("pending")}개는 어떤 경로로 포착됐는지 더 확인해야 해요.`,
+    `전반과 후반 6개월을 비교했어요. ${list.filter((x) => x.rising.length >= 2).length}개 기술에서 두 종류 이상의 출처가 증가 조건을 충족했어요.`,
+    `탐지 경로와 출처별 변화를 함께 확인했어요. 먼저 검토할 후보로 ${count("priority")}개를 제안합니다.`,
+  ];
+  const cards = list.filter((x) => scan.filter === "all" || x.status === scan.filter);
+  return <>
+    <section className="panel obs-tile atlas-discovery">
+      <div className="atlas-banner"><div className="agent-name"><span className="agent-mini atlas-mini" aria-hidden="true" /><div><h2>아틀라스의 미래 기술 탐지</h2><small>저장 자료로 시연 · 2025.11.21 ~ 2026.11.20</small></div></div>
+        <div className="atlas-run">
+          <button className="btn" data-scan onClick={() => { if (scan.playing) { scan.playing = false; paint(); return; } if (complete) { scan.step = 0; scan.filter = "priority"; } scan.playing = true; advance(); }}>
+            {scan.playing ? "일시정지" : complete ? "다시 탐지" : scan.step ? "이어서 탐지" : "탐지 시작"}</button>
+          <button className="btn" data-single disabled={complete || scan.playing} onClick={advance}>한 단계씩</button></div></div>
+      <p role="status" className="atlas-status">{messages[scan.step]}</p>
+      <div className="atlas-phases">{STAGES.map((name, i) => <div key={i} className={i < scan.step ? "scanned" : ""}>{i < scan.step ? "✓" : i + 1}　{name}</div>)}</div>
+      <details><summary>후보를 고르는 기준</summary><p>이 화면에서는 저장된 후보 {ctx.briefs.length}개의 전·후반 6개월 관측량을 다시 비교합니다. 실시간 수집은 하지 않습니다. A(가속도)·B(새로운 맥락)·C(사건·출처 변화)는 기존 심사에 기록된 경로입니다.</p>
+        <p>시연용 우선순위 규칙은 다음과 같습니다. 전반 1건 이상, 후반 3건 이상이면서 건수가 늘어난 출처를 셉니다. 기존 경로가 있고 이런 출처가 2종 이상이면 우선 검토, 1종 이하면 계속 관찰합니다. 경로가 없는 후보는 경로 보류로 표시합니다.</p>
+        <p>수집 범위가 제한된 오픈소스·앱과 단위가 다른 위키 조회수는 증가 판정에서 제외했습니다. 관측 건수는 언급 기록이며, 실제 도입과 공개 여부는 별도 심사가 필요합니다.</p></details>
+    </section>
+    <section className="atlas-results">{complete && <>
+      <div className="route-tabs">{Object.entries(GROUP).map(([key, label]) => <button key={key} data-group={key} aria-pressed={scan.filter === key} onClick={() => { scan.filter = key; paint(); }}>{label} {count(key)}</button>)}</div>
+      <div className="atlas-proposals">{cards.length ? cards.map((x) => (
+        <article key={x.index} className="panel obs-tile"><small>{GROUP[x.status]} · {x.paths.length ? x.paths.map((k) => k + " " + A.pathLabels[k]).join(" / ") : "경로 미확정"}</small><h3>{x.card.concept}</h3>
+          <p>{x.status === "pending" ? "기존 탐지 경로가 미확정입니다." : x.status === "watch" ? "증가 조건을 충족한 출처가 2종 미만입니다." : `출처 ${x.rising.length}종에서 관측이 늘었습니다.`}</p>
+          {x.rising.length > 0 && <details><summary>증가한 출처 {x.rising.length}종 · 전반 → 후반</summary>{x.rising.map(([src, pair]) => <p key={src}>{src} · {nf(pair[0])} → {nf(pair[1])}건</p>)}</details>}
+          <p>{A.FIELD_NOTES[x.card.concept]}</p><footer><Link to={`/candidates/${x.index}`}>탐지 근거 점검</Link><Link to={`/detail/${x.index}`}>후보 상세 →</Link></footer></article>
+      )) : <p>해당하는 후보가 없습니다.</p>}</div></>}</section>
+    <div className="panel obs-tile detect-picker"><DiscoveryPick ctx={ctx} value={s.concept} /><Link id="open-detection" to={`/candidates/${s.concept}`}>선택한 기술의 근거 점검 →</Link><Link to="/catalog">기술 후보 목록</Link></div>
+  </>;
+}
+/** 목업: 첫 화면의 선택 상자는 이동하지 않고 '근거 점검' 링크만 바꾼다 */
+function DiscoveryPick({ ctx, value }: { ctx: Ctx; value: number }) {
+  return <label>탐색할 후보 <select className="sel" id="atlas-pick" value={value} onChange={(e) => setS({ concept: Number(e.target.value) })}>
+    {ctx.pack.cards.map((c, i) => <option key={i} value={i}>{c.concept}</option>)}</select></label>;
+}
+
 export default function Detection({ ctx }: { ctx: Ctx }) {
+  const hasIndex = useParams().i !== undefined;
   const s = useS(), index = s.concept, b = ctx.briefs[index], c = b.card, A = ctx.A, a = assessment(A, b);
   const [focus, setFocus] = useState<Check | null>(null);
   const rows = Object.entries(c.sources as Any).filter(([, src]: Any) => src.actors != null && src.n > 0).sort((l: Any, r: Any) => r[1].n - l[1].n) as [string, Any][];
@@ -144,7 +201,8 @@ export default function Detection({ ctx }: { ctx: Ctx }) {
   const audited = Boolean(A.routeReview[c.concept]);
   // 목업 renderFocus(): 미러가 그려진 뒤, 해당 규칙의 원문 대조 칸과 같은 링크를 강조
   useLayoutEffect(() => {
-    const view = document.getElementById("robot-desk")!.parentElement!;
+    const view = document.getElementById("robot-desk")?.parentElement;
+    if (!view) return;
     view.querySelectorAll(".rule-tracked,.rule-linked").forEach((el) => el.classList.remove("rule-tracked", "rule-linked"));
     if (!focus) return;
     (view.querySelector(`[data-rule-section="${focus.key}"]`) || view.querySelector(".rule-mirror"))?.classList.add("rule-tracked");
@@ -155,12 +213,14 @@ export default function Detection({ ctx }: { ctx: Ctx }) {
   }, [focus]);
   let mirror: ReactNode = null;
   if (!audited) mirror = <section className="rule-mirror" hidden={!focus}>{focus && <FocusBody ctx={ctx} ch={focus} />}</section>;
+  if (!hasIndex) return <Discovery ctx={ctx} />;
   return <>
-    <Tile title="탐지 기술 선택"><div className="detect-picker"><Selector ctx={ctx} /><Link to={`/detail/${index}`}>이 기술의 후보 상세 ↗</Link><Link to="/overview">후보 현황</Link></div>
+    <Link to="/candidates">← 아틀라스 탐지 결과</Link>
+    <Tile title="탐지 기술 선택"><div className="detect-picker"><Selector ctx={ctx} /><Link to={`/detail/${index}`}>이 기술의 후보 상세 ↗</Link><Link to="/catalog">기술 후보 목록</Link></div>
       <p>후보 현황과 같은 {ctx.briefs.length}개 기술을 탐색합니다.</p></Tile>
     <RuleDesk key={c.concept} ctx={ctx} b={b} rows={rows.length} mirror={setFocus} />
     <div className="desk-evidence">
-      <Tile title={c.concept} id="det-concept"><small>{c.domain} · {A.snapshots[c.concept] ? "제안서 그림 4 판정" : "내장 관측 원장"}</small><h3>탐지 경로</h3>
+      <Tile title={c.concept} id="det-concept"><small>{c.domain} · {A.snapshots[c.concept] ? "사전 평가 · 시연" : "내장 관측 원장"}</small><h3>탐지 경로</h3>
         <p>{a.paths.length ? a.paths.map((p) => p + " · " + A.pathLabels[p]).join(" / ") : "판정 보류 · 아래에서 기준별 근거를 확인하세요."}</p><p>판정 · {a.rec}</p><p>{a.why}</p>
         {b.entry && !A.snapshots[c.concept] && Object.values(b.entry.paths as Record<string, string>).map((reason, k) => <p key={k}>{reason}</p>)}
         {mirror}<p>추가 확인 · {c.next_evidence_needed || A.snapshots[c.concept]?.why || "독립적인 단계 근거 확보"}</p></Tile>

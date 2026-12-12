@@ -1,11 +1,13 @@
 // 후보 상세 (목업 detail + candidateLayout + detailCharts + fieldEvidence + shadowDetail)
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { assessment, nf, type Ctx } from "../core";
+import { assessment, labelFor, nf, type Ctx } from "../core";
 import { DetailMonthly, SafeLink, Tile } from "../parts";
+
+const DECISION = "AI 시연 의견과 분석자 확정";
+const AgentTitle = () => <span className="agent-name"><span className="agent-mini atlas-mini" role="img" aria-label="아틀라스" />{DECISION}</span>;
 import { REVIEW_KEY, saveLS, setS, useS } from "../store";
 import { usePageHead } from "../Shell";
-import { labelFor } from "./Overview";
 import type { Card, CaseEvidence } from "../../lib/types";
 import { saveDecision } from "../../lib/data";
 
@@ -40,20 +42,19 @@ const QUESTIONS: Record<string, string> = {
   "뉴로모픽·인메모리 컴퓨팅": "소자 시험 결과가 실제 시스템에서도 재현됐는가?",
 };
 
-function FieldEvidence({ c, i }: { c: Card; i: number }) {
+function FieldEvidence({ c, note }: { c: Card; note: string }) {
+  const stages = c.stage_evidence || [];
   const sources = Object.entries(c.sources).filter(([k, s]) => c.halves[k] && (s as any).examples?.length) as [string, any][]; // eslint-disable-line
   const picked = sources.find(([k]) => k === BY_SOURCE[c.concept]) || [...sources].sort((a, b) => b[1].n - a[1].n)[0];
-  const e = (c.stage_evidence || [])[0];
+  const [source, x] = picked, half = c.halves[source], example = x.examples[0];
   return (
-    <Tile title="이 후보를 뒷받침하는 현장 근거">
-      {picked && (() => { const [source, s] = picked, ex = s.examples[0], half = c.halves[source]; return <>
-        <p><b>{source}</b> · 전반 6개월 {nf(half[0])}건 → 후반 6개월 {nf(half[1])}건</p>
-        <p>원장에 연결된 예시 · {ex.date} · <SafeLink url={ex.url} label={ex.title || ex.actor} /></p></>; })()}
-      {e ? <><p><b>{e.action}</b> · {e.claim}</p><p><SafeLink url={e.url} label={e.publisher + " · " + e.date} /></p></>
-        : <p>원장 카드에 등록된 단계 근거가 없습니다. 실증·운영 단계는 추가 확인이 필요합니다.</p>}
+    <section className="panel obs-tile" style={{ ["--reading-order" as string]: 3 } as React.CSSProperties}><h2>이 후보를 뒷받침하는 현장 근거</h2>
+      <p>{note}</p>
+      <h3>어떤 기록에서 확인됐나요?</h3><p>{source}에서 전반 6개월 {nf(half[0])}건, 후반 6개월 {nf(half[1])}건이 관측됐습니다.</p>
+      {stages.length ? <ul>{stages.slice(0, 2).map((e, k) => <li key={k}><b>{e.publisher}</b> · {e.claim}</li>)}</ul> : <p>관측 사례 · {example.title?.trim() || example.actor}</p>}
+      {!stages.length && <p>이 카드에는 실증·운영 단계를 확인한 별도 기록이 없습니다.</p>}
       <p className="next-note"><b>{c.next_evidence_needed ? "다음 확인 사항" : "후속 조사 질문 · 제안"}</b><br />{c.next_evidence_needed || QUESTIONS[c.concept]}</p>
-      <Link to={`/review/${i}`}>이 후보의 근거 검토 기록 →</Link>
-    </Tile>
+    </section>
   );
 }
 
@@ -93,17 +94,15 @@ function Shadow({ ctx }: { ctx: Ctx }) {
   const pending = <p>후보별 관측 자료 미수록</p>;
   return (
     <>
-      <Link to="/overview">← 후보 현황</Link>
-      <div className="chip-line"><b>B · {ctx.A.pathLabels.B}</b><b>판정 · 후속 표현 확인</b></div>
+      <Link to="/catalog">← 기술 후보 목록</Link>
+      <div className="chip-line"><b>B · {ctx.A.pathLabels.B}</b></div>
       <div className="gates">{[...ctx.A.criteria, "공개 기준"].map((t) => <Tile key={t} title={t}><p>미평가</p></Tile>)}</div>
-      <div className="analysis-grid"><Tile title="월별 관측량 변화">{pending}</Tile><Tile title="출처별 관측 · 최근 12개월">{pending}</Tile></div>
-      <Tile title="출처 이동 타임라인">{pending}</Tile>
-      <div className="analysis-grid bottom-analysis">
+      <div className="shadow-detail-board"><Tile title="월별 관측량 변화">{pending}</Tile><Tile title="출처별 관측 · 최근 12개월">{pending}</Tile>
+        <Tile title="출처 이동 타임라인">{pending}</Tile>
         <Tile title="PPSTE 맥락"><p>‘AI 에이전트 보안’ 카드(knowledge_cards_1y.json)에 shadow AI가 후속 표현으로 수록돼 있습니다. 제안서는 섀도 AI를 B 경로의 추가 예시로 제시합니다.</p></Tile>
         <Tile title="후속 표현의 출처"><p>KISTI 예측 현장추적표(D_KISTI예측_현장추적.csv)의 ‘적대적 공격을 방어하는 인공지능 보안기술’ 행에 shadow AI가 45건, 특이도 59.2배로 기록돼 있습니다. 이 값은 해당 예측의 후속 표현 집계입니다.</p><p className="next-note"><b>후속 조사 질문 · 제안</b><br />사용 기관이 직접 공개한 비승인 AI 사용 탐지·대응 기록이 있는가?</p></Tile>
-      </div>
-      <Tile title="에이전트 판단과 분석자 확정"><p>제안서 추가 예시로, 독립된 관측 자료를 수집한 뒤 공개 기준을 평가할 수 있습니다.</p></Tile>
-      <Tile title="단계 근거와 원문">{pending}</Tile><Tile title="출처 이동과 관측량">{pending}</Tile>
+        <Tile title={<AgentTitle />}><p>에이전트 판단 · 후속 표현 확인</p><p>분석자 상태 · 확정 대상 외 (추가 분석 사례)</p></Tile>
+        <Tile title="단계 근거와 원문">{pending}</Tile><Tile title="출처 이동과 관측량">{pending}</Tile></div>
     </>
   );
 }
@@ -119,75 +118,77 @@ function CandidateDetail({ ctx }: { ctx: Ctx }) {
   const channels = docSources.filter(([, x]) => x.n > 0).sort((x, y) => y[1].n - x[1].n);
   const events: [string, string, string][] = security ? A.securityEvents
     : channels.filter(([, x]) => x.first).map(([name, x]) => [x.first, name, "출처별 최초 관측 · " + name] as [string, string, string]).sort((x, y) => String(x[0]).localeCompare(String(y[0])));
-  const hints = security ? ["언급 주체 12곳 · 독립 도입 기관 1곳", "기업·SNS·개발자 등 7종", "샌드박스 해법 · 2026.03", "세 기준 중 두 항목 충족 · 공개 보류"]
-    : [`관측 주체 하한 ${b.actors}곳`, `원장 출처 ${c.source_types_present}종`, a.stage, a.rec];
-  const meters: [string, number][] = security ? [["SNS", 134], ["기업 발표", 96], ["개발자", 58], ["오픈소스", 21], ["채용공고", 17], ["인물 발언", 9], ["기관 발표", 7]]
-    : channels.map(([n, x]) => [n, x.n]);
+  const hints = security ? ["언급 주체 12곳 · 독립 도입 기관 1곳", "사전 평가에서 2종 이상", "샌드박스 해법 · 2026.03"]
+    : [`관측 주체 하한 ${b.actors}곳`, `원장 출처 ${c.source_types_present}종`, a.stage];
   const approve = () => {
     if (!canConfirm) return;
     const next = { ...s.approved, [c.concept]: !s.approved[c.concept] };
     if (saveLS(REVIEW_KEY, next)) setS({ approved: next }); else setNote("브라우저에서 저장을 허용해야 확정을 기록할 수 있습니다.");
     saveDecision({ target: `card:${c.concept}`, kind: "publish", verdict: next[c.concept] ? "확정" : "확정 취소" });
   };
-  const ppste: [string, string | undefined][] = i === 12 ? [] : [["목적", c.pst?.PURPOSE?.[0]], ["문제", c.pst?.PROBLEM?.[0]], ["해결·기술", [c.pst?.SOLUTION?.[0], c.concept].filter(Boolean).join(" · ")], ["기술 역할 변화", a.stage]];
+  const ppste: [string, string | undefined][] = [["목적", c.pst?.PURPOSE?.[0]], ["문제", c.pst?.PROBLEM?.[0]], ["해결·기술", [c.pst?.SOLUTION?.[0], c.concept].filter(Boolean).join(" · ")], ["기술 역할 변화", a.stage]];
   const cs = ctx.cases?.[c.concept];
+  const order = (n: number) => ({ ["--reading-order" as string]: n }) as React.CSSProperties;
+  const openRecords = () => { const d = document.getElementById("candidate-records") as HTMLDetailsElement | null; if (!d) return; d.open = true; d.querySelector("summary")?.focus(); d.scrollIntoView({ block: "start" }); };
 
   return (
     <>
-      <Link to="/overview">← 후보 현황</Link>
-      <div className="detail-heading"><h2>{c.concept}</h2><p>{a.stage} · {snap ? "제안서 그림 4 판정" : "내장 원장 판정"}</p></div>
+      <Link to="/catalog">← 기술 후보 목록</Link>
+      <div className="detail-heading"><h2>{c.concept}</h2><p>{a.stage} · {snap ? "사전 평가 · 시연" : "저장 자료 기반 평가"}</p></div>
       <div className="chip-line">
         <span className="sr-only">탐지 경로</span>
-        {a.paths.map((p) => <b key={p}>{p} · {A.pathLabels[p]}</b>)}<b>판정 · {a.rec}</b>
-        <AtlasLinks i={i} omitDetail>
-          <button className="sel" id="open-primary" onClick={() => { const el = document.getElementById("stage-evidence"); if (!el) return; el.tabIndex = -1; el.focus(); el.scrollIntoView({ block: "start" }); }}>근거 원문 보기 ↓</button>
-        </AtlasLinks>
+        {a.paths.map((p) => <b key={p}>{p} · {A.pathLabels[p]}</b>)}
+        <AtlasLinks i={i} omitDetail><button className="sel" id="open-primary" onClick={openRecords}>근거 원문 보기 ↓</button></AtlasLinks>
       </div>
-      <div className="gates">
+      <div className="gates" id="public-criteria" tabIndex={-1}>
         {A.criteria.map((x, k) => <section key={x} className="panel"><b>{x}</b><p>{a.checks[k] ? "● 충족" : "○ 추가 확인"}</p><small>{hints[k]}</small></section>)}
-        <section className="panel"><b>공개 기준 {a.checks.filter(Boolean).length}/3</b><p>{labelFor(ctx, b, s.approved)}</p><small>{hints[3]}</small></section>
+        <section className="panel"><b>공개 기준</b><p>{a.checks.filter(Boolean).length} / {A.criteria.length} 충족</p></section>
       </div>
-      <div className="analysis-grid">
-        <section className="panel obs-tile"><h2>월별 관측량 변화</h2><DetailMonthly key={c.concept} A={A} name={c.concept} /></section>
-        <section className="panel obs-tile"><h2>출처별 관측 <small>최근 12개월</small></h2>
-          {meters.length ? meters.map(([k, n]) => <div key={k} className="source-meter"><span>{k}</span><i><em style={{ width: `${100 * n / meters[0][1]}%` }} /></i><b>{nf(n)}</b></div>) : <p>관측 기록 없음</p>}
-          {security && <small>제안서 그림 4의 출처별 관측 건수</small>}
-        </section>
+      <div className="candidate-detail-board">
+        <div className="detail-stack">
+          <section className="panel obs-tile" style={order(0)}><h2>월별 관측량 변화</h2><DetailMonthly key={c.concept} A={A} name={c.concept} /></section>
+          <section className="panel obs-tile" style={order(2)}><h2>출처 이동 타임라인</h2>
+            <p>{security ? "제안서 그림 4의 주요 사건" : "내장 원장의 출처별 최초 관측"} · 시점을 선택하면 근거를 펼칩니다.</p>
+            <div className="timeline">{events.map(([d, n, t], k) => (
+              <details key={k}><summary><b>{d}</b><br />{n}{security && <small>{A.securityEvents[k][2]}</small>}</summary><p>{t}</p></details>
+            ))}</div></section>
+          <section className="panel obs-tile" style={order(5)}><h2><AgentTitle /></h2>
+            <p><b>AI 시연 의견</b> · {a.rec}</p><p><b>분석자 상태</b> · {canConfirm ? (s.approved[c.concept] ? "확정 완료" : "원문 검토 대기") : "확정 보류"}</p>
+            <div className="detail-decision-actions">
+              {!canConfirm && <button type="button" className="sel" id="show-public-criteria" onClick={() => { const el = document.getElementById("public-criteria"); el?.focus(); el?.scrollIntoView({ block: "center" }); }}>공개 기준 보기 ↑</button>}
+              <button className="sel" id="atlas-approve" disabled={!canConfirm} onClick={approve}>{s.approved[c.concept] && canConfirm ? "분석자 확정 취소" : "검토 완료 · 이 기기에 확정 기록"}</button>
+            </div>
+            <p id="save-note" role="status">{note}</p></section>
+        </div>
+        <div className="detail-stack">
+          <section className="panel obs-tile" style={order(1)}><h2>출처별 관측 <small>최근 12개월</small></h2>
+            {channels.length ? channels.map(([k, x]) => <div key={k} className="source-meter"><span>{k}</span><i><em style={{ width: `${100 * x.n / channels[0][1].n}%` }} /></i><b>{nf(x.n)}</b></div>) : <p>관측 기록 없음</p>}</section>
+          {i === 12 ? (
+            <section className="panel obs-tile" style={order(4)}><h2>PPSTE 맥락 · 저장 사례 A</h2><div className="context-flow">
+              <div><b>목적</b><p>업무 자동화 에이전트의 안전한 운영</p></div><div><b>문제</b><p>외부 지시와 민감 정보 유출 위험</p></div>
+              <div><b>해결·기술</b><p>실행 시점 보안과 샌드박스 기반 격리</p></div><div><b>기술 역할 변화</b><p>2025년 제안 6건 → 2026년 구현 16건</p></div></div></section>
+          ) : (
+            <section className="panel obs-tile" style={order(4)}><h2>PPSTE 맥락</h2><div className="context-flow">{ppste.map(([label, value]) => <div key={label}><b>{label}</b><p>{value || "구조화 기록 없음"}</p></div>)}</div></section>
+          )}
+          <FieldEvidence c={c} note={A.FIELD_NOTES[c.concept]} />
+        </div>
       </div>
-      <Tile title="출처 이동 타임라인">
-        <p>{security ? "제안서 그림 4의 주요 사건" : "내장 원장의 출처별 최초 관측"} · 시점을 선택하면 근거를 펼칩니다.</p>
-        <div className="timeline">{events.map(([d, n, t], k) => (
-          <details key={k}><summary><b>{d}</b><br />{n}{security && <small>{A.securityEvents[k][2]}</small>}</summary><p>{t}</p></details>
-        ))}</div>
-      </Tile>
-      <div className="analysis-grid bottom-analysis">
-        {i === 12 ? (
-          <Tile title="PPSTE 맥락 · 제안서 사례 A"><div className="context-flow">
-            <div><b>목적</b><p>업무 자동화 에이전트의 안전한 운영</p></div><div><b>문제</b><p>외부 지시와 민감 정보 유출 위험</p></div>
-            <div><b>해결·기술</b><p>실행 시점 보안과 샌드박스 기반 격리</p></div><div><b>기술 역할 변화</b><p>2025년 제안 6건 → 2026년 구현 16건</p></div></div></Tile>
-        ) : (
-          <Tile title="PPSTE 맥락"><div className="context-flow">{ppste.map(([label, value]) => <div key={label}><b>{label}</b><p>{value || "구조화 기록 없음"}</p></div>)}</div></Tile>
-        )}
-        <FieldEvidence c={c} i={i} />
-      </div>
-      <Tile title="에이전트 판단과 분석자 확정">
-        <p>{a.why}</p>
-        <p>{snap ? "그림 4의 독립성·출처·실증 심사 결과입니다. 아래 원장의 단일 출처 주체 수는 참고용 집계입니다." : "독립 주체는 단일 출처에서 관측된 주체 수의 최댓값을 하한으로 계산합니다."} 최근 원장 기준 주체 하한 {b.actors}곳 · 출처 {c.source_types_present}종.</p>
-        <button className="sel" id="atlas-approve" disabled={!canConfirm} onClick={approve}>{s.approved[c.concept] && canConfirm ? "분석자 확정 취소" : "검토 완료 · 이 기기에 확정 기록"}</button>
-        <p id="save-note" role="status">{note}</p>
-      </Tile>
-      <Tile title="단계 근거와 원문" id="stage-evidence"><ul>
+      <details id="candidate-records" className="panel field-sources"><summary>근거 원문·집계 기준·출처별 관측표 보기</summary>
+        <p><b>집계 기준</b> · 2025.11.21~2026.11.20의 관측을 전·후반 6개월로 나눴습니다. 한 기관의 여러 기록이 포함될 수 있습니다.</p>
+        <Tile title="단계 근거와 원문"><ul>
           {(c.stage_evidence || []).length ? <Proof c={c} /> : i === 12
-            ? <li>제안서 사례 A · 2026년 3월 커뮤니티에 샌드박스 해법이 등장했습니다. 2025년 제안 6건에서 2026년 구현 16건으로 기술 역할이 이동했습니다. <Link to="/ask/12">연결된 원문 인용 보기</Link></li>
+            ? <li>저장 사례 A · 2026년 3월 커뮤니티에 샌드박스 해법이 등장했습니다. 2025년 제안 6건에서 2026년 구현 16건으로 기술 역할이 이동했습니다. <Link to="/ask/12">연결된 원문 인용 보기</Link></li>
             : <li>내장 원장에 등록된 단계 근거가 없습니다.</li>}
         </ul></Tile>
-      {cs && <CaseEvidencePanel cs={cs} />}
-      <Tile title="출처 이동과 관측량">
-        <div className="ob-scroll"><table className="t"><thead><tr><th>최초 관측</th><th>출처</th><th>앞 6개월 → 뒤 6개월</th><th>예시 문서</th></tr></thead>
-          <tbody>{channelRows.map(([name, x]) => (
-            <tr key={name}><td>{x.first || "관측 없음"}</td><td>{name}</td><td>{(c.halves[name] || []).join(" → ")}</td><td>{x.examples?.[0] ? <SafeLink url={x.examples[0].url} label={x.examples[0].actor} /> : "—"}</td></tr>
-          ))}</tbody></table></div>
-      </Tile>
+        {cs && <CaseEvidencePanel cs={cs} />}
+        <Tile title="출처 이동과 관측량">
+          <div className="ob-scroll"><table className="t"><thead><tr><th>최초 관측</th><th>출처</th><th>앞 6개월 → 뒤 6개월</th><th>예시 문서</th></tr></thead>
+            <tbody>{channelRows.map(([name, x]) => (
+              <tr key={name}><td>{x.first || "관측 없음"}</td><td>{name}</td><td>{(c.halves[name] || []).join(" → ")}</td><td>{x.examples?.[0] ? <><small>{x.examples[0].date} · {x.examples[0].actor}</small><br /><SafeLink url={x.examples[0].url} label={x.examples[0].title || name} /></> : "—"}</td></tr>
+            ))}</tbody></table></div>
+        </Tile>
+        <p><Link to={`/review/${i}`}>이 후보의 근거 검토 기록 →</Link></p>
+      </details>
     </>
   );
 }

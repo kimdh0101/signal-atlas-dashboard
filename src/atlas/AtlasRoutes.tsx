@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { Navigate, Route, Routes, useParams } from "react-router-dom";
 import type { Ctx } from "./core";
 import { setS, S } from "./store";
-import Overview from "./pages/Overview";
+import Overview, { Catalog } from "./pages/Overview";
 import Detail from "./pages/Detail";
 import Ask, { Network } from "./pages/Ask";
 import Detection from "./pages/Detection";
@@ -24,6 +24,9 @@ export default function AtlasRoutes({ ctx }: { ctx: Ctx }) {
     <Routes>
       <Route path="/" element={<Navigate to="/overview" replace />} />
       <Route path="/overview" element={<Overview ctx={ctx} />} />
+      <Route path="/catalog" element={<Catalog ctx={ctx} />} />
+      <Route path="/priority" element={<Catalog ctx={ctx} />} />
+      <Route path="/all" element={<Catalog ctx={ctx} />} />
       <Route path="/detail/:i" element={<Pick ctx={ctx}><Detail ctx={ctx} /></Pick>} />
       <Route path="/network/:i?" element={<Pick ctx={ctx}><Network ctx={ctx} /></Pick>} />
       <Route path="/ask/:i?" element={<Pick ctx={ctx}><Ask ctx={ctx} /></Pick>} />
