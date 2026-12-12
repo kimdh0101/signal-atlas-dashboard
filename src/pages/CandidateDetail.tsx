@@ -25,7 +25,7 @@ export default function CandidateDetail({ d, viewer = false }: { d: AtlasData; v
 
   const decide = async (verdict: string) => {
     const where = await saveDecision({ target: `card:${c.concept}`, kind: "publish", verdict });
-    setSaved(`${verdict} — ${where === "supabase" ? "DB에 기록됨" : "이 브라우저에만 저장됨 (로그인하면 DB 기록)"}`);
+    setSaved(`${verdict} — ${where === "supabase" ? "DB에 기록됨" : "이 브라우저에만 저장됨"}`);
   };
 
   return (

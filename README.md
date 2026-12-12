@@ -13,7 +13,8 @@ signal-atlas-dashboard/
 ├─ public/pst-network.html  3D PST 네트워크 (목업에 들어 있던 독립 문서)
 ├─ scripts/build_data.py    목업 HTML → public/data/*.json
 ├─ scripts/seed.mjs         public/data → Supabase datasets 테이블
-├─ supabase/schema.sql      테이블·권한·검색 3회 제한
+├─ supabase/schema.sql      테이블·권한(읽기 전용)·검색 3회 제한
+├─ supabase/lock_writes.sql 이미 만든 DB의 쓰기 잠금 (한 번 실행)
 ├─ agent-server/            조사·전달 에이전트 (FastAPI)
 └─ api/                     Vercel 서버리스 함수 자리
 ```
@@ -85,10 +86,14 @@ uvicorn main:app --port 8000      # 기본 LLM_MODE=rule (비용 0원)
    ```
    `service_role` 키에는 절대 `VITE_`를 붙이지 마세요 (브라우저로 새어 나갑니다).
 5. `npm run db:seed` → 데이터 올리기
-6. **Authentication → Users → Add user**로 분석자 계정 생성 (Auto Confirm 체크)
-7. `npm run dev` → 왼쪽 아래 "자료 출처"가 **Supabase**로 바뀌고 로그인 칸이 보이면 성공
+6. **Authentication → Sign In / Providers**에서 **Allow new users to sign up**을 끄기 (공개 배포본은 가입이 필요 없어요)
+7. `npm run dev` → 왼쪽 아래 "자료 출처"가 **Supabase**로 바뀌면 성공
 
-권한 규칙: 원문(`datasets`)은 브라우저에서 수정·삭제할 수 없고, 분석자 결정(`decisions`)은 로그인한 분석자만 추가할 수 있으며 고치거나 지우지 않고 새 줄로 쌓입니다. 추가 검색은 후보당 3회를 넘으면 DB가 거부합니다.
+이미 예전 `schema.sql`로 만든 프로젝트라면 SQL Editor에서 `supabase/lock_writes.sql`을 한 번 실행하세요.
+
+권한 규칙: 공개 배포본은 **읽기 전용**이에요. 브라우저(anon·로그인 사용자)는 어떤 테이블에도 쓰지 못하고, 데이터 적재는 `service_role` 키를 쓰는 `npm run db:seed`로만 해요. 화면에서 누른 분석자 결정(근거 판정·확정)은 그 브라우저(localStorage)에만 저장돼요. 추가 검색은 후보당 3회를 넘으면 DB가 거부합니다.
+
+글꼴: Pretendard와 Tossface를 `public/fonts`에 넣어 우리 배포본에서 바로 받아요(외부 CDN 없음, 라이선스 파일 동봉).
 
 무료 프로젝트는 7일 동안 쓰지 않으면 일시 정지됩니다. 발표 전날 한 번 열어 두세요. 읽기가 6초를 넘으면 정적 파일로 자동 전환됩니다.
 

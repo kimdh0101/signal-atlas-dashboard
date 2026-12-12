@@ -54,15 +54,9 @@ export function loadAtlas(): Promise<AtlasData> {
 export interface Decision { target: string; kind: string; verdict: string; note?: string; at?: string }
 const LS_KEY = "atlas.decisions";
 
+// 공개 배포본에서는 Supabase에 쓰지 않는다. 누구나 가입해 기록을 남기면 모든 방문자 화면에 보이기 때문이다.
+// 결정은 이 브라우저(localStorage)에만 저장하고, Supabase는 읽기만 한다. (DB 쪽 잠금: supabase/lock_writes.sql)
 export async function saveDecision(d: Decision): Promise<"supabase" | "local"> {
-  if (supabase) {
-    const { data: s } = await supabase.auth.getSession();
-    if (s.session) {
-      const { error } = await supabase.from("decisions").insert({ target: d.target, kind: d.kind, verdict: d.verdict, note: d.note ?? null });
-      if (!error) return "supabase";
-      console.warn("[atlas] 결정 저장 실패:", error.message);
-    }
-  }
   const all: Decision[] = JSON.parse(localStorage.getItem(LS_KEY) ?? "[]");
   all.push({ ...d, at: new Date().toISOString() });
   localStorage.setItem(LS_KEY, JSON.stringify(all));

@@ -27,9 +27,8 @@ alter table public.decisions enable row level security;
 drop policy if exists "decisions read" on public.decisions;
 create policy "decisions read" on public.decisions for select using (true);
 drop policy if exists "decisions insert by analyst" on public.decisions;
-create policy "decisions insert by analyst" on public.decisions for insert to authenticated
-  with check (analyst = auth.uid());
--- update/delete 정책 없음 → 결정은 고치지 않고 새 줄로 덮어쓴다(이력 보존)
+-- 공개 배포본은 읽기 전용: insert/update/delete 정책을 두지 않는다 (supabase/lock_writes.sql 참고).
+-- 다시 분석자 기록을 받으려면 허용 계정 목록과 함께 insert 정책을 새로 만들 것.
 
 -- 3) 해석 버전: LLM·규칙이 만든 판정과 이유
 create table if not exists public.interpretations (
@@ -47,7 +46,7 @@ alter table public.interpretations enable row level security;
 drop policy if exists "interp read" on public.interpretations;
 create policy "interp read" on public.interpretations for select using (true);
 drop policy if exists "interp insert by analyst" on public.interpretations;
-create policy "interp insert by analyst" on public.interpretations for insert to authenticated with check (true);
+-- 읽기 전용: insert 정책 없음
 
 -- 4) 조사 에이전트 행동 기록
 create table if not exists public.agent_actions (

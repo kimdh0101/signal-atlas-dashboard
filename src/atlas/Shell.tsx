@@ -1,6 +1,4 @@
 // 목업의 앱 뼈대 (배경, 사이드바, 상단 바, 제목 영역) — body.html 구조를 그대로 옮김
-import { supabase } from "../lib/supabase";
-import LoginBox from "./LoginBox";
 import "./atlas.css";
 import "./extra.css";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
@@ -205,7 +203,6 @@ export default function Shell({ ctx, children }: { ctx: Ctx | null; children: Re
               <span>업데이트</span><b>{__BUILD_DATE__}</b>
               <span>자료 출처</span><b>{ctx ? (ctx.source === "supabase" ? "Supabase" : "정적 파일") : "…"}</b>
             </div>
-            {supabase && <LoginBox />}
             <Link className="mode-link" to="/m">📱 관람 모드</Link>
           </div>
         </aside>

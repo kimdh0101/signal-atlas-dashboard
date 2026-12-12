@@ -1,7 +1,7 @@
 :root {
   --bg: #f3f6f9; --panel: #fff; --ink: #1d3047; --muted: #5d6f85; --line: #d5dfea; --soft: #eef3f8;
   --accent: #162340; --accent2: #0067b3; --ok: #1d7a46; --warn: #a35d00; --teal: #00838a; --gap: #8a8f98;
-  --r: 10px; font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --r: 10px; font-family: "Pretendard Variable", "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
   color: var(--ink); background: var(--bg); font-size: 14px; line-height: 1.5;
 }
 * { box-sizing: border-box; }
