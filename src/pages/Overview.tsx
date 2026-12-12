@@ -2,7 +2,8 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { docSources, type AtlasData } from "../lib/types";
 import { publicGate } from "../lib/expression";
-import { conceptRank } from "../atlas/core";
+import { reviewRows } from "../atlas/core";
+import { useCtx } from "../atlas/useCtx";
 import { Badge, Panel, Stat, fmt } from "../components/ui";
 import { Sparkline } from "../components/charts";
 
@@ -11,6 +12,9 @@ export default function Overview({ d, viewer = false }: { d: AtlasData; viewer?:
   const { pack } = d;
   const [domain, setDomain] = useState("전체");
   const [onlyPass, setOnlyPass] = useState(false);
+  // 데스크톱 '기술 후보 목록'과 같은 추천순 (목업 revRows). 계산 전에는 원래 순서로 둔다.
+  const ctx = useCtx();
+  const rank = useMemo(() => new Map(ctx ? reviewRows(ctx).map((r, k) => [r.c.concept, k] as const) : []), [ctx]);
   const rows = useMemo(() => pack.cards.map((c, idx) => {
     const g = publicGate(c);
     const halves = Object.values(c.halves);
@@ -20,7 +24,7 @@ export default function Overview({ d, viewer = false }: { d: AtlasData; viewer?:
     years.forEach(([y, n]) => { byYear[y] = (byYear[y] ?? 0) + n; });
     const series = Object.keys(byYear).sort().map((y) => byYear[y]);
     return { c, idx, g, before, after, series };
-  }).sort((x, y) => conceptRank(x.c.concept) - conceptRank(y.c.concept)), [pack.cards]);
+  }).sort((x, y) => (rank.get(x.c.concept) ?? x.idx) - (rank.get(y.c.concept) ?? y.idx)), [pack.cards, rank]);
   const domains = ["전체", ...Array.from(new Set(pack.cards.map((c) => c.domain)))];
   const shown = rows.filter((r) => (domain === "전체" || r.c.domain === domain) && (!onlyPass || r.g.pass));
   const passN = rows.filter((r) => r.g.pass).length;
