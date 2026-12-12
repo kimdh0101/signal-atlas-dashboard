@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { docSources, type AtlasData } from "../lib/types";
 import { publicGate } from "../lib/expression";
+import { conceptRank } from "../atlas/core";
 import { Badge, Panel, Stat, fmt } from "../components/ui";
 import { Sparkline } from "../components/charts";
 
@@ -19,7 +20,7 @@ export default function Overview({ d, viewer = false }: { d: AtlasData; viewer?:
     years.forEach(([y, n]) => { byYear[y] = (byYear[y] ?? 0) + n; });
     const series = Object.keys(byYear).sort().map((y) => byYear[y]);
     return { c, idx, g, before, after, series };
-  }), [pack.cards]);
+  }).sort((x, y) => conceptRank(x.c.concept) - conceptRank(y.c.concept)), [pack.cards]);
   const domains = ["전체", ...Array.from(new Set(pack.cards.map((c) => c.domain)))];
   const shown = rows.filter((r) => (domain === "전체" || r.c.domain === domain) && (!onlyPass || r.g.pass));
   const passN = rows.filter((r) => r.g.pass).length;

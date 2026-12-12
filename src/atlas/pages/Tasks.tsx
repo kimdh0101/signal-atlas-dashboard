@@ -181,7 +181,7 @@ function Board({ A, showAgent }: { A: Any; showAgent: () => void }) {
     const entries = w.log.slice(-3);
     return (
       <section className="investigation" tabIndex={-1} data-agent-state={mode} aria-label="에이전트 조사 과정">
-        <header className="inv-head"><div><div className="inv-meta">조사 에이전트 <span>시연 모드</span></div><h2>{w.title}</h2><p>{w.missing}</p></div><div className="inv-avatar"><AgentRobot mode={mode} foundAt={w.foundAt} /></div></header>
+        <header className="inv-head"><div><div className="inv-meta">조사 에이전트 <span>기록된 행동 재생</span></div><h2>{w.title}</h2><p>{w.missing}</p></div><div className="inv-avatar"><AgentRobot mode={mode} foundAt={w.foundAt} /></div></header>
         <ol className="inv-steps" aria-label="조사 단계">{["질의 설계", "출처 조사", "근거 확인", "분석자 검토"].map((n, i) => <li key={n} className={i === stage ? "current" : i < stage ? "past" : ""} aria-current={i === stage ? "step" : undefined}><i aria-hidden="true">{i < stage ? "✓" : i + 1}</i>{n}</li>)}</ol>
         <div className="inv-body"><section className="inv-action"><div className="inv-label"><span className="inv-status" role="status">{states[mode]}</span><span>{Math.min(w.maxTries, w.tries + (next ? 1 : 0))} / {w.maxTries}회차</span></div>
           <h3>{next ? (active ? "실행 중인 질의" : "다음 질의") : "최근 질의"}</h3><p className="inv-query">{query?.q || "기록된 질의 없음"}</p><div className="inv-source">{query?.src || "출처 미지정"}</div>
@@ -225,7 +225,7 @@ function Board({ A, showAgent }: { A: Any; showAgent: () => void }) {
         <select className="sel" id="tPri" aria-label="우선순위" value={st.taskPri} onChange={(e) => { st.taskPri = e.target.value; emit(); }}>{[["전체", "우선순위 전체"], ["hi", "높음"], ["mid", "보통"], ["lo", "낮음"]].map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select>
         <span className="sp" /><button className="btn navy" id="gen" onClick={generate}><span className="tf" aria-hidden="true">✨</span>부족한 근거에서 과제 만들기</button>
       </div>
-      <p className="small muted sep" style={{ padding: "12px 16px 14px" }}><b>시연 모드 · 실제 외부 검색은 실행하지 않습니다.</b><br />에이전트는 판단마다 <b style={{ color: "var(--navy)" }}>부족한 증거</b>를 찾고, 그 증거를 확인할 수 있는 출처에 질의를 만들어 실행해요. 찾으면 사람이 채택하고, 정해진 횟수 안에 못 찾으면 ‘찾지 못함’을 남기고 보류해요.</p>
+      <p className="small muted sep" style={{ padding: "12px 16px 14px" }}><b>기록된 행동 재생 · 실제 외부 검색은 실행하지 않습니다.</b><br />에이전트는 판단마다 <b style={{ color: "var(--navy)" }}>부족한 증거</b>를 찾고, 그 증거를 확인할 수 있는 출처에 질의를 만들어 실행해요. 찾으면 사람이 채택하고, 정해진 횟수 안에 못 찾으면 ‘찾지 못함’을 남기고 보류해요.</p>
     </section>
     {st.taskView === "list" ? (
       <section className="panel"><div className="tbl-wrap" style={{ borderTop: 0 }}><table className="t">

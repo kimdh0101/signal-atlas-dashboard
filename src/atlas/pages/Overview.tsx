@@ -1,7 +1,7 @@
 // 후보 현황 (목업 overview)
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { assessment, type Brief, type Ctx } from "../core";
+import { assessment, conceptRank, type Brief, type Ctx } from "../core";
 import { Choices, HistoryMarkup, MiniTrend, MonthDetails } from "../parts";
 import { setS, useS } from "../store";
 import { usePageHead } from "../Shell";
@@ -10,7 +10,6 @@ export function labelFor(ctx: Ctx, b: Brief, approved: Record<string, boolean>) 
   if (!assessment(ctx.A, b).checks.every(Boolean)) return "근거 보완";
   return approved[b.card.concept] ? "분석자 확정" : "확정 대기";
 }
-const PRIORITY = ["AI 에이전트 보안", "양자컴퓨팅", "피지컬 AI", "AI 데이터센터 전력–원전", "코딩 에이전트"];
 
 function Reason({ ctx, i }: { ctx: Ctx; i: number | null | undefined }) {
   if (i === undefined) return <>조건에 맞는 후보가 없습니다.</>;
@@ -50,8 +49,7 @@ export default function Overview({ ctx }: { ctx: Ctx }) {
   const s = useS(), A = ctx.A;
   const sidebar = useRef<HTMLElement>(null);
   const [active, setActive] = useState<number | null | "first">("first");
-  const rank = (b: Brief) => PRIORITY.includes(b.card.concept) ? PRIORITY.indexOf(b.card.concept) : PRIORITY.length;
-  const ordered = [...ctx.briefs].sort((x, y) => rank(x) - rank(y));
+  const ordered = [...ctx.briefs].sort((x, y) => conceptRank(x.card.concept) - conceptRank(y.card.concept));
   const uniq = (xs: string[]) => [...new Set(xs)];
   const filters: [keyof typeof s, string, string, string[]][] = [
     ["domain", "domain", "기술 분야", ["전체", ...uniq(ctx.pack.cards.map((c) => c.domain))]],

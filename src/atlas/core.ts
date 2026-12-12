@@ -25,6 +25,10 @@ export interface Ctx {
 }
 
 export const nf = (n: number | string) => Number(n).toLocaleString("ko-KR");
+// 후보 현황 맨 앞에 세울 사례 순서. 데스크톱과 관람 모드가 함께 쓴다.
+const PRIORITY = ["AI 에이전트 보안", "양자컴퓨팅", "피지컬 AI", "AI 데이터센터 전력–원전", "코딩 에이전트"];
+export const conceptRank = (concept: string) => PRIORITY.includes(concept) ? PRIORITY.indexOf(concept) : PRIORITY.length;
+
 export const isUrl = (u?: string) => /^https?:\/\//i.test(u || "");
 
 export function makeBriefs(pack: Workpack, flow: CandidateCases, A: AtlasExtra): Brief[] {
