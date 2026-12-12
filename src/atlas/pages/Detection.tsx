@@ -7,6 +7,7 @@ import { setS, useS } from "../store";
 import { Selector } from "./Ask";
 import { Proof } from "./Detail";
 import Comparison from "./Comparison";
+import LiveAgent from "../LiveAgent";
 
 type Ref4 = [string, string, string, string]; // 날짜, 주체, 링크, 발췌
 interface Check { key: string; recorded: boolean; description: string; refs: Ref4[]; label?: string }
@@ -226,6 +227,7 @@ export default function Detection({ ctx }: { ctx: Ctx }) {
         {mirror}<p>추가 확인 · {c.next_evidence_needed || A.snapshots[c.concept]?.why || "독립적인 단계 근거 확보"}</p></Tile>
       <Tile title="발전 단계 근거" id="det-stage"><p>{a.stage}</p><ul>{c.stage_evidence?.length ? <Proof c={c} /> : <li>내장 원장에 개별 단계 근거가 없습니다.</li>}</ul></Tile>
     </div>
+    <LiveAgent ctx={ctx} fixed={c.concept} />
     <Tile title="출처별 관측 근거" id="det-sources">
       <div className="ob-scroll"><table className="t"><thead><tr><th>출처</th><th>관측 건수</th><th>최초 관측</th><th>예시 원문</th></tr></thead>
         <tbody>{rows.length ? rows.map(([name, src]) => { const ex = src.examples?.[0]; return <tr key={name}><td>{name}</td><td>{nf(src.n)}</td><td>{src.first || "기록 없음"}</td><td>{ex ? <SafeLink url={ex.url} label={ex.title || ex.actor} /> : "원문 미수록"}</td></tr>; })

@@ -61,14 +61,15 @@ create table if not exists public.agent_actions (
 alter table public.agent_actions enable row level security;
 drop policy if exists "actions read" on public.agent_actions;
 create policy "actions read" on public.agent_actions for select using (true);
--- 쓰기는 에이전트 서버가 service_role 키로만
+-- 쓰기는 에이전트 서버(api/agent.ts)가 서버 전용 service_role 키로만
 
--- 5) 추가 검색은 후보당 3회까지 — DB 에서 막는다
+-- 5) 추가 검색은 후보당 하루(한국 시간) 3회까지 — DB 에서 막는다 (api/agent.ts 와 같은 규칙)
 create or replace function public.limit_search_tries() returns trigger language plpgsql as $$
 begin
   if new.tool = 'search' and
-     (select count(*) from public.agent_actions where candidate = new.candidate and tool = 'search') >= 3 then
-    raise exception '추가 검색은 후보당 3회까지입니다: %', new.candidate;
+     (select count(*) from public.agent_actions where candidate = new.candidate and tool = 'search'
+        and created_at >= (date_trunc('day', now() at time zone 'Asia/Seoul') at time zone 'Asia/Seoul')) >= 3 then
+    raise exception '추가 검색은 후보당 하루 3회까지입니다: %', new.candidate;
   end if;
   return new;
 end $$;

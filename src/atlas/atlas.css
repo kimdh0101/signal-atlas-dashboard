@@ -1652,4 +1652,8 @@ body:has(#atlas-guide[open]){overflow:hidden}
  main header nav button{height:35px;font-weight:600;font-size:13px;padding:0 12px}
  main header nav #mode:disabled,.tools button:disabled{opacity:1;background:#edf1f6;color:#758397;border-color:#dae1e9;cursor:not-allowed}
  @media(max-width:680px){main>header{padding:9px}main>header nav{gap:8px;grid-template-columns:minmax(0,1fr) auto}header label:first-child{grid-column:1/-1}header label{font-size:12px;gap:6px}main header nav button{padding:0 8px;font-size:12px}main header nav #mode,main header nav #pick{font-size:12px;padding-left:6px}}
- 
+ /* 조사 에이전트 · 서버 실행 (우리 추가) */
+.live-agent .live-steps { margin: 8px 0 12px; padding-left: 22px; display: grid; gap: 6px; font-size: 13.5px; line-height: 1.55; }
+.live-agent .live-steps li { animation: live-in .3s ease-out; }
+@keyframes live-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .live-agent .live-steps li { animation: none; } }

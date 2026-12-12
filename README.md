@@ -15,8 +15,8 @@ signal-atlas-dashboard/
 ├─ scripts/seed.mjs         public/data → Supabase datasets 테이블
 ├─ supabase/schema.sql      테이블·권한(읽기 전용)·검색 3회 제한
 ├─ supabase/lock_writes.sql 이미 만든 DB의 쓰기 잠금 (한 번 실행)
-├─ agent-server/            조사·전달 에이전트 (FastAPI)
-└─ api/                     Vercel 서버리스 함수 자리
+├─ agent-server/            로컬 전용 에이전트 서버 (FastAPI, 예전 구성)
+└─ api/agent.ts             조사 에이전트 (Vercel 서버리스 함수, 배포본에서 실제 실행)
 ```
 
 ## 화면
@@ -62,7 +62,26 @@ npm run dev            # http://localhost:5173
 
 Supabase 값이 없으면 `public/data`의 정적 파일로 화면이 뜹니다.
 
-에이전트 서버 (선택):
+조사 에이전트 (서버 실행):
+
+`api/agent.ts`가 Vercel 서버에서 돌아가요. `npm run dev`에서도 같은 코드가 `/api/agent`로 실행돼요. 화면은 **미래기술 탐지 → 후보 선택(탐지 근거 점검 `#/candidates/번호`) → 조사 에이전트 · 서버 실행**이에요.
+
+| 요청 | 하는 일 |
+|---|---|
+| `GET /api/agent?op=health` | 검색 키·기록 저장소 연결 상태 |
+| `POST /api/agent?op=investigate` `{"concept":"…"}` | 근거 카드 읽기 → 빠진 근거 고르기 → 네이버 뉴스 검색 → 결과 분류 → 다음 행동 결정 → 기록 |
+| `GET /api/agent?op=actions` | 최근 행동 기록 |
+
+규칙: 찾은 기사는 근거 후보로만 내고 단계를 자동으로 올리지 않아요. 같은 후보는 하루(한국 시간) 3회까지 검색하고, 다 쓰면 사람에게 넘겨요. 전체 검색은 하루 300회까지예요.
+
+Vercel 환경변수 (모두 서버 전용, `VITE_`를 붙이지 않음):
+
+| 이름 | 없으면 |
+|---|---|
+| `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET` | 검색 단계에서 멈추고 "검색 키 없음"을 보여 줘요 |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | 행동 기록이 서버 메모리에만 잠시 남아요 (재시작하면 사라짐, 3회 제한도 느슨해짐) |
+
+예전 로컬 전용 에이전트 서버 (선택):
 
 ```bash
 cd agent-server
