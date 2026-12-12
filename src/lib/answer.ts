@@ -50,7 +50,7 @@ export function ruleAnswer(cards: Card[], q: string, chosen: Audience | null): A
     if (top) text.push(`가장 최근 근거: ${top.date} ${top.publisher} — ${top.claim}`);
     text.push(c.next_evidence_needed ? `아직 확인 중인 것: ${c.next_evidence_needed}.` : "추가로 확인할 근거를 정리하는 중이에요.");
   } else {
-    text.push(`서로 다른 주체 ${g.actors}곳, 출처 ${c.source_types_present}종. 최고 단계 근거는 ${cap.stage}${top ? `(${top.publisher}, ${top.date})` : ""}.`);
+    text.push(`서로 다른 주체 하한 ${g.actors}곳, 출처 ${c.source_types_present}종. 최고 단계 근거는 ${cap.stage}${top ? `(${top.publisher}, ${top.date})` : ""}.`);
     text.push(`공개 기준: ${g.checks.map((x) => `${x.label} ${x.ok ? "충족" : "미충족"}`).join(" · ")}.`);
     if (c.next_evidence_needed) text.push(`검토 항목: ${c.next_evidence_needed}.`);
   }

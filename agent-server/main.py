@@ -78,7 +78,7 @@ def cap_of(card):
 
 
 def gate(card):
-    actors = sum(s["actors"] for _, s in doc_sources(card))
+    actors = max([s["actors"] for _, s in doc_sources(card)] or [0])  # 데스크톱과 같은 하한
     lv, stage, _ = cap_of(card)
     checks = [("서로 다른 주체 3곳 이상", actors >= 3), ("출처 유형 2종 이상", card["source_types_present"] >= 2), ("실증 이상 단계 근거 1건 이상", lv >= 2)]
     return actors, checks
@@ -141,7 +141,7 @@ def rule_answer(q, chosen):
         if top: text.append(f"가장 최근 근거: {top['date']} {top['publisher']} — {top['claim']}")
         text.append(f"아직 확인 중인 것: {c['next_evidence_needed']}." if c["next_evidence_needed"] else "추가로 확인할 근거를 정리하는 중이에요.")
     else:
-        text = [f"서로 다른 주체 {actors}곳, 출처 {c['source_types_present']}종. 최고 단계 근거는 {stage}" + (f"({top['publisher']}, {top['date']})." if top else "."),
+        text = [f"서로 다른 주체 하한 {actors}곳, 출처 {c['source_types_present']}종. 최고 단계 근거는 {stage}" + (f"({top['publisher']}, {top['date']})." if top else "."),
                 "공개 기준: " + " · ".join(f"{l} {'충족' if ok else '미충족'}" for l, ok in checks) + "."]
         if c["next_evidence_needed"]: text.append(f"검토 항목: {c['next_evidence_needed']}.")
     links = [{"from": s, "to": (pst.get("PROBLEM") or [c["concept"]])[0], "kind": "해결 → 문제"} for s in (pst.get("SOLUTION") or [])[:2]]

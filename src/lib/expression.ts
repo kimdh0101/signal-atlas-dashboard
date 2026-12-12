@@ -41,10 +41,11 @@ export function guessAudience(q: string): Audience | null {
 
 /** 제안서 5)-나-(5) 공개 기준: 서로 다른 주체 3곳 이상, 출처 유형 2종 이상, 실증 이상 단계 근거 1건 이상 */
 export function publicGate(card: Card) {
-  const actors = docSources(card).reduce((a, [, s]) => a + s.actors, 0);
+  // 데스크톱(src/atlas/core.ts)과 같게: 한 출처의 주체 수 최댓값을 보수적 하한으로 쓴다
+  const actors = Math.max(0, ...docSources(card).map(([, s]) => s.actors));
   const cap = expressionCap(card.stage_evidence);
   const checks = [
-    { label: "서로 다른 주체 3곳 이상", ok: actors >= 3, value: `${actors}곳` },
+    { label: "서로 다른 주체 3곳 이상", ok: actors >= 3, value: `하한 ${actors}곳` },
     { label: "출처 유형 2종 이상", ok: card.source_types_present >= 2, value: `${card.source_types_present}종` },
     { label: "실증 이상 단계 근거 1건 이상", ok: cap.level >= 2, value: cap.stage },
   ];

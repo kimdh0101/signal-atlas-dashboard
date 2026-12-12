@@ -49,7 +49,7 @@ export default function Overview({ d, viewer = false }: { d: AtlasData; viewer?:
               <div className="cc-tags">
                 <Badge tone={g.pass ? "ok" : "warn"}>{g.pass ? "공개 기준 충족" : "기준 미달"}</Badge>
                 <Badge>표현 상한: {g.cap.word}</Badge>
-                <Badge tone="plain">출처 {c.source_types_present}종 · 주체 {g.actors}곳</Badge>
+                <Badge tone="plain">출처 {c.source_types_present}종 · 주체 하한 {g.actors}곳</Badge>
               </div>
               <p className="cc-next">다음 확인: {c.next_evidence_needed || "—"}</p>
             </Link>
