@@ -105,7 +105,10 @@ async function naverNews(query: string): Promise<RawHit[] | null> {
   const id = process.env.NAVER_CLIENT_ID, secret = process.env.NAVER_CLIENT_SECRET;
   if (!id || !secret) return null;
   const r = await fetch(`https://openapi.naver.com/v1/search/news.json?query=${encodeURIComponent(query)}&display=20&sort=date`, { headers: { "X-Naver-Client-Id": id, "X-Naver-Client-Secret": secret } });
-  if (!r.ok) throw new Error(`네이버 검색 실패 (${r.status})`);
+  if (!r.ok) {
+    const why = await r.json().then((x) => { const e = x as { errorCode?: string; errorMessage?: string }; return `${e.errorCode ?? ""} ${e.errorMessage ?? ""}`.trim(); }).catch(() => "");
+    throw new Error(`네이버 검색 실패 (${r.status}${why ? " · " + why : ""})` + (r.status === 401 || r.status === 403 ? " → 키 값이 맞는지, 네이버 애플리케이션 '사용 API'에 검색이 들어 있는지 확인하세요." : ""));
+  }
   const { items } = await r.json() as { items: { title: string; originallink: string; link: string; description: string; pubDate: string }[] };
   return items.map((it) => {
     const url = it.originallink || it.link, title = clean(it.title), text = title + " " + clean(it.description);
