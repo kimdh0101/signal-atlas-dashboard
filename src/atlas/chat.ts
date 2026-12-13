@@ -77,10 +77,12 @@ export function chatReply(ctx: Ctx,index,intent,context,reader){
   const security=c.concept==='AI 에이전트 보안';
   const record=facts.slice().sort((x,y)=>A.evidenceStages.indexOf(y.stage)-A.evidenceStages.indexOf(x.stage))[0];
   const example=record?paragraph(link(record)+'<br>'+esc(record.claim)):observation?paragraph('관련 기록을 하나 보면, '+esc(observation.date)+'에 이런 자료가 올라왔어요. '+safeLink(observation.url,observation.title||observation.actor)):'';
-  const total=Object.values(c.halves).reduce((sum,pair)=>[sum[0]+pair[0],sum[1]+pair[1]],[0,0]);
+  // 목업 byId(index)의 전반·후반 합계와 같은 기준 (오픈소스·앱·위키 제외)
+  const trendRows=ranked.filter(([k])=>!k.startsWith('오픈소스')&&!['앱 출시','위키 조회수'].includes(k));
+  const total=Object.entries(c.halves).filter(([k])=>!k.startsWith('오픈소스')&&!['앱 출시','위키 조회수'].includes(k)).reduce((sum,[,p])=>[sum[0]+p[0],sum[1]+p[1]],[0,0]);
   const delta=total[1]-total[0];
   const movement=n=>n===0?'변화가 없었어요':nf(Math.abs(n))+'건 '+(n>0?'늘었어요':'줄었어요');
-  const change=[...ranked].sort(([x],[y])=>Math.abs(c.halves[y][1]-c.halves[y][0])-Math.abs(c.halves[x][1]-c.halves[x][0]))[0][0];
+  const change=[...trendRows].sort(([x],[y])=>Math.abs(c.halves[y][1]-c.halves[y][0])-Math.abs(c.halves[x][1]-c.halves[x][0]))[0][0];
   const [start,end]=c.halves[change];
   const trendExample=paragraph('변화 폭이 가장 큰 출처는 <b>'+esc(change)+'</b>예요. '+nf(start)+'건에서 '+nf(end)+'건으로 '+movement(end-start)+'.');
   const action=paragraph(adapt('직접 확인해 보고 싶다면 <b>‘'+esc(needs)+'’</b>에 관한 자료를 찾아보세요.','한 가지를 더 확인한다면 <b>‘'+esc(needs)+'’</b>에 관한 기록을 보겠어요.','우선 <b>‘'+esc(needs)+'’</b>에 관한 자료를 확보하고, 운영 기관과 측정 기간을 함께 기록하는 게 좋겠습니다.'));
@@ -99,9 +101,9 @@ export function chatReply(ctx: Ctx,index,intent,context,reader){
     case 'route':return paragraph(a.paths.length?'이 후보에 표시된 탐지 경로는 <b>'+esc(a.paths.map(p=>p+' · '+A.pathLabels[p]).join(', '))+'</b>입니다.':'이 후보는 원장에 등록돼 있지만 아직 탐지 경로를 정할 만큼 자료가 모이지 않았어요.')+paragraph(adapt('A는 언급이 빨라졌는지, B는 새로운 쓰임이 있는지, C는 다른 곳에서도 관련 소식이 나왔는지 살펴봐요.',intro,esc(a.why||'')+' 탐지 경로와 공개 심사는 별도로 평가합니다.'))+`<a href="#/candidates/${index}">탐지 근거 보기 →</a>`;
     case 'problem':return paragraph(adapt(lesson,life,intro))+paragraph(security?'가령 AI에게 메일 요약을 맡겼는데, 메일 속 지시를 따라 외부로 자료를 보낸다면 어떨까요? 그래서 읽기와 전송 권한을 나누고 실행 범위를 제한하는 방법이 논의됩니다.':c.pst?.PROBLEM?.[0]&&c.pst.PROBLEM[0]!=='None'?'현장 자료에서는 이런 문제를 제기했어요. “'+esc(c.pst.PROBLEM[0])+'”':'이 후보가 해결하려는 문제를 직접 설명한 인용문은 아직 연결되지 않았어요.')+(relations.length?paragraph('아래에서 문제와 해결책을 연결한 원문을 펼쳐 볼 수 있어요.'):'');
     case 'stage':return paragraph('현재 확인된 단계는 <b>'+esc(a.stage)+'</b>입니다. '+intro)+(record?example:paragraph('도입이나 실증을 확인할 별도 단계 문서는 아직 카드에 등록되지 않았어요.'))+paragraph(adapt('발표한 목표와 실제로 해낸 일을 나눠 읽어 보면 어느 단계인지 더 잘 보여요.',life,'기록된 단계 근거는 '+facts.length+'건입니다. 후속 확인 항목은 ‘'+esc(needs)+'’입니다.'));
-    case 'trend':return paragraph('2025년 11월 21일부터 1년을 반으로 나눠 보면, 앞 6개월은 <b>'+nf(total[0])+'건</b>, 뒤 6개월은 <b>'+nf(total[1])+'건</b>으로 '+movement(delta)+'.')+(start!==end?trendExample:'')+paragraph(adapt('같은 사람이 여러 번 글을 써도 여러 건으로 잡혀요. 그래서 이 숫자만으로 몇 명이 썼는지 알 수는 없어요.','이 수치는 관련 기록을 센 값이에요. 실제 사용이 함께 늘었는지는 운영 자료가 더 필요해요.',(total[0]?'전반 대비 증감률은 '+(delta/total[0]*100).toFixed(1)+'%입니다.':'전반 기록이 0건이라 증가율을 계산할 수 없습니다.')+' 출처별 수집량과 중복 발행 여부도 확인하세요.'))+detail;
+    case 'trend':return paragraph('대시보드와 같은 기준으로 오픈소스·앱·위키를 제외했습니다. 2025년 11월 21일부터 1년 중 전반 6개월은 <b>'+nf(total[0])+'건</b>, 뒤 6개월은 <b>'+nf(total[1])+'건</b>으로 '+movement(delta)+'.')+(start!==end?trendExample:'')+paragraph(adapt('같은 사람이 여러 번 글을 써도 여러 건으로 잡혀요. 그래서 이 숫자만으로 몇 명이 썼는지 알 수는 없어요.','이 수치는 관련 기록을 센 값이에요. 실제 사용이 함께 늘었는지는 운영 자료가 더 필요해요.',(total[0]?'전반 대비 증감률은 '+(delta/total[0]*100).toFixed(1)+'%입니다.':'전반 기록이 0건이라 증가율을 계산할 수 없습니다.')+' 출처별 수집량과 중복 발행 여부도 확인하세요.'))+detail;
     case 'expand':
-      if(context==='trend')return paragraph('출처별로 나눠 보면 차이가 더 잘 보여요.')+'<ul>'+ranked.slice(0,4).map(([k])=>'<li>'+esc(k)+' · '+c.halves[k].map(n=>nf(n)+'건').join(' → ')+'</li>').join('')+'</ul>'+paragraph('관측량이 변한 원인을 이 집계만으로 특정하기는 어려워요.');
+      if(context==='trend')return paragraph('출처별 관측 건수 · 전반 → 후반')+'<ul>'+trendRows.slice(0,4).map(([k])=>'<li>'+esc(k)+' · '+c.halves[k].map(n=>nf(n)+'건').join(' → ')+'</li>').join('')+'</ul>'+paragraph('관측량이 변한 원인을 이 집계만으로 특정하기는 어려워요.');
       if(context==='decision'&&security)return paragraph('같은 회사가 보도자료를 세 번 내면 문서는 세 건이지만 도입 기관은 한 곳이에요. 그래서 실제로 사용한 서로 다른 기관의 기록을 확인해야 해요.')+action;
       if(context==='stage'||context==='next'||context==='decision')return paragraph('이 사례를 기준으로 살펴볼게요.')+example+action;
       return paragraph(lesson)+example;

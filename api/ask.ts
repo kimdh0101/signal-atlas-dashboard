@@ -26,6 +26,7 @@ export default function handler(req: Req, res: Res) {
   S.registry = { entries: obj(b.registry?.entries), log: [] };
   S.approved = obj(b.approved);
   S.decisions = obj(b.decisions);
+  S.verifiedLinks = Object.fromEntries(Object.entries(obj(b.verifiedLinks)).filter(([, v]) => Array.isArray(v) && v.every(isText)).slice(0, 100)) as Record<string, string[]>;
 
   // 답변 대상만 바꿀 때: 직전 의도·맥락 그대로 다시 답한다
   if (b.intent !== undefined) return send({ target: b.index, intent: b.intent, context: b.context, html: chatReply(ctx, b.index, b.intent, b.context, b.reader) });

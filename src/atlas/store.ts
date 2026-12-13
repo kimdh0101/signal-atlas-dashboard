@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 export const REVIEW_KEY = "signal-atlas-publication-v1"; // 분석자 확정
 export const HUMAN_KEY = "hj-workpack-review-20261126"; // 예전 근거 검토 판정 (목업처럼 기본값으로만 읽음)
 export const VERDICT_KEY = "signal-atlas-verdicts-2"; // 근거 검토 판정 기록
+export const ISSUER_KEY = "signal-atlas-org-evidence-1"; // 독립 주체 검토: 직접 확인한 기관 원문 (후보 이름 → 원문 주소)
 export type Stamp = { grade: string; note: string; target: number; at?: number };
 export type Registry = { entries: Record<string, Stamp>; log: { id: number; before: Stamp; after: Stamp }[] };
 
@@ -21,6 +22,7 @@ export const S = {
   approved: readLS<Record<string, boolean | string>>(REVIEW_KEY, {}), // true(예전 기록) 또는 확정 당시 판정 서명
   registry: ((r) => r?.entries && Array.isArray(r.log) ? r : { entries: {}, log: [] })(readLS<Registry | null>(VERDICT_KEY, null)) as Registry,
   decisions: readLS<Record<string, string>>(HUMAN_KEY, {}),
+  verifiedLinks: readLS<Record<string, string[]>>(ISSUER_KEY, {}),
 };
 export type State = typeof S;
 

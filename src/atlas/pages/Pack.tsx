@@ -33,7 +33,7 @@ export function MapView({ ctx }: { ctx: Ctx }) {
     {ex.length ? ex.map((t, j) => <article key={j}><small>{[t.date, t.actor].filter(Boolean).join(" · ")}</small><div><SafeLink url={t.url} label={t.title || t.actor || "원문 열기"} /></div></article>) : <p>저장된 원문 예시가 없습니다.</p>}</>; };
   return (
     <div className="mx"><section className="mxpanel">
-      <header><div><h2>출처별 탐색</h2><b id="mxcount">{cards.length} / {pack.cards.length}개 기술</b></div><small>2025.11.21 – 2026.11.20　·　전체 수집 기록 <strong>{nf(pack.observations)}건</strong></small></header>
+      <header><div><h2>출처별 탐색</h2><b id="mxcount">{cards.length} / {pack.cards.length}개 기술</b></div><small>전체 수집 기록 <strong>{nf(pack.observations)}건</strong></small></header>
       <div className="mxfilters"><input type="search" id="ob-search" placeholder="기술명 검색" aria-label="기술명 검색" value={s.mapQuery} onChange={(e) => setS({ mapQuery: e.target.value })} />
         <select id="mxfield" aria-label="기술 분야" value={group} onChange={(e) => setS({ mapDomain: e.target.value })}><option value="">전체 분야</option><Choices values={domains} /></select>
         <select id="ob-source" aria-label="정렬할 출처" value={key} onChange={(e) => {
@@ -42,7 +42,7 @@ export function MapView({ ctx }: { ctx: Ctx }) {
         }}><option value="">기본 순서</option>{names.map((k) => <option key={k} value={k}>{mxName(k)}</option>)}</select>
         <button id="mxdir" disabled={!key} onClick={() => sortBy(key)}>{dir < 0 ? "↓ 많은 순" : "↑ 적은 순"}</button>
         <button id="mxreset" onClick={() => { setS({ mapDomain: "", mapQuery: "", source: "", mapDir: -1 }); if (scroll.current) scroll.current.scrollLeft = 0; }}>초기화</button></div>
-      <div className="mxlegend"><span>관측 건수</span>{MX_GRADES.map((g, i) => <span key={g} data-level={i}>{g}</span>)}<span>— 집계 없음</span><small>열 제목으로 정렬 · 숫자로 원문 확인</small></div>
+      <div className="mxlegend"><span>관측 건수</span>{MX_GRADES.map((g, i) => <span key={g} data-level={i}>{g}</span>)}<span>— 집계 없음</span></div>
       <div className="mxscroll" tabIndex={0} role="region" aria-label="기술별 출처 관측 건수" ref={scroll}><table><colgroup><col className="mxfirst" />{names.map((k) => <col key={k} />)}</colgroup>
         <thead><tr><th scope="col">기술명</th>{names.map((k, i) => { const on = k === key; return <th key={k} scope="col" aria-sort={on ? (dir < 0 ? "descending" : "ascending") : "none"}>
           <button data-col={i} data-sort={on ? (dir < 0 ? "↓" : "↑") : ""} title={mxName(k) + " 기준 정렬"} aria-label={mxName(k) + " 기준 정렬"} onClick={() => sortBy(k)}><Br t={MX_LABELS[i] ?? k} /></button></th>; })}</tr></thead>
@@ -51,14 +51,14 @@ export function MapView({ ctx }: { ctx: Ctx }) {
             {names.map((k) => { const v = amount(c, k), val = v == null ? "—" : nf(v), tip = c.concept + " · " + mxName(k) + " · " + (v == null ? "집계 없음" : val + "건");
               return <td key={k} className={k === key ? "mxsort" : ""}>{v! > 0 ? <button data-level={mxScale(v)} title={tip} aria-label={tip + " 원문 확인"} onClick={() => setOpen(k)}>{val}</button> : <span data-level={mxScale(v)} title={tip}>{val}</span>}</td>; })}</tr>); })
           : <tr><td colSpan={12} className="mxempty">조건에 맞는 기술이 없습니다. 검색어나 분야를 변경해 주세요.</td></tr>}</tbody></table></div>
-      <div className="mxfoot"><span>위키는 조회 수가 아닌 일별 관측 기록입니다.</span><span id="mxchosen">{x && <Link to={"/detail/" + sel}>{x.concept} 상세 보기 →</Link>}</span></div></section>
+      <div className="mxfoot"><span id="mxchosen">{x && <Link to={"/detail/" + sel}>{x.concept} 상세 보기 →</Link>}</span></div></section>
       <div className="map-summaries">{x && <>
         <Tile title={x.concept}><div className="mxoverview" tabIndex={0} role="region" aria-label="후보와 단계 근거"><p>{x.domain} · {x.origin}</p><h3>다음에 확인할 근거</h3><p>{x.next_evidence_needed || "등록된 조사 요청 없음"}</p>
           <h3>단계 근거</h3><ul>{x.stage_evidence?.length ? <Proof c={x} /> : <li>등록된 단계 근거가 없습니다.</li>}</ul></div>
           <section className="mxrefs"><h3>출처별 관측과 원문</h3><div className="mxrefscroll" tabIndex={0} role="region" aria-label="출처별 관측과 원문 목록">
             {keys.filter((k) => amount(x, k)! > 0).sort((a, b) => amount(x, b)! - amount(x, a)!).map((k) => <div key={k} className="mxgroup"><div className="mxgrouphead"><b>{mxName(k)}</b><small>관측 {nf(amount(x, k)!)}건 · 원문 예시 {x.sources[k].examples?.length || 0}건</small></div><Docs c={x} k={k} /></div>)}
             {!keys.some((k) => amount(x, k)! > 0) && <p>등록된 출처가 없습니다.</p>}</div></section></Tile>
-        <Tile title="출처별 수집 기록"><p>전체 자료 기준 · 필터와 무관</p>{keys.map((k) => <div key={k} className="mxbar"><span>{mxName(k)}</span><i><em style={{ width: `${100 * pack.coverage[k].n / pack.coverage[keys[0]].n}%` }} /></i><b>{nf(pack.coverage[k].n)}</b></div>)}</Tile></>}</div>
+        <Tile title="출처별 수집 기록">{keys.map((k) => <div key={k} className="mxbar"><span>{mxName(k)}</span><i><em style={{ width: `${100 * pack.coverage[k].n / pack.coverage[keys[0]].n}%` }} /></i><b>{nf(pack.coverage[k].n)}</b></div>)}</Tile></>}</div>
       <dialog className="mxmodal" ref={modal} onClose={() => setOpen(null)} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}><div className="mxinside">{open && x && <>
         <header><h2>{x.concept}</h2><button aria-label="닫기" onClick={() => modal.current?.close()}>×</button></header><h3>{mxName(open)} · {nf(amount(x, open)!)}건</h3><Docs c={x} k={open} />
         <Link to={"/detail/" + sel} onClick={() => modal.current?.close()}>후보 상세 보기 →</Link></>}</div></dialog>

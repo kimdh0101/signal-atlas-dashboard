@@ -19,7 +19,7 @@ export interface AtlasExtra {
   [k: string]: Any;
 }
 export interface Snapshot { paths: string[]; checks: boolean[]; stage: string; rec: string; why: string }
-export interface Brief { card: Card; level: number; actors: number; enough: boolean; entry: Any }
+export interface Brief { card: Card; level: number; actors: number; entry: Any }
 export interface Ctx {
   pack: Workpack; flow: CandidateCases; A: AtlasExtra; mock: Mock; briefs: Brief[];
   cases?: Record<string, CaseEvidence>; pstDoc: string; source: "supabase" | "static";
@@ -34,11 +34,10 @@ export function makeBriefs(pack: Workpack, flow: CandidateCases, A: AtlasExtra):
     const records = card.stage_evidence || [];
     const level = Math.max(0, ...records.map((e) => A.evidenceStages.indexOf(e.stage)));
     const sources = Object.values(card.sources) as Any[];
-    // 한 채널의 서로 다른 주체 수를 출처 전체의 보수적 하한으로 쓴다
+    // 계정 수까지 센 값이라 독립 기관 수로 쓰지 않는다 (공개 기준은 verifiedIssuers)
     const actors = Math.max(0, ...sources.map((s) => s.actors || 0));
-    const enough = actors >= 3 && card.source_types_present >= 2 && level >= 2;
     const entry = flow.cases.find((item) => item.term === card.concept);
-    return { card, level, actors, enough, entry };
+    return { card, level, actors, entry };
   });
 }
 
@@ -47,12 +46,37 @@ export function historyLabel(h: Any) {
   return (h.first >= "2026-08-01" ? "B 최초 관측 · " : "선행 결합 · ") + h.first;
 }
 
+export type IssuerDoc = { name: string; url: string; original: string; date?: string; title?: string };
+/** 목업 issuerDocs: 단계 근거와 기업·기관 발표 원문을 주소 기준으로 한 번씩 */
+export function issuerDocs(c: Card): IssuerDoc[] {
+  const unique = new Map<string, IssuerDoc>();
+  const examples = ["기업 공식 발표", "공식기관"].flatMap((k) => (c.sources as Any)[k]?.examples || []);
+  for (const d of [...(c.stage_evidence || []), ...examples] as Any[]) {
+    const name = String(d.publisher || d.actor || "").trim();
+    if (!name || !isUrl(d.url)) continue;
+    let url: string;
+    try {
+      const parsed = new URL(d.url); parsed.hash = "";
+      for (const k of [...parsed.searchParams.keys()]) if (/^(utm_|fbclid|gclid)/i.test(k)) parsed.searchParams.delete(k);
+      url = parsed.href.replace(/\/$/, "");
+    } catch { continue; }
+    if (!unique.has(url)) unique.set(url, { name, url, original: d.url, date: d.date, title: d.claim || d.title || d.action });
+  }
+  return [...unique.values()];
+}
+/** 목업 verifiedIssuers: 분석자가 확인한 원문의 서로 다른 기관명 (SNS 계정 수 제외) */
+export function verifiedIssuers(c: Card, links: string[] | undefined = S.verifiedLinks[c.concept]) {
+  const names = new Set<string>();
+  for (const d of issuerDocs(c)) if (Array.isArray(links) && links.includes(d.url)) names.add(d.name.normalize("NFKC").toLowerCase().replace(/[\s.·,()]/g, ""));
+  return [...names];
+}
+
 export function assessment(A: AtlasExtra, b: Brief): Snapshot {
   const f = A.snapshots[b.card.concept], rr = A.routeReview[b.card.concept], history = rr?.history;
   return f || {
     paths: rr?.paths || Object.keys(b.entry?.paths || {}),
-    checks: [b.actors >= 3, b.card.source_types_present >= 2, b.level >= 2],
-    stage: A.evidenceStages[b.level],
+    checks: [verifiedIssuers(b.card).length >= 3, b.card.source_types_present >= 2, b.level >= 2],
+    stage: !b.level && b.card.stage_evidence?.length ? "근거 있음 · 단계 미분류" : A.evidenceStages[b.level],
     rec: history ? (rr.paths.length ? "탐지 경로 확인" : "경로 판정 보류") : (b.entry?.rec || "판정 미기재"),
     why: history ? historyLabel(history) + " · " + (history.problem || history.note) : b.entry?.why || b.card.next_evidence_needed || "독립된 단계 근거를 더 확인해야 합니다.",
   };
@@ -129,11 +153,17 @@ export function manualState(i: number) {
   const bad = rows.filter((x) => x.grade === "X").length, partial = rows.filter((x) => x.grade === "△").length;
   return { rows, bad, partial, blocked: !!(bad || partial), good: rows.length - bad - partial };
 }
-export const reviewSig = (i: number) => JSON.stringify(Object.entries(S.registry.entries).filter(([, x]) => x.target === i && x.grade).map(([id, x]) => [id, x.grade]));
+/** 확정 당시의 판정 기록 서명. 기존 평가가 없는 후보는 확인한 기관 원문도 함께 묶는다 */
+export function reviewSig(ctx: Ctx, i: number) {
+  const reviews: unknown[][] = Object.entries(S.registry.entries).filter(([, x]) => x.target === i && x.grade).map(([id, x]) => [id, x.grade]);
+  const name = ctx.pack.cards[i].concept;
+  if (!ctx.A.snapshots[name]) reviews.push(["기관 원문", ...(S.verifiedLinks[name] || [])]);
+  return JSON.stringify(reviews);
+}
 /** 확정 당시와 판정 기록이 같을 때만 확정으로 본다 */
 export function confirmed(ctx: Ctx, i: number) {
   const flag = S.approved[ctx.pack.cards[i].concept];
-  return flag === true ? reviewSig(i) === "[]" : !!flag && flag === reviewSig(i);
+  return flag === true ? reviewSig(ctx, i) === "[]" : !!flag && flag === reviewSig(ctx, i);
 }
 export function needsAttention(ctx: Ctx, x: EvRow) {
   if (x.signals.length) return true;

@@ -20,7 +20,7 @@ export const PAGES: Record<string, { title: string; q: string }> = {
   replay: { title: "탐지 성능 검증", q: "선별한 표현이 이후 기업 발표에서 얼마나 자주 급증했나요?" },
 };
 export const NAV: { group: string; items: [string, string][] }[] = [
-  { group: "기술 탐색", items: [["overview", "종합 대시보드"], ["catalog", "기술 후보 목록"], ["candidates", "미래기술 탐지"]] },
+  { group: "기술 탐색", items: [["overview", "종합 대시보드"], ["candidates", "미래기술 탐지"], ["catalog", "기술 후보 목록"]] },
   { group: "현장 분석", items: [["network", "PST 네트워크"], ["map", "출처별 관측 지도"]] },
   { group: "조사와 검토", items: [["ask", "물어보기"], ["review", "근거 검토"]] },
   { group: "분석 검증", items: [["replay", "탐지 성능 검증"]] },
@@ -55,79 +55,6 @@ export function usePageHead(title?: string, q?: string) {
   useEffect(() => { set(title ?? null, q ?? null); return () => set(null, null); }, [title, q, set]);
 }
 
-function NetworkBackground({ buttonRef }: { buttonRef: React.RefObject<HTMLButtonElement> }) {
-  const host = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = host.current!, button = buttonRef.current!;
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-    let effect: any = null, blocked = false, preferred = false, lostCanvas: HTMLCanvasElement | null = null, alive = true; // eslint-disable-line
-    let NET: any = null, THREE: any = null; // eslint-disable-line
-    try { preferred = localStorage.getItem("hj-network-motion") === "on"; } catch { /* 저장 불가 */ }
-    const webgl = !!(window.WebGLRenderingContext || (window as any).WebGL2RenderingContext); // eslint-disable-line
-    const available = () => !!(NET && THREE && webgl);
-    function syncButton() {
-      const allowed = available() && !blocked && !reduce.matches, enabled = allowed && preferred;
-      button.disabled = !allowed;
-      button.setAttribute("aria-pressed", String(enabled));
-      button.setAttribute("aria-label", enabled ? "배경 모션 끄기" : "배경 모션 켜기");
-      button.title = reduce.matches ? "시스템의 모션 감소 설정에 따라 배경을 정지했습니다" : !available() || blocked ? "현재 환경에서는 정적인 네트워크 배경을 표시합니다" : enabled ? "배경 모션 끄기" : "배경 모션 켜기";
-      el.dataset.motion = enabled && !document.hidden ? "on" : "off";
-    }
-    function stop() {
-      lostCanvas?.removeEventListener("webglcontextlost", contextLost); lostCanvas = null;
-      if (effect) {
-        const renderer = effect.renderer, previous = effect; effect = null;
-        try { previous.destroy(); } catch { cancelAnimationFrame(previous.req); }
-        try { renderer?.dispose(); renderer?.forceContextLoss(); } catch { /* 무시 */ }
-      }
-      el.replaceChildren(); el.style.background = ""; el.dataset.ready = "false";
-    }
-    function contextLost(e: Event) { e.preventDefault(); blocked = true; stop(); syncButton(); }
-    function start() {
-      if (effect || !available() || blocked || !preferred || reduce.matches || document.hidden) return;
-      const dark = document.documentElement.dataset.theme === "dark";
-      try {
-        const density = Math.max(1, window.devicePixelRatio || 1);
-        effect = NET({ el, THREE, mouseControls: false, touchControls: false, gyroControls: false, minHeight: 180, minWidth: 180,
-          color: dark ? 0x85b5e3 : 0x467fb8, backgroundColor: dark ? 0x0c0c0f : 0xeaf0f7, backgroundAlpha: 0,
-          points: innerWidth < 760 ? 6 : 9, maxDistance: 24, spacing: 17, showDots: true,
-          scale: Math.max(1.2, density / 1.25), scaleMobile: Math.max(1.5, density) });
-        if (!effect.renderer || !effect.points?.length) throw new Error("WebGL unavailable");
-        effect.points.forEach((p: any) => { p.r *= 0.7; }); // eslint-disable-line
-        effect.renderer.setClearColor(dark ? 0x0c0c0f : 0xeaf0f7, 0);
-        effect.renderer.render(effect.scene, effect.camera);
-        // 배경은 초당 30프레임으로 제한
-        const loop = effect.animationLoop; cancelAnimationFrame(effect.req);
-        let last = performance.now(); const active = effect;
-        active.animationLoop = () => {
-          if (effect !== active) return;
-          const now = performance.now();
-          if (now - last >= 1000 / 30) { last = now; loop(); } else active.req = requestAnimationFrame(active.animationLoop);
-        };
-        active.req = requestAnimationFrame(active.animationLoop);
-        lostCanvas = effect.renderer.domElement; lostCanvas!.addEventListener("webglcontextlost", contextLost);
-        el.dataset.ready = "true";
-      } catch { blocked = true; stop(); }
-    }
-    function reconcile() { if (!preferred || reduce.matches || document.hidden || blocked) stop(); else start(); syncButton(); }
-    const onClick = () => { preferred = !preferred; try { localStorage.setItem("hj-network-motion", preferred ? "on" : "off"); } catch { /* 무시 */ } reconcile(); };
-    button.addEventListener("click", onClick);
-    reduce.addEventListener?.("change", reconcile);
-    document.addEventListener("visibilitychange", reconcile);
-    const themeObserver = new MutationObserver(() => { stop(); reconcile(); });
-    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    syncButton();
-    Promise.all([import("three"), import("vanta/dist/vanta.net.min.js")]).then(([t, v]) => {
-      if (!alive) return;
-      THREE = t; NET = (v as any).default ?? v; // eslint-disable-line
-      if (typeof NET !== "function") NET = (window as any).VANTA?.NET; // eslint-disable-line
-      reconcile();
-    }).catch(() => { blocked = true; syncButton(); });
-    return () => { alive = false; button.removeEventListener("click", onClick); reduce.removeEventListener?.("change", reconcile); document.removeEventListener("visibilitychange", reconcile); themeObserver.disconnect(); stop(); };
-  }, [buttonRef]);
-  return <div id="network-bg" data-ready="false" ref={host} />;
-}
-
 export default function Shell({ ctx, children }: { ctx: Ctx | null; children: ReactNode }) {
   const loc = useLocation();
   useS(); // 근거 검토 판정이 바뀌면 메뉴의 우선 검토 숫자도 다시 계산
@@ -136,7 +63,7 @@ export default function Shell({ ctx, children }: { ctx: Ctx | null; children: Re
   const [head, setHead] = useState<{ t: string | null; q: string | null }>({ t: null, q: null });
   const [collapsed, setCollapsed] = useState(false);
   const [sideOn, setSideOn] = useState(false);
-  const motionBtn = useRef<HTMLButtonElement>(null), view = useRef<HTMLElement>(null);
+  const view = useRef<HTMLElement>(null);
   const setHeadCb = useRef((t: string | null, q: string | null) => setHead({ t, q })).current;
   const pg = PAGES[current];
   const title = head.t ?? pg.title;
@@ -159,13 +86,6 @@ export default function Shell({ ctx, children }: { ctx: Ctx | null; children: Re
     <HeadCtx.Provider value={setHeadCb}>
       <a className="skip-link" href="#view" onClick={(e) => { e.preventDefault(); view.current?.focus(); view.current?.scrollIntoView({ block: "start" }); }}>본문으로 바로가기</a>
       <div className="backdrop" aria-hidden="true"><i className="b1" /><i className="b2" /><i className="b3" />
-        <div className="network-scene">
-          <svg className="network-static" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" focusable="false">
-            <g fill="none" stroke="currentColor" strokeWidth="1.25"><path d="M-40 170 80 95 175 180 85 310-40 170M80 95 230 30 175 180 310 240 230 30M85 310 55 455 175 480 175 180M55 455-15 580 160 620 175 480 290 565 160 620 230 810-20 880M175 480 290 565M1130 25 1260 120 1400 55 1480 180 1300 270 1260 120 1130 25M1300 270 1180 360 1320 440 1460 340 1300 270 1320 440 1240 580 1450 600 1320 440M1240 580 1100 725 1250 825 1450 760 1450 600 1250 825 1400 940" /></g>
-            <g fill="currentColor">{[[80, 95], [175, 180], [85, 310], [230, 30], [310, 240], [55, 455], [175, 480], [160, 620], [290, 565], [230, 810], [1260, 120], [1400, 55], [1300, 270], [1180, 360], [1320, 440], [1240, 580], [1100, 725], [1250, 825], [1450, 760]].map(([x, y]) => <circle key={x + "," + y} cx={x} cy={y} r="2.2" />)}</g>
-          </svg>
-          <NetworkBackground buttonRef={motionBtn} />
-        </div>
       </div>
       <div className={"app" + (collapsed ? " collapsed" : "")} id="app">
         <aside className={"side" + (sideOn ? " on" : "")} aria-label="주 메뉴">
@@ -200,9 +120,6 @@ export default function Shell({ ctx, children }: { ctx: Ctx | null; children: Re
             <span className="vsep" aria-hidden="true" />
             <nav className="crumb" id="crumb" aria-label="현재 위치"><span>시그널 아틀라스</span><i aria-hidden="true">/</i><span>{grp}</span><i aria-hidden="true">/</i><b aria-current="page">{pg.title}</b></nav>
             <span className="sp" />
-            <button className="icon-btn" id="networkMotionBtn" ref={motionBtn} type="button" aria-pressed="false" aria-label="배경 모션 켜기" title="배경 모션 켜기">
-              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 4-8 9L6 6" /><circle cx="6" cy="6" r="2.5" fill="var(--surface)" /><circle cx="18" cy="10" r="2.5" fill="var(--surface)" /><circle cx="10" cy="19" r="2.5" fill="var(--surface)" /><path className="motion-off" d="M3 21 21 3" /></svg>
-            </button>
           </header>
           <div className="page-head">
             <div><h1 id="pageTitle">{title}</h1></div>

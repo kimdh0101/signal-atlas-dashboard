@@ -78,7 +78,7 @@ const GL_ROLES: Record<string, [string, string]> = { "시민": ["life", "생활�
 const Avatar = () => <span className="agent-name"><span className="agent-mini glosa-mini" aria-hidden="true" /></span>;
 
 /** 서버가 공개 상태(labelFor)를 계산할 때 쓰는 이 브라우저의 판정 */
-const verdicts = () => ({ registry: { entries: S.registry.entries, log: [] }, approved: S.approved, decisions: S.decisions });
+const verdicts = () => ({ registry: { entries: S.registry.entries, log: [] }, approved: S.approved, decisions: S.decisions, verifiedLinks: S.verifiedLinks });
 
 /** 목업 ask(): 글로사 대화 화면 */
 export default function Ask({ ctx }: { ctx: Ctx }) {
@@ -146,8 +146,8 @@ export default function Ask({ ctx }: { ctx: Ctx }) {
         <button id="glnew" disabled={pending || (!last && !glUndo.has(i))} onClick={fresh}>{!last && glUndo.has(i) ? "이전 대화 복원" : "＋ 새 대화"}</button></div></header>
       <div className="glcontext"><strong>{term}</strong><span>{assessment(ctx.A, ctx.briefs[i]).stage}</span><nav><Link to={`/detail/${i}`}>후보 상세</Link><Link to={`/review/${i}`}>근거 검토</Link><Link to={`/network/${i}`}>PST 네트워크 ↗</Link></nav></div>
       <div className="gllog" role="log" aria-label="글로사와의 대화" aria-live="polite" tabIndex={0} ref={log}><div className="glinner">
-        <div className="glagent"><Avatar /><div className="glcontent"><div className="glby">글로사</div><article>안녕하세요! <b>{term}</b>에 대해 함께 알아봐요.<br />선정 이유, 현장 적용 사례, 관측량 변화 중 무엇이 궁금하세요?</article>
-          {!last && <div className="glstart">{chips(["decision", "stage", "trend", "problem"])}</div>}</div></div>
+        <div className="glagent"><Avatar /><div className="glcontent"><div className="glby">글로사</div><article><b>{term}</b> 관련 자료에서 무엇을 확인할까요?</article>
+          {!last && <div className="glstart">{chips(["decision", "stage", "trend"])}</div>}</div></div>
         {turns.map((t, k) => <Fragment key={k}>
           <div className="gluser"><div>{t.text}</div></div>
           <div className="glagent"><Avatar /><div className="glcontent"><div className="glby">글로사 <small>{t.reader} 관점{t.ran && ` · ${t.ran}`}</small></div>
@@ -156,11 +156,10 @@ export default function Ask({ ctx }: { ctx: Ctx }) {
         </Fragment>)}</div></div>
       <footer className="glbottom"><div className="glinner">
         <div className="glquick">{last && GL_NEXT[last.intent] && <button type="button" data-intent="continue" disabled={pending} onClick={(e) => send(e.currentTarget.textContent || "", "continue")}>네, 보여주세요</button>}
-          {chips(last ? [...new Set([...prompts.slice(0, 2), role[0]])] : ["summary", role[0], "source"])}</div>
+          {chips(last ? [...new Set([...prompts.slice(0, 2), role[0]])] : [])}</div>
         <form id="glform" onSubmit={(e) => { e.preventDefault(); send(draft.trim()); }}>
           <textarea rows={1} id="atlas-question" ref={input} aria-label="글로사에게 질문하기" placeholder={`${term}에 대해 질문하세요`} value={draft} onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && e.keyCode !== 229) { e.preventDefault(); if (!pending) send(draft.trim()); } }} />
-          <button type="submit" title="질문 보내기" aria-label="질문 보내기" disabled={!draft.trim() || pending}><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20V4m-7 7 7-7 7 7" /></svg></button></form>
-        <div className="glhint"><span>저장된 자료에서 질문에 맞는 답변을 제공합니다.</span><span>Enter 전송　Shift + Enter 줄바꿈</span></div></div></footer></section>
+          <button type="submit" title="질문 보내기" aria-label="질문 보내기" disabled={!draft.trim() || pending}><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20V4m-7 7 7-7 7 7" /></svg></button></form></div></footer></section>
   );
 }

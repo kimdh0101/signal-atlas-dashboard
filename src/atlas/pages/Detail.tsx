@@ -1,13 +1,13 @@
 // 후보 상세 (목업 detail + candidateLayout + detailCharts + fieldEvidence + shadowDetail)
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { assessment, confirmed, manualState, nf, reviewSig, type Ctx } from "../core";
+import { assessment, confirmed, issuerDocs, manualState, nf, reviewSig, verifiedIssuers, type Ctx } from "../core";
 import { HumanSummary } from "./Review";
 import { DetailMonthly, SafeLink, Tile } from "../parts";
 
 const DECISION = "저장된 판정과 분석자 확정";
 const AgentTitle = () => <span className="agent-name"><span className="agent-mini atlas-mini" role="img" aria-label="아틀라스" />{DECISION}</span>;
-import { REVIEW_KEY, saveLS, setS, useS } from "../store";
+import { ISSUER_KEY, REVIEW_KEY, S, saveLS, setS, useS } from "../store";
 import { usePageHead } from "../Shell";
 import type { Card, CaseEvidence } from "../../lib/types";
 import { saveDecision } from "../../lib/data";
@@ -108,6 +108,35 @@ function Shadow({ ctx }: { ctx: Ctx }) {
   );
 }
 
+/** 목업 issuerPanel: 분석자가 원문을 직접 확인한 기관만 공개 기준 1번에 센다 */
+function IssuerPanel({ c }: { c: Card }) {
+  const docs = issuerDocs(c), saved = S.verifiedLinks[c.concept] || [];
+  const [sel, setSel] = useState<string[]>(saved);
+  const [open, setOpen] = useState(false);
+  const [msg, setMsg] = useState("");
+  const summary = useRef<HTMLElement>(null);
+  useEffect(() => { if (msg.startsWith("이 기기에")) summary.current?.focus(); }, [msg]);
+  const n = verifiedIssuers(c, sel).length;
+  const status = msg || "서로 다른 기관명 " + n + "곳 · " + (n >= 3 ? "독립된 원문인지 확인 후 저장하세요." : "3곳 이상 확인해야 기준을 충족합니다.") + (n < sel.length ? " 같은 기관은 한 번만 집계합니다." : "");
+  const toggle = (url: string, on: boolean) => { setMsg(""); setSel((x) => on ? [...x, url] : x.filter((u) => u !== url)); };
+  const save = () => {
+    const next = { ...S.verifiedLinks, [c.concept]: docs.filter((d) => sel.includes(d.url)).map((d) => d.url) };
+    if (!saveLS(ISSUER_KEY, next)) { setMsg("브라우저 저장 설정을 확인하세요."); return; }
+    setS({ verifiedLinks: next });
+    setOpen(true); setMsg("이 기기에 저장했습니다. 확인 기관 " + verifiedIssuers(c, next[c.concept]).length + "곳");
+  };
+  return (
+    <details className="issuer-review" open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
+      <summary ref={summary}>독립 주체 검토 · 확인 기관 {verifiedIssuers(c).length}곳</summary>
+      <p>기업·기관 발표와 단계 근거 중 직접 확인한 원문을 선택하세요. 같은 발표를 인용한 자료와 같은 기관의 다른 표기는 한 번만 선택합니다. SNS 계정 수는 제외합니다.</p>
+      {docs.length ? docs.map((d) => (
+        <div key={d.url} className="issuer-row"><label><input type="checkbox" checked={sel.includes(d.url)} onChange={(e) => toggle(d.url, e.target.checked)} /> {d.name}</label> <SafeLink url={d.original} label={d.date || "원문"} /><small>{d.title || ""}</small></div>
+      )) : <p>검토할 기관 원문이 없습니다.</p>}
+      <p role="status">{status}</p><button className="sel" type="button" onClick={save}>확인 기록 저장</button>
+    </details>
+  );
+}
+
 function CandidateDetail({ ctx }: { ctx: Ctx }) {
   const s = useS(), A = ctx.A;
   const i = s.concept, b = ctx.briefs[i], c = b.card, a = assessment(A, b), snap = A.snapshots[c.concept];
@@ -120,10 +149,10 @@ function CandidateDetail({ ctx }: { ctx: Ctx }) {
   const events: [string, string, string][] = security ? A.securityEvents
     : channels.filter(([, x]) => x.first).map(([name, x]) => [x.first, name, "출처별 최초 관측 · " + name] as [string, string, string]).sort((x, y) => String(x[0]).localeCompare(String(y[0])));
   const hints = security ? ["독립 도입 기관 사례 추가 확인 필요", "기존 평가에서 2종 이상", "샌드박스 해법 · 2026.03"]
-    : [`관측 주체 하한 ${b.actors}곳`, `원장 출처 ${c.source_types_present}종`, a.stage];
+    : [snap ? "기존 심사 기록" : `확인 기관 ${verifiedIssuers(c).length}곳 · 계정 수 제외`, `원장 출처 ${c.source_types_present}종`, a.stage];
   const approve = () => {
     if (!canConfirm) return;
-    const next = { ...s.approved, [c.concept]: done ? false : reviewSig(i) };
+    const next = { ...s.approved, [c.concept]: done ? false : reviewSig(ctx, i) };
     if (saveLS(REVIEW_KEY, next)) setS({ approved: next }); else setNote("브라우저에서 저장을 허용해야 확정을 기록할 수 있습니다.");
     saveDecision({ target: `card:${c.concept}`, kind: "publish", verdict: done ? "확정 취소" : "확정" });
   };
@@ -145,11 +174,12 @@ function CandidateDetail({ ctx }: { ctx: Ctx }) {
         {A.criteria.map((x, k) => <section key={x} className="panel"><b>{x}</b><p>{a.checks[k] ? "● 충족" : "○ 추가 확인"}</p><small>{hints[k]}</small></section>)}
         <section className="panel"><b>공개 기준</b><p>{a.checks.filter(Boolean).length} / {A.criteria.length} 충족</p></section>
       </div>
+      {!snap && <IssuerPanel key={c.concept} c={c} />}
       <div className="candidate-detail-board">
         <div className="detail-stack">
           <section className="panel obs-tile" style={order(0)}><h2>월별 관측량 변화</h2><DetailMonthly key={c.concept} A={A} name={c.concept} /></section>
           <section className="panel obs-tile" style={order(2)}><h2>출처 이동 타임라인</h2>
-            <p>{security ? "제안서 그림 4의 주요 사건" : "내장 원장의 출처별 최초 관측"} · 시점을 선택하면 근거를 펼칩니다.</p>
+            {security && <p>제안서 그림 4의 주요 사건</p>}
             <div className="timeline">{events.map(([d, n, t], k) => (
               <details key={k}><summary><b>{d}</b><br />{n}{security && <small>{A.securityEvents[k][2]}</small>}</summary><p>{t}</p></details>
             ))}</div></section>

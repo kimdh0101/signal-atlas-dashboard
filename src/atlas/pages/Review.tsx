@@ -39,7 +39,7 @@ export default function Review({ ctx }: { ctx: Ctx }) {
   const hist = useRef<HTMLDialogElement>(null), right = useRef<HTMLElement>(null);
   useEffect(() => { setTopic(scope); setKind("전체"); setGrade("전체"); setQuery(""); setTab(first()); setShowFilters(scope >= 0); setFocus(-1); }, [scope]); // eslint-disable-line
   const say = (text: string) => setNotice((v) => ({ text, n: v.n + 1 }));
-  const reason = (x: EvRow) => x.signals.length ? x.signals.join(" · ") : needsAttention(ctx, x) ? "관련 후보 기준 2/3" : "일반 검토";
+  const reason = (x: EvRow) => x.different ? "판정 불일치" : x.signals.length ? x.signals.join(" · ") : needsAttention(ctx, x) ? "관련 후보 기준 2/3" : "일반 검토";
 
   const q = query.trim().toLowerCase();
   const base = all.filter((x) => (topic < 0 || belongs(x, topic)) && (kind === "전체" || x.group === kind) && (grade === "전체" || x.ai === grade)
@@ -83,7 +83,7 @@ export default function Review({ ctx }: { ctx: Ctx }) {
           <div id="jlist">{rows.slice(offset, offset + 6).map((z) => (
             <button key={z.id} className="jrow" data-jid={z.id} aria-pressed={z.id === x?.id} onClick={() => pick(z.id)}>
               <small>{z.group} · #{z.id + 1}<b>{drafts.has(z.id) ? "작성 중" : vshort(stamped(z.id).grade)}</b></small><strong title={z.title}>{z.title}</strong>
-              <span><em>{host(z)}</em><i>{z.different ? "판정 차이" : reason(z)}</i></span></button>
+              <span><em>{host(z)}</em><i className={z.different ? "j-conflict" : ""}>{reason(z)}</i></span></button>
           ))}{!rows.length && <p className="jempty">조건에 맞는 기록이 없습니다.</p>}</div>
           <div id="jpage">{rows.length > 0 && <><button id="jprev" disabled={!offset} onClick={() => setFocus(rows[offset - 6].id)}>‹ 이전</button><span>{offset / 6 + 1} / {Math.ceil(rows.length / 6)}</span><button id="jnext" disabled={offset + 6 >= rows.length} onClick={() => setFocus(rows[offset + 6].id)}>다음 ›</button></>}</div>
         </section>
@@ -143,7 +143,7 @@ function Judge({ ctx, x, rows, topic, reason, onDraft, onDiscard, onSkip, onSave
   };
   const compare = x.contrast.map((k) => all[k]);
   return <>
-    <div className="jmeta"><span>{x.group} · #{x.id + 1}</span><b>{reason}</b></div>
+    <div className="jmeta"><span>{x.group} · #{x.id + 1}</span><b className={x.different ? "j-conflict" : ""}>{reason}</b></div>
     <h2>{x.title}</h2>
     <div className="jpair"><Evidence z={x} />{compare.length > 0 && <div className="jothers">{compare.map((z) => <Evidence key={z.id} z={z} />)}</div>}</div>
     {x.siblings.length > 0 && <details className="jcompare"><summary>같은 원문의 다른 검토 기록 · {x.siblings.length}건</summary>{x.siblings.map((id) => <div key={id}><b>#{id + 1} · {vshort(all[id].ai)}</b> {all[id].title} · {all[id].why}</div>)}</details>}
