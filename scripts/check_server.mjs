@@ -21,6 +21,8 @@ const { S } = await import("../src/atlas/store.ts");
 const { ruleAnswer } = await import("../src/lib/answer.ts");
 const { gateExtraFor } = await import("../src/lib/expression.ts");
 const { EXTRA_FILE, mergeExtra, readExtra } = await import("../src/lib/extraEvidence.ts");
+const { setOntology } = await import("../src/lib/ontology.ts");
+setOntology(JSON.parse(readFileSync("public/data/ontology.json", "utf8")));
 const ask = (await import("../api/ask.ts")).default;
 const detect = (await import("../api/detect.ts")).default;
 

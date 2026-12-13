@@ -4,6 +4,7 @@
 import { assessment, isUrl, labelFor, nf, type Ctx } from "./core.js";
 import { S } from "./store.js";
 import { matchByAlias } from "../lib/aliases.js";
+import { relationPaths, stepLabel } from "../lib/ontology.js";
 
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
 const safeLink = (url, label) => isUrl(url) ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>` : esc(label);
@@ -57,6 +58,12 @@ export function classifyChat(q,previous){
   if(/^(안녕|반가워|안녕하세요)[!.?]*$/.test(text))return 'greeting';
   return 'unknown';
 }
+/** PST 관계망에서 이 후보에 이어진 경로 (추론·공동 출현 관계는 '추정 연결'로 표시) */
+function ontologyPaths(concept: string) {
+  const paths = relationPaths(concept, 3);
+  if (!paths.length) return '';
+  return '<p>저장된 관계망에서 이어진 경로예요.</p><ul>'+paths.map((p)=>'<li>'+p.map((st)=>esc(st.from)+' → '+esc(st.to)+' <small>('+esc(stepLabel(st))+')</small>').join('<br>')+(p[p.length-1].quote?'<br><small>원문: “'+esc(p[p.length-1].quote)+'”</small>':'')+'</li>').join('')+'</ul>';
+}
 export function chatReply(ctx: Ctx,index,intent,context,reader){
   const A=ctx.A;
   const b=ctx.briefs[index],c=b.card,a=assessment(A,b),facts=c.stage_evidence||[],relations=A.citedRelations[c.concept]||[];
@@ -101,7 +108,7 @@ export function chatReply(ctx: Ctx,index,intent,context,reader){
     case 'decision':return paragraph('현재 공개 상태는 <b>'+esc(labelFor(ctx,b))+'</b>입니다. 저장된 판정은 <b>'+esc(a.rec)+'</b>입니다. '+(missing.length?'공개 기준에서 더 확인할 항목은 ‘'+esc(missing.join('’과 ‘'))+'’입니다.':'세 가지 공개 기준을 모두 충족했어요. 최종 검토 상태는 ‘'+esc(labelFor(ctx,b))+'’입니다.'))+(security?securityGap:paragraph(adapt('이 기준은 기술에 대해 서로 다른 곳에서 충분한 자료를 모았는지 살펴보는 방법이에요. '+intro,intro,'판정에 사용한 자료는 '+(A.snapshots[c.concept]?'저장된 평가':'후보별 관측 원장')+'입니다. '+intro)))+detail;
     case 'actor':return paragraph(security?'독립 도입 기관의 이름은 심사 요약에 적혀 있지 않아요.':'이 후보의 자료에는 독립 도입 기관의 명단이 따로 없어요.')+paragraph(adapt('발표한 회사와 실제로 쓴 곳을 구분해야 해요. 예를 들어 학습 앱을 만든 회사와 앱을 쓰는 학교는 서로 다른 곳이죠.','기관명을 확인하려면 직접 사용한 곳이 공개한 운영 사례가 필요해요.','도입 기관이 발행한 운영 보고서에서 기관명과 실제 사용 기간을 대조해야 합니다.'))+detail;
     case 'route':return paragraph(a.paths.length?'이 후보에 표시된 탐지 경로는 <b>'+esc(a.paths.map(p=>p+' · '+A.pathLabels[p]).join(', '))+'</b>입니다.':'이 후보는 원장에 등록돼 있지만 아직 탐지 경로를 정할 만큼 자료가 모이지 않았어요.')+paragraph(adapt('A는 언급이 빨라졌는지, B는 새로운 쓰임이 있는지, C는 다른 곳에서도 관련 소식이 나왔는지 살펴봐요.',intro,esc(a.why||'')+' 탐지 경로와 공개 심사는 별도로 평가합니다.'))+`<a href="#/candidates/${index}">탐지 근거 보기 →</a>`;
-    case 'problem':return paragraph(adapt(lesson,life,intro))+paragraph(security?'가령 AI에게 메일 요약을 맡겼는데, 메일 속 지시를 따라 외부로 자료를 보낸다면 어떨까요? 그래서 읽기와 전송 권한을 나누고 실행 범위를 제한하는 방법이 논의됩니다.':c.pst?.PROBLEM?.[0]&&c.pst.PROBLEM[0]!=='None'?'현장 자료에서는 이런 문제를 제기했어요. “'+esc(c.pst.PROBLEM[0])+'”':'이 후보가 해결하려는 문제를 직접 설명한 인용문은 아직 연결되지 않았어요.')+(relations.length?paragraph('아래에서 문제와 해결책을 연결한 원문을 펼쳐 볼 수 있어요.'):'');
+    case 'problem':return paragraph(adapt(lesson,life,intro))+paragraph(security?'가령 AI에게 메일 요약을 맡겼는데, 메일 속 지시를 따라 외부로 자료를 보낸다면 어떨까요? 그래서 읽기와 전송 권한을 나누고 실행 범위를 제한하는 방법이 논의됩니다.':c.pst?.PROBLEM?.[0]&&c.pst.PROBLEM[0]!=='None'?'현장 자료에서는 이런 문제를 제기했어요. “'+esc(c.pst.PROBLEM[0])+'”':'이 후보가 해결하려는 문제를 직접 설명한 인용문은 아직 연결되지 않았어요.')+(relations.length?paragraph('아래에서 문제와 해결책을 연결한 원문을 펼쳐 볼 수 있어요.'):'')+ontologyPaths(c.concept);
     case 'stage':return paragraph('현재 확인된 단계는 <b>'+esc(a.stage)+'</b>입니다. '+intro)+(record?example:paragraph('도입이나 실증을 확인할 별도 단계 문서는 아직 카드에 등록되지 않았어요.'))+paragraph(adapt('발표한 목표와 실제로 해낸 일을 나눠 읽어 보면 어느 단계인지 더 잘 보여요.',life,'기록된 단계 근거는 '+facts.length+'건입니다. 후속 확인 항목은 ‘'+esc(needs)+'’입니다.'));
     case 'trend':return paragraph('대시보드와 같은 기준으로 오픈소스·앱·위키를 제외했습니다. 2025년 11월 21일부터 1년 중 전반 6개월은 <b>'+nf(total[0])+'건</b>, 뒤 6개월은 <b>'+nf(total[1])+'건</b>으로 '+movement(delta)+'.')+(start!==end?trendExample:'')+paragraph(adapt('같은 사람이 여러 번 글을 써도 여러 건으로 잡혀요. 그래서 이 숫자만으로 몇 명이 썼는지 알 수는 없어요.','이 수치는 관련 기록을 센 값이에요. 실제 사용이 함께 늘었는지는 운영 자료가 더 필요해요.',(total[0]?'전반 대비 증감률은 '+(delta/total[0]*100).toFixed(1)+'%입니다.':'전반 기록이 0건이라 증가율을 계산할 수 없습니다.')+' 출처별 수집량과 중복 발행 여부도 확인하세요.'))+detail;
     case 'expand':

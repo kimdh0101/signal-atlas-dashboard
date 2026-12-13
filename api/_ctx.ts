@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { makeBriefs, type Ctx } from "../src/atlas/core.js";
 import { EXTRA_FILE, mergeExtra, readExtra } from "../src/lib/extraEvidence.js";
+import { setOntology } from "../src/lib/ontology.js";
 
 export type Req = { method?: string; body?: any };
 export type Res = { status: (n: number) => { json: (b: unknown) => void } };
@@ -12,6 +13,7 @@ let cache: Ctx | null = null;
 export function serverCtx(): Ctx {
   if (cache) return cache;
   const [pack, flow, A, mock] = ["workpack", "candidates", "atlas", "mock"].map((n) => JSON.parse(read(n + ".json")));
+  try { setOntology(JSON.parse(read("ontology.json"))); } catch { /* 없으면 경로 없이 답한다 */ }
   pack.cards = mergeExtra(pack.cards, readExtra(read(EXTRA_FILE)).rows);
   return (cache = { pack, flow, A, mock, briefs: makeBriefs(pack, flow, A), pstDoc: "", source: "static" });
 }

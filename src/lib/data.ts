@@ -1,6 +1,7 @@
 import { supabase } from "./supabase";
 import type { AtlasData, CandidateCases, Mock, Workpack } from "./types";
 import { EXTRA_FILE, mergeExtra, readExtra } from "./extraEvidence";
+import { setOntology } from "./ontology";
 
 const TIMEOUT_MS = 6000; // Supabase 무료 프로젝트가 잠들어 있으면 오래 걸린다 → 6초 뒤 정적 파일로
 
@@ -39,13 +40,19 @@ async function withCases(d: AtlasData): Promise<AtlasData> {
   } catch { return d; }
 }
 
+/** 온톨로지(후보와 이어진 PST 관계). 없으면 그대로 둔다 */
+async function withOntology(d: AtlasData): Promise<AtlasData> {
+  try { const r = await fetch(`${import.meta.env.BASE_URL}data/ontology.json`); if (r.ok) setOntology(await r.json()); } catch { /* 경로 없이 동작 */ }
+  return d;
+}
+
 let cache: Promise<AtlasData> | null = null;
 export function loadAtlas(): Promise<AtlasData> {
   if (!cache) {
     const base = supabase
       ? fromSupabase().catch((e) => { console.warn("[atlas] Supabase 읽기 실패, 정적 파일 사용:", e.message); return fromStatic(); })
       : fromStatic();
-    cache = base.then(withExtra).then(withCases);
+    cache = base.then(withExtra).then(withCases).then(withOntology);
   }
   return cache;
 }

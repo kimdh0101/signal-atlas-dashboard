@@ -2,6 +2,7 @@
 // 서버가 꺼져 있을 때 "오프라인 예시 답변"으로 쓴다.
 import type { Card } from "./types";
 import { matchByAlias } from "./aliases.js";
+import { relationPaths, stepLabel } from "./ontology.js";
 import { expressionCap, guessAudience, publicGate, type Audience, type GateExtra } from "./expression.js";
 
 export interface Answer {
@@ -57,8 +58,13 @@ export function ruleAnswer(cards: Card[], q: string, chosen: Audience | null, ga
     if (c.next_evidence_needed) text.push(`검토 항목: ${c.next_evidence_needed}.`);
   }
   const links: Answer["links"] = [];
-  (c.pst.SOLUTION ?? []).slice(0, 2).forEach((s) => links.push({ from: s, to: c.pst.PROBLEM?.[0] ?? c.concept, kind: "해결 → 문제" }));
-  (c.pst.TECHNOLOGY ?? []).slice(0, 2).forEach((t) => links.push({ from: t, to: c.pst.SOLUTION?.[0] ?? c.concept, kind: "기술 → 해결" }));
+  // 온톨로지(PST 관계 382개)에 이어진 경로가 있으면 그 경로를, 없으면 카드의 PST 항목을 보여 준다
+  const paths = relationPaths(c.concept, 3);
+  if (paths.length) paths.flat().forEach((st) => links.push({ from: st.from, to: st.to, kind: stepLabel(st) }));
+  else {
+    (c.pst.SOLUTION ?? []).slice(0, 2).forEach((s) => links.push({ from: s, to: c.pst.PROBLEM?.[0] ?? c.concept, kind: "해결 → 문제" }));
+    (c.pst.TECHNOLOGY ?? []).slice(0, 2).forEach((t) => links.push({ from: t, to: c.pst.SOLUTION?.[0] ?? c.concept, kind: "기술 → 해결" }));
+  }
   return {
     audience, audienceGuessed: !chosen, concept: c.concept, cap: cap.word, preview: true, mode: "offline", text, links,
     citations: c.stage_evidence.slice(0, 3).map((s) => ({ label: `${s.publisher}: ${s.claim}`, url: s.url, date: s.date })),
