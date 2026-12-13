@@ -32,12 +32,12 @@ const TERMS = {
   "위성통신": ["Communications_satellite", "satellite communication"], "OLED 디스플레이": ["OLED", "OLED display"],
   "소형모듈원자로": ["Small_modular_reactor", "small modular reactor"], "초전도 소재": ["Superconductivity", "superconductor"],
   "AI 에이전트 보안": ["Prompt_injection"], "피지컬 AI": [""],
-  "AI 데이터센터 전력–원전": ["Data_center", "data center nuclear"], "디지털 트윈": ["Digital_twin", "digital twin"],
+  "AI 데이터센터 전력–원전": ["Data_center", '"nuclear power" AI'], "디지털 트윈": ["Digital_twin", "digital twin"],
   "코딩 에이전트": ["AI-assisted_software_development"], "에이전트 장기 메모리": ["Retrieval-augmented_generation"],
   "로보택시": ["Robotaxi"], "패스키 등 비밀번호 없는 인증": ["Passkey"],
   "AI 추론 칩": ["Neural_processing_unit", "inference chip"], "저궤도 위성 인터넷": ["Satellite_internet_constellation", "satellite internet"],
   "페로브스카이트 태양전지": ["Perovskite_solar_cell", "perovskite solar"], "뉴로모픽·인메모리 컴퓨팅": ["Neuromorphic_computing", "neuromorphic"],
-  "의료영상 AI 판독": ["Computer-aided_diagnosis", "AI radiology"], "원격진료": ["Telehealth", "telemedicine"],
+  "의료영상 AI 판독": ["Computer-aided_diagnosis", '"medical imaging" AI'], "원격진료": ["Telehealth", "telemedicine"],
   "나트륨이온 전지": ["Sodium-ion_battery", "sodium-ion battery"], "배터리 재활용": ["Battery_recycling", "battery recycling"],
   "양자내성 인증·서명": ["Post-quantum_cryptography"], "그래핀 소재": ["Graphene", "graphene"],
   "양자 오류 정정": ["Quantum_error_correction", "quantum error correction"], "양자점 큐비트": ["Spin_qubit_quantum_computer", "quantum dot qubit"],
@@ -76,9 +76,11 @@ async function get(source, url, gap, headers = {}) {
 }
 
 const urlKey = (u) => u.replace(/^https?:\/\/(www\.)?/i, "").replace(/([?&])(utm_[^&]*|ref=[^&]*)/g, "$1").replace(/[?&]+$|\/$/g, "");
+// 검색어에 따옴표가 있으면 그대로(낱말 조합), 없으면 전체를 한 구절로 찾는다
+const phrase = (term) => (term.includes('"') ? term : `"${term}"`);
 /** 1,000건이 넘는 구간은 반으로 나눠 다시 받는다 */
 async function hnRange(term, a, b) {
-  const q = new URLSearchParams({ query: `"${term}"`, tags: "story", hitsPerPage: "1000", advancedSyntax: "true", typoTolerance: "false", queryType: "prefixNone", ignorePlurals: "true", numericFilters: `created_at_i>=${a},created_at_i<${b}` });
+  const q = new URLSearchParams({ query: phrase(term), tags: "story", hitsPerPage: "1000", advancedSyntax: "true", typoTolerance: "false", queryType: "prefixNone", ignorePlurals: "true", numericFilters: `created_at_i>=${a},created_at_i<${b}` });
   const r = await get("hn", "https://hn.algolia.com/api/v1/search_by_date?" + q, 150);
   if (r.nbHits <= r.hits.length || b - a < 7200) return r.hits;
   const mid = Math.floor((a + b) / 2);
@@ -102,7 +104,7 @@ async function hn(terms) {
 
 // 저장소 주소는 겹치지 않으므로 total_count가 곧 중복 없는 건수. 검색어는 첫 번째만 쓴다(요청 상한).
 const githubSearch = (term, created, per) => get("github",
-  "https://api.github.com/search/repositories?" + new URLSearchParams({ q: `"${term}" in:name,description created:${created}`, per_page: per }),
+  "https://api.github.com/search/repositories?" + new URLSearchParams({ q: `${phrase(term)} in:name,description created:${created}`, per_page: per }),
   token ? 2100 : 6500, { Accept: "application/vnd.github+json", ...(token && { Authorization: "Bearer " + token }) });
 async function github([term]) {
   const actors = new Set(), monthly = [];
