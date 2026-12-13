@@ -14,7 +14,7 @@ export default function PipelineLine() {
   if (!runs.length) return null;
   return (
     <details className="rvfine">
-      <summary>서버 파이프라인 최근 실행: {day(runs[0].ranAt)} · 새 관측 {nf(runs[0].fresh)}건 (최근 7일)</summary>
+      <summary>서버 파이프라인 최근 실행: {day(runs[0].ranAt)} · 최근 7일{runs[0].sources.filter((s) => s.id !== "wiki").map((s) => ` · ${s.id === "github" ? "새 저장소(GitHub)" : "새 글(Hacker News)"} ${nf(s.fresh)}${s.id === "github" ? "개" : "건"}`)}</summary>
       {runs.map((r) => <div key={r.ranAt}>{day(r.ranAt)} · {Math.round(r.ms / 1000)}초 · {r.sources.map((s) => NAMES[s.id] + (s.id === "wiki" ? "" : " " + nf(s.fresh) + "건") + (s.errorCount ? ` (실패 ${s.errorCount})` : "")).join(" · ")}
         {" · 판정 변화 " + (r.changes.length ? r.changes.map((c) => c.concept).join(", ") : "없음")}</div>)}
     </details>
