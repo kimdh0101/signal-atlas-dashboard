@@ -13,7 +13,7 @@ export default function About({ d }: { d: AtlasData }) {
         <p className="note">2026 제2회 충청권 SW중심대학 인공지능 활용 아이디어 공모전 · KISTI 주제 ① 에이전트 기반 미래기술 탐지·분석</p>
       </Panel>
       <div className="m-steps">
-        <div><b>🔍 찾는다</b><p>12종 출처의 관측 기록 {fmt(d.pack.full)}건에서 빠르게 늘거나 새로 짝지어진 기술을 후보로 올려요.</p></div>
+        <div><b>🔍 찾는다</b><p>{Object.keys(d.pack.coverage).length}종 출처의 관측 기록 {fmt(d.pack.full)}건에서 빠르게 늘거나 새로 짝지어진 기술을 후보로 올려요.</p></div>
         <div><b>🕵️확인한다</b><p>서로 다른 주체 3곳 이상, 출처 2종 이상, 실증 이상 근거 1건 이상을 따져요. 마지막 확정은 사람이 해요.</p></div>
         <div><b>📣 전달한다</b><p>학생·시민·정책 담당자에 맞춰 설명하고, 근거가 도달한 단계보다 강한 표현은 쓰지 않아요.</p></div>
       </div>

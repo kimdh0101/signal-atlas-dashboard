@@ -11,7 +11,7 @@ signal-atlas-dashboard/
 │  └─ lib/              데이터 계층(data.ts), Supabase 연결, 표현 상한·공개 기준 규칙, 규칙 기반 답변
 ├─ public/data/         목업에서 꺼낸 JSON (workpack, candidates, mock)
 ├─ public/pst-network.html  3D PST 네트워크 (목업에 들어 있던 독립 문서)
-├─ scripts/build_data.py    목업 HTML → public/data/*.json
+├─ scripts/build_data.py    목업 HTML → public/data/*.json (이어서 scripts/extract_mockup.cjs가 실행 후 값으로 atlas·workpack·candidates를 덮어씀)
 ├─ scripts/seed.mjs         public/data → Supabase datasets 테이블
 ├─ supabase/schema.sql      테이블·권한(읽기 전용)·검색 3회 제한
 ├─ supabase/lock_writes.sql 이미 만든 DB의 쓰기 잠금 (한 번 실행)
@@ -24,18 +24,18 @@ signal-atlas-dashboard/
 | 메뉴 | 경로 | 내용 |
 |---|---|---|
 | 종합 대시보드 | `#/overview` | 요약 지표 4개, 관측 변화 × 발전 단계 그래프, 선택 후보, 분야별 검토 순서 |
-| 기술 후보 목록 | `#/catalog` (`#/priority`, `#/all`) | 분야·상태·경로 필터, CSV 저장, 후보 카드 |
-| 후보 상세 | `#/detail/:번호` | 공개 기준, 월별 관측량, 출처 이동, 판단 패널, 출처별 관측, PPSTE, 현장 근거 |
-| 미래기술 탐지 | `#/candidates` | 아틀라스가 저장 자료로 34개 후보를 다시 살펴 우선 검토·계속 관찰·경로 보류로 제안 (시연) |
+| 기술 후보 목록 | `#/catalog` (`#/priority`, `#/all`) | 분야·공개 상태·경로 필터, CSV 저장, 후보 카드 |
+| 후보 상세 | `#/detail/:번호` | 공개 기준, 월별 관측량, 출처 이동, 저장된 판정과 분석자 확정, 출처별 관측, PPSTE, 현장 근거 |
+| 미래기술 탐지 | `#/candidates` | 아틀라스가 저장 자료로 34개 후보를 다시 살펴 우선 검토·계속 관찰·경로 보류로 제안 |
 | 탐지 근거 점검 | `#/candidates/:번호` | 탐지 경로 A·B·C, 규칙 비교, 7가지 표현 비교 실험 |
-| PST 네트워크 | `#/network/:번호` | 후보 요약(문제·해결책·기술·목적) 3D 보기와 2D 근거 목록 |
-| 출처별 관측 지도 | `#/map` | 개념 × 출처 히트맵, 연결 카드 |
-| KISTI 예측 추적 | `#/field` | 기관 예측 기술의 이후 추적 (사례 D) |
-| 물어보기 · 시연 | `#/ask/:번호` | 글로사와 후보별 대화, 답변 대상(학생·시민·정책 담당자) 전환 |
-| 탐지 절차 · 시연 | `#/tasks` | 8단계 절차, 조사 과제 보드(기록된 조사 행동 재생) |
-| 근거 검토 | `#/review` | 에이전트 1차 판정 215건을 사람이 적합·부분 적합·부적합으로 확정 |
-| 과거 자료로 검증 | `#/replay` | 기준월별 상위 50/200/1,000개 적중률, 적중·미적중 예시 |
-| 분석 범위와 품질 | `#/method` | 자료, 처리 단계, 검증 수치 |
+| PST 네트워크 | `#/network`, `#/network/:번호` | 원본 네트워크 위에 후보 요약(문제·해결책·기술·목적)을 붙여 이동. 전체 보기·후보 중심·원본 연결, 항목 찾기 |
+| 출처별 관측 지도 | `#/map` | 기술 × 출처 관측 건수 표(분야·정렬·방향), 숫자를 누르면 원문 예시 |
+| 물어보기 | `#/ask/:번호` | 글로사와 후보별 대화, 답변 대상(학생·시민·정책 담당자) 전환, 새 대화·이전 대화 복원 |
+| 근거 검토 | `#/review`, `#/review/:번호` | 검토 기록 215건에 O·△·X 판정을 남기고 후보에 연결. 부적합이 있으면 공개 보류, 부분 적합이 있으면 재검토 |
+| 탐지 성능 검증 | `#/replay` (`#/replay/method`) | 기준월별 상위 50/200/1,000개 적중률, 적중·미적중 예시, 데이터 및 분석 방법 |
+
+예전 주소 `#/field`는 기술 후보 목록, `#/tasks`는 미래기술 탐지, `#/method`는 탐지 성능 검증의 '데이터 및 분석 방법'으로 이동해요.
+근거 검토 판정과 분석자 확정은 이 브라우저의 localStorage(`signal-atlas-verdicts-2`, `signal-atlas-publication-v1`)에만 저장돼요.
 
 ## 관람 모드 (QR 접속용 휴대폰 화면)
 

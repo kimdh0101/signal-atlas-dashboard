@@ -4,6 +4,7 @@ import "./extra.css";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { priorityCount, type Ctx } from "./core";
+import { useS } from "./store";
 
 export const PAGES: Record<string, { title: string; q: string }> = {
   overview: { title: "미래기술 한눈에 보기", q: "2026년 11월 20일 기준 · 저장된 관측 자료와 기존 평가로 검토할 기술을 찾습니다." },
@@ -129,6 +130,7 @@ function NetworkBackground({ buttonRef }: { buttonRef: React.RefObject<HTMLButto
 
 export default function Shell({ ctx, children }: { ctx: Ctx | null; children: ReactNode }) {
   const loc = useLocation();
+  useS(); // 근거 검토 판정이 바뀌면 메뉴의 우선 검토 숫자도 다시 계산
   const key = loc.pathname.split("/")[1] || "overview";
   const current = PAGES[key] ? key : "overview";
   const [head, setHead] = useState<{ t: string | null; q: string | null }>({ t: null, q: null });
