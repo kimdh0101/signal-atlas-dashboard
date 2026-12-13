@@ -68,7 +68,7 @@ export default function Shell({ ctx, children }: { ctx: Ctx | null; children: Re
   const pg = PAGES[current];
   const title = head.t ?? pg.title;
   const navKey = ["priority", "all", "detail"].includes(current) ? "catalog" : current;
-  const grp = NAV.find((g) => g.items.some(([k]) => k === navKey))?.group || "기술 탐색";
+  const grp = NAV.find((g) => g.items.some(([k]) => k === current))?.group || "현장 변화"; // 목업과 같게: 메뉴에 없는 화면(상세·우선 검토·전체)은 "현장 변화"
   const [guide, setGuide] = useState(false);
 
   useEffect(() => { document.title = `${pg.title} · 시그널 아틀라스`; }, [pg.title]);
@@ -106,13 +106,6 @@ export default function Shell({ ctx, children }: { ctx: Ctx | null; children: Re
           <div className="guide-launch"><button type="button" className="nav-item" id="open-guide" aria-label="사용법" title="사용법" aria-haspopup="dialog" onClick={() => setGuide(true)}>
             <span className="ni" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M9 9a3 3 0 1 1 4.6 2.5Q12 12.4 12 14m0 3v.1" /></svg></span><span className="lbl">사용법</span>
           </button></div>
-          <div className="side-foot lbl">
-            <div className="side-meta">
-              <span>업데이트</span><b>{__BUILD_DATE__}</b>
-              <span>자료 출처</span><b>{ctx ? (ctx.source === "supabase" ? "Supabase" : "정적 파일") : "…"}</b>
-            </div>
-            <Link className="mode-link" to="/m">📱 관람 모드</Link>
-          </div>
         </aside>
         <div className="main">
           <header className="top">

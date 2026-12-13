@@ -22,7 +22,7 @@ function Pick({ ctx, children }: { ctx: Ctx; children: JSX.Element }) {
 export default function AtlasRoutes({ ctx }: { ctx: Ctx }) {
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/candidates" replace />} />
+      <Route path="/" element={<Navigate to="/overview" replace />} />
       <Route path="/overview" element={<Overview ctx={ctx} />} />
       <Route path="/catalog/:sub?" element={<Catalog ctx={ctx} />} />
       <Route path="/priority" element={<Catalog ctx={ctx} />} />
