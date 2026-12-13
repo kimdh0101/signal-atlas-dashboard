@@ -2,6 +2,7 @@ import { Link, useParams } from "react-router-dom";
 import { useState } from "react";
 import { docSources, pageviews, type AtlasData } from "../lib/types";
 import { publicGate, STAGE_LADDER } from "../lib/expression";
+import { useGate } from "../atlas/useGate";
 import { saveDecision } from "../lib/data";
 import { Badge, Panel, fmt } from "../components/ui";
 import { HBars } from "../components/charts";
@@ -15,9 +16,10 @@ export default function CandidateDetail({ d, viewer = false }: { d: AtlasData; v
   const { idx } = useParams();
   const c = d.pack.cards[Number(idx)];
   const [saved, setSaved] = useState("");
+  const gate = useGate();
   const home = viewer ? "/m/c" : "/overview";
   if (!c) return <Panel title="후보를 찾을 수 없습니다"><Link to={home}>후보 목록으로</Link></Panel>;
-  const g = publicGate(c);
+  const g = publicGate(c, gate(c));
   const pv = pageviews(c);
   const cs = d.cases?.[c.concept];
   const srcRows = docSources(c).filter(([, s]) => s.n > 0).sort((a, b) => b[1].n - a[1].n)

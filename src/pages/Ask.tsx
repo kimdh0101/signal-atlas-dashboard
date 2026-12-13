@@ -4,6 +4,8 @@ import { AUDIENCES, type Audience } from "../lib/expression";
 import { ruleAnswer, type Answer } from "../lib/answer";
 import { Badge, Panel } from "../components/ui";
 import { callServer, ranLabel } from "../lib/server";
+import { useGate } from "../atlas/useGate";
+import { S } from "../atlas/store";
 
 const EXAMPLES = ["AI 에이전트 보안은 지금 어디까지 왔나요?", "휴머노이드 로봇과 관련된 전공은?", "소형모듈원자로 제도 검토가 필요한가요?"];
 
@@ -12,14 +14,15 @@ export default function Ask({ d, viewer = false }: { d: AtlasData; viewer?: bool
   const [aud, setAud] = useState<Audience | null>(null);
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
+  const gate = useGate();
   const [log, setLog] = useState<{ q: string; a: Answer; ran: string }[]>([]);
 
   const ask = async (question: string) => {
     if (!question.trim() || busy) return;
     setBusy(true);
     // 서버(/api/ask)가 규칙으로 답한다. 닿지 않으면 같은 규칙으로 브라우저에서 답한다
-    const r = await callServer<Answer>("ask", { mode: "m", text: question, audience: aud });
-    const a = r ?? ruleAnswer(d.pack.cards, question, aud);
+    const r = await callServer<Answer>("ask", { mode: "m", text: question, audience: aud, verifiedLinks: S.verifiedLinks });
+    const a = r ?? ruleAnswer(d.pack.cards, question, aud, gate);
     setLog((l) => [...l, { q: question, a, ran: ranLabel(r?.ms) }]); setQ(""); setBusy(false);
   };
 

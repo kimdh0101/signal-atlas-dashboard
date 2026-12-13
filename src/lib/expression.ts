@@ -1,4 +1,4 @@
-import { docSources, type Card } from "./types.js";
+import type { Card } from "./types.js";
 // 제안서 [표 4] 근거 단계에 따른 표현 상한
 export const STAGE_LADDER = [
   { stage: "단계 근거 없음", word: "언급" },
@@ -39,15 +39,48 @@ export function guessAudience(q: string): Audience | null {
   return null;
 }
 
-/** 제안서 5)-나-(5) 공개 기준: 서로 다른 주체 3곳 이상, 출처 유형 2종 이상, 실증 이상 단계 근거 1건 이상 */
-export function publicGate(card: Card) {
-  // 데스크톱(src/atlas/core.ts)과 같게: 한 출처의 주체 수 최댓값을 보수적 하한으로 쓴다
-  const actors = Math.max(0, ...docSources(card).map(([, s]) => s.actors));
+/** 목업 issuerDocs: 단계 근거와 기업·기관 발표 원문을 주소 기준으로 한 번씩 */
+export type IssuerDoc = { name: string; url: string; original: string; date?: string; title?: string };
+export function issuerDocs(c: Card): IssuerDoc[] {
+  const unique = new Map<string, IssuerDoc>();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const examples = ["기업 공식 발표", "공식기관"].flatMap((k) => (c.sources as any)[k]?.examples || []);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  for (const d of [...(c.stage_evidence || []), ...examples] as any[]) {
+    const name = String(d.publisher || d.actor || "").trim();
+    if (!name || !/^https?:\/\//i.test(d.url || "")) continue;
+    let url: string;
+    try {
+      const parsed = new URL(d.url); parsed.hash = "";
+      for (const k of [...parsed.searchParams.keys()]) if (/^(utm_|fbclid|gclid)/i.test(k)) parsed.searchParams.delete(k);
+      url = parsed.href.replace(/\/$/, "");
+    } catch { continue; }
+    if (!unique.has(url)) unique.set(url, { name, url, original: d.url, date: d.date, title: d.claim || d.title || d.action });
+  }
+  return [...unique.values()];
+}
+/** 목업 verifiedIssuers: 분석자가 확인한 원문의 서로 다른 기관명 (SNS 계정 수 제외) */
+export function issuerNames(c: Card, links?: string[]): string[] {
+  const names = new Set<string>();
+  for (const d of issuerDocs(c)) if (Array.isArray(links) && links.includes(d.url)) names.add(d.name.normalize("NFKC").toLowerCase().replace(/[\s.·,()]/g, ""));
+  return [...names];
+}
+
+/** 공개 기준 1번에 쓰는 값: 분석자가 확인한 원문 주소, 기존 심사 기록이 있으면 그 판정 */
+export type GateExtra = { links?: string[]; fixed?: boolean };
+type Snaps = Record<string, { checks?: boolean[] }> | undefined;
+export const gateExtraFor = (snapshots: Snaps, links: Record<string, string[]> = {}) =>
+  (c: Card): GateExtra => ({ links: links[c.concept], fixed: snapshots?.[c.concept]?.checks?.[0] });
+
+/** 제안서 5)-나-(5) 공개 기준: 독립 주체 3곳 이상, 출처 유형 2종 이상, 실증 이상 단계 근거 1건 이상
+ *  데스크톱(src/atlas/core.ts assessment)과 같게 1번은 계정 수가 아니라 분석자가 원문으로 확인한 기관 수 */
+export function publicGate(card: Card, { links, fixed }: GateExtra = {}) {
+  const issuers = issuerNames(card, links).length;
   const cap = expressionCap(card.stage_evidence);
   const checks = [
-    { label: "서로 다른 주체 3곳 이상", ok: actors >= 3, value: `하한 ${actors}곳` },
+    { label: "독립 주체 3곳 이상", ok: fixed ?? issuers >= 3, value: fixed === undefined ? `확인 기관 ${issuers}곳 · 계정 수 제외` : "기존 심사 기록" },
     { label: "출처 유형 2종 이상", ok: card.source_types_present >= 2, value: `${card.source_types_present}종` },
     { label: "실증 이상 단계 근거 1건 이상", ok: cap.level >= 2, value: cap.stage },
   ];
-  return { checks, pass: checks.every((c) => c.ok), actors, cap };
+  return { checks, pass: checks.every((c) => c.ok), issuers, fixed, cap };
 }

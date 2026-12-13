@@ -2,6 +2,7 @@
 import { chatReply, chatTurn } from "../src/atlas/chat.js";
 import { S } from "../src/atlas/store.js";
 import { ruleAnswer } from "../src/lib/answer.js";
+import { gateExtraFor } from "../src/lib/expression.js";
 import { serverCtx, type Req, type Res } from "./_ctx.js";
 
 const READERS = ["학생", "시민", "정책 담당자"];
@@ -17,7 +18,8 @@ export default function handler(req: Req, res: Res) {
 
   if (b.mode === "m") {
     if (!isText(b.text) || ![null, "student", "citizen", "policy"].includes(b.audience)) return bad();
-    return send(ruleAnswer(ctx.pack.cards, b.text, b.audience));
+    const links = Object.fromEntries(Object.entries(obj(b.verifiedLinks)).filter(([, v]) => Array.isArray(v) && v.every(isText)).slice(0, 100)) as Record<string, string[]>;
+    return send(ruleAnswer(ctx.pack.cards, b.text, b.audience, gateExtraFor(ctx.A.snapshots, links)));
   }
   if (!Number.isInteger(b.index) || !ctx.briefs[b.index] || !READERS.includes(b.reader)
     || ![b.selected, b.prevIntent, b.prevContext, b.intent, b.context].every(optional)) return bad();

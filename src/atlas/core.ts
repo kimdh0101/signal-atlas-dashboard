@@ -2,6 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { Card, CandidateCases, Mock, Workpack, CaseEvidence } from "../lib/types";
 import { S, saveLS, setS, VERDICT_KEY, type Stamp } from "./store.js";
+import { issuerNames } from "../lib/expression.js";
 
 export type Any = any;
 
@@ -46,30 +47,9 @@ export function historyLabel(h: Any) {
   return (h.first >= "2026-08-01" ? "B 최초 관측 · " : "선행 결합 · ") + h.first;
 }
 
-export type IssuerDoc = { name: string; url: string; original: string; date?: string; title?: string };
-/** 목업 issuerDocs: 단계 근거와 기업·기관 발표 원문을 주소 기준으로 한 번씩 */
-export function issuerDocs(c: Card): IssuerDoc[] {
-  const unique = new Map<string, IssuerDoc>();
-  const examples = ["기업 공식 발표", "공식기관"].flatMap((k) => (c.sources as Any)[k]?.examples || []);
-  for (const d of [...(c.stage_evidence || []), ...examples] as Any[]) {
-    const name = String(d.publisher || d.actor || "").trim();
-    if (!name || !isUrl(d.url)) continue;
-    let url: string;
-    try {
-      const parsed = new URL(d.url); parsed.hash = "";
-      for (const k of [...parsed.searchParams.keys()]) if (/^(utm_|fbclid|gclid)/i.test(k)) parsed.searchParams.delete(k);
-      url = parsed.href.replace(/\/$/, "");
-    } catch { continue; }
-    if (!unique.has(url)) unique.set(url, { name, url, original: d.url, date: d.date, title: d.claim || d.title || d.action });
-  }
-  return [...unique.values()];
-}
+export { issuerDocs, type IssuerDoc } from "../lib/expression.js";
 /** 목업 verifiedIssuers: 분석자가 확인한 원문의 서로 다른 기관명 (SNS 계정 수 제외) */
-export function verifiedIssuers(c: Card, links: string[] | undefined = S.verifiedLinks[c.concept]) {
-  const names = new Set<string>();
-  for (const d of issuerDocs(c)) if (Array.isArray(links) && links.includes(d.url)) names.add(d.name.normalize("NFKC").toLowerCase().replace(/[\s.·,()]/g, ""));
-  return [...names];
-}
+export const verifiedIssuers = (c: Card, links: string[] | undefined = S.verifiedLinks[c.concept]) => issuerNames(c, links);
 
 export function assessment(A: AtlasExtra, b: Brief): Snapshot {
   const f = A.snapshots[b.card.concept], rr = A.routeReview[b.card.concept], history = rr?.history;

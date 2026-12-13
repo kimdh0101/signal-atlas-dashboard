@@ -1,7 +1,7 @@
 // 전달 에이전트의 규칙 기반 답변. 에이전트 서버(agent-server/main.py)의 rule 모드와 같은 규칙.
 // 서버가 꺼져 있을 때 "오프라인 예시 답변"으로 쓴다.
 import type { Card } from "./types";
-import { expressionCap, guessAudience, publicGate, type Audience } from "./expression.js";
+import { expressionCap, guessAudience, publicGate, type Audience, type GateExtra } from "./expression.js";
 
 export interface Answer {
   audience: Audience; audienceGuessed: boolean; concept: string | null; cap: string; text: string[];
@@ -26,7 +26,7 @@ export function findCard(cards: Card[], q: string): Card | null {
     sorted.find((c) => c.concept.split(/[\s·–]/).filter((w) => w.length >= 2).every((w) => nq.includes(norm(w)))) ?? null;
 }
 
-export function ruleAnswer(cards: Card[], q: string, chosen: Audience | null): Answer {
+export function ruleAnswer(cards: Card[], q: string, chosen: Audience | null, gate: (c: Card) => GateExtra = () => ({})): Answer {
   const guessed = guessAudience(q);
   const audience: Audience = chosen ?? guessed ?? "citizen";
   const c = findCard(cards, q);
@@ -36,7 +36,7 @@ export function ruleAnswer(cards: Card[], q: string, chosen: Audience | null): A
     next: cards.slice(0, 3).map((x) => `${x.concept}은 지금 어느 단계인가요?`),
   };
   const cap = expressionCap(c.stage_evidence);
-  const g = publicGate(c);
+  const g = publicGate(c, gate(c));
   const top = [...c.stage_evidence].sort((a, b) => b.date.localeCompare(a.date))[0];
   const text: string[] = [];
   if (audience === "student") {
@@ -50,7 +50,7 @@ export function ruleAnswer(cards: Card[], q: string, chosen: Audience | null): A
     if (top) text.push(`가장 최근 근거: ${top.date} ${top.publisher} — ${top.claim}`);
     text.push(c.next_evidence_needed ? `아직 확인 중인 것: ${c.next_evidence_needed}.` : "추가로 확인할 근거를 정리하는 중이에요.");
   } else {
-    text.push(`서로 다른 주체 하한 ${g.actors}곳, 출처 ${c.source_types_present}종. 최고 단계 근거는 ${cap.stage}${top ? `(${top.publisher}, ${top.date})` : ""}.`);
+    text.push(`${g.fixed === undefined ? `분석자가 원문으로 확인한 독립 기관 ${g.issuers}곳(계정 수 제외)` : "독립 주체는 기존 심사 기록 기준"}, 출처 ${c.source_types_present}종. 최고 단계 근거는 ${cap.stage}${top ? `(${top.publisher}, ${top.date})` : ""}.`);
     text.push(`공개 기준: ${g.checks.map((x) => `${x.label} ${x.ok ? "충족" : "미충족"}`).join(" · ")}.`);
     if (c.next_evidence_needed) text.push(`검토 항목: ${c.next_evidence_needed}.`);
   }

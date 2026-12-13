@@ -1,11 +1,13 @@
 import { Link } from "react-router-dom";
 import type { AtlasData } from "../lib/types";
 import { publicGate, STAGE_LADDER } from "../lib/expression";
+import { useGate } from "../atlas/useGate";
 import { Panel, fmt } from "../components/ui";
 
 /** 관람 모드 소개 화면: 제안서 1)의 요약 */
 export default function About({ d }: { d: AtlasData }) {
-  const pass = d.pack.cards.filter((c) => publicGate(c).pass).length;
+  const gate = useGate();
+  const pass = d.pack.cards.filter((c) => publicGate(c, gate(c)).pass).length;
   return (
     <>
       <Panel title="시그널 아틀라스란?">
@@ -14,7 +16,7 @@ export default function About({ d }: { d: AtlasData }) {
       </Panel>
       <div className="m-steps">
         <div><b>🔍 찾는다</b><p>{Object.keys(d.pack.coverage).length}종 출처의 관측 기록 {fmt(d.pack.full)}건에서 빠르게 늘거나 새로 짝지어진 기술을 후보로 올려요.</p></div>
-        <div><b>🕵️확인한다</b><p>서로 다른 주체 3곳 이상, 출처 2종 이상, 실증 이상 근거 1건 이상을 따져요. 마지막 확정은 사람이 해요.</p></div>
+        <div><b>🕵️확인한다</b><p>분석자가 원문으로 확인한 독립 기관 3곳 이상, 출처 2종 이상, 실증 이상 근거 1건 이상을 따져요. 마지막 확정은 사람이 해요.</p></div>
         <div><b>📣 전달한다</b><p>학생·시민·정책 담당자에 맞춰 설명하고, 근거가 도달한 단계보다 강한 표현은 쓰지 않아요.</p></div>
       </div>
       <Panel title="근거 단계에 따른 표현 상한">

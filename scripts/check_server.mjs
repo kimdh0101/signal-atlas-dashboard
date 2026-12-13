@@ -19,6 +19,7 @@ const core = await import("../src/atlas/core.ts");
 const chat = await import("../src/atlas/chat.ts");
 const { S } = await import("../src/atlas/store.ts");
 const { ruleAnswer } = await import("../src/lib/answer.ts");
+const { gateExtraFor } = await import("../src/lib/expression.ts");
 const { EXTRA_FILE, mergeExtra, readExtra } = await import("../src/lib/extraEvidence.ts");
 const ask = (await import("../api/ask.ts")).default;
 const detect = (await import("../api/detect.ts")).default;
@@ -86,7 +87,7 @@ pack.cards.forEach((card, index) => {
     { target: index, intent: "expand", context: "trend", html: chat.chatReply(ctx, index, "expand", "trend", reader) });
   for (const audience of [null, "student", "citizen", "policy"]) {
     const text = `${card.concept}은 지금 어느 단계인가요?`;
-    same("관람 모드", call(ask, { mode: "m", text, audience }), ruleAnswer(pack.cards, text, audience));
+    same("관람 모드", call(ask, { mode: "m", text, audience }), ruleAnswer(pack.cards, text, audience, gateExtraFor(A.snapshots, {})));
   }
 });
 
