@@ -22,6 +22,12 @@ const links = {};
 const add = (concept, i) => { (links[concept] ??= new Set()).add(i); };
 n.forEach(([text], i) => { const hit = matchByAlias(cards, text); if (hit) add(hit.card.concept, i); });
 cards.forEach((card) => { if (card.node >= 0) add(card.concept, card.node); });
+// 관계의 인용문에 후보 이름·별칭이 있으면 그 관계 양 끝 노드를 후보에 연결
+for (const [a, b, , , , quote] of e) { const hit = matchByAlias(cards, String(quote || "")); if (hit) { add(hit.card.concept, a); add(hit.card.concept, b); } }
+// 같은 문서 조각(chunk)에서 뽑힌 노드들은 같은 문맥이므로, 그중 하나가 후보에 걸리면 조각 전체를 연결
+const chunkNodes = new Map();
+for (const [a, b, , chunk] of e) { if (!chunkNodes.has(chunk)) chunkNodes.set(chunk, new Set()); chunkNodes.get(chunk).add(a).add(b); }
+for (const set of Object.values(links)) for (const nodes of chunkNodes.values()) if ([...nodes].some((i) => set.has(i))) nodes.forEach((i) => set.add(i));
 
 const edges = e.map(([a, b, t, chunk, direct, quote]) => ({ a, b, t, chunk, explicit: Boolean(direct), quote: String(quote || "") }));
 const used = new Set(edges.flatMap((x) => [x.a, x.b]));
