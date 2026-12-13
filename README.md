@@ -37,6 +37,26 @@ signal-atlas-dashboard/
 예전 주소 `#/field`는 기술 후보 목록, `#/tasks`는 미래기술 탐지, `#/method`는 탐지 성능 검증의 '데이터 및 분석 방법'으로 이동해요.
 근거 검토 판정과 분석자 확정은 이 브라우저의 localStorage(`signal-atlas-verdicts-2`, `signal-atlas-publication-v1`)에만 저장돼요.
 
+## 서버 파이프라인
+
+GitHub Actions(`.github/workflows/pipeline.yml`)가 새 자료를 모아 `public/data/pipeline.json`에만 써요. 기존 데이터 파일은 바꾸지 않아요.
+
+- **주기:** 매주 월요일 03:00(한국 시각) + Actions 탭의 수동 실행(Run workflow).
+- **순서:** 수집 → URL 중복 제거 → 후보별 월별 건수 → 화면과 같은 탐지·공개 기준 규칙으로 판정 → 커밋 → Vercel 배포.
+- **화면:** 종합 대시보드의 "서버 파이프라인 최근 실행" 줄과 실행 기록.
+
+| 출처 | 모으는 것 | 실행당 요청 상한 |
+|---|---|---|
+| Hacker News (Algolia API) | 글 (URL 중복 제거) | 1,500 |
+| GitHub 검색 API | 새 저장소 수 (후보당 첫 번째 검색어만) | 500 |
+| Wikipedia 조회수 API | 영어 문서 일별 조회수 | 50 |
+
+- **검색어:** `scripts/pipeline.mjs`의 `TERMS`와 `atlas.json`의 `monthlyPatterns`.
+- **판정:** 탐지 규칙은 오픈소스·위키를 빼므로 상태를 바꿀 수 있는 건 Hacker News뿐이에요. 저장된 '개발자·기술 커뮤니티'가 이미 증가 중이면 두 번 세지 않아요. 판정 변화는 직전 실행(첫 실행은 저장 결과)과 비교한 참고값이고, 화면의 기존 판정은 그대로예요.
+- **LLM:** PPSTE 추출 자리와 월 토큰 상한(0)만 있고 꺼져 있어요. 호출하는 코드는 없어요.
+- **끄는 법:** GitHub → Actions → "서버 파이프라인" → ⋯ → Disable workflow.
+- **로컬 실행:** `npm ci && node scripts/pipeline.mjs --sources=hn` (Node 24 이상)
+
 ## 관람 모드 (QR 접속용 휴대폰 화면)
 
 주소 뒤에 `#/m`을 붙이면 관람 모드가 열려요. 휴대폰으로 첫 화면에 들어와도 자동으로 관람 모드로 바뀌어요.

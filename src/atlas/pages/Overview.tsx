@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { labelFor, manualState, nf, reviewRows, scanCandidate, type Ctx, type RevRow } from "../core";
 import { Choices, MiniTrend } from "../parts";
+import PipelineLine from "../PipelineLine";
 import { S, setS, useS } from "../store";
 
 const revColor = (r: RevRow) => r.priority === "priority" ? "#00847f" : r.priority === "watch" ? "#426fce" : "#909eaf";
@@ -54,6 +55,7 @@ export default function Overview({ ctx }: { ctx: Ctx }) {
   return (
     <div className="rv">
       <div className="rvstats">{stats.map(([t, n, u, m, l]) => <Link key={t} to={"/" + l}><span>{t}<i>↗</i></span><strong>{n}<small>{u}</small></strong><small>{m}</small></Link>)}</div>
+      <PipelineLine />
       <div className="rvgrid">
         <section className="rvbox"><div className="rvhead"><h2>관측 변화와 기술 발전 단계</h2>
           <select className="sel" id="rvfield" aria-label="분야별 비교" value={s.rvDomain} onChange={(e) => setS({ rvDomain: e.target.value })}><Choices values={["전체", ...new Set(all.map((r) => r.c.domain))]} /></select></div>

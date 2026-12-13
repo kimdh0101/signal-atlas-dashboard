@@ -1,0 +1,36 @@
+name: 서버 파이프라인
+
+on:
+  schedule:
+    - cron: "0 18 * * 0" # 매주 월요일 03:00 (한국 시각)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pipeline
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: node scripts/pipeline.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: 결과 커밋 (main에 올리면 Vercel이 배포)
+        run: |
+          git config user.name kimdh0101
+          git config user.email kimdh0101@users.noreply.github.com
+          git add public/data/pipeline.json
+          git diff --cached --quiet && exit 0
+          git commit -m "파이프라인 실행 결과 갱신"
+          git pull --rebase
+          git push
