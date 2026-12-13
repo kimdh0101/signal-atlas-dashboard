@@ -3,7 +3,8 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { assessment, type Any, type Ctx } from "../core";
 import { flightDoc } from "../pstFlight";
-import { chatReply, classifyChat } from "../chat";
+import { callServer, ranLabel } from "../../lib/server";
+import { chatReply, chatTarget, chatTurn, GL_NEXT } from "../chat";
 import { Choices, SafeLink } from "../parts";
 import { S, setS, useS } from "../store";
 import { AtlasLinks } from "./Detail";
@@ -70,12 +71,14 @@ export function Network({ ctx }: { ctx: Ctx }) {
   );
 }
 
-type Turn = { text: string; intent: string; context?: string; reader: string; html: string; ready: number };
+type Turn = { text: string; intent: string; context?: string; reader: string; html: string; ready: number; ran?: string };
 // 목업 candidateChats·glDraft·glUndo: 후보별 대화, 작성 중인 질문, 새 대화 직전 기록 (새로고침 전까지 유지)
 const candidateChats = new Map<number, Turn[]>(), glDraft = new Map<number, string>(), glUndo = new Map<number, Turn[]>();
 const GL_ROLES: Record<string, [string, string]> = { "시민": ["life", "생활에서 어디에 쓰여?"], "학생": ["study", "어떤 전공과 관련 있어?"], "정책 담당자": ["policy", "지원 검토에 어떤 자료가 필요해?"] };
-const GL_NEXT: Record<string, [string, string]> = { summary: ["stage", "어디까지 개발됐는지도 살펴볼까요?"], decision: ["source", "판정에 쓰인 자료도 보여드릴까요?"], stage: ["next", "다음에 확인할 근거도 살펴볼까요?"], trend: ["expand", "출처별로 나눠서 비교해 볼까요?"], problem: ["source", "관련 자료를 같이 볼까요?"], actor: ["next", "더 확인할 자료도 정리할까요?"], route: ["decision", "공개 기준을 얼마나 충족했는지 볼까요?"], source: ["next", "아직 부족한 근거도 살펴볼까요?"] };
 const Avatar = () => <span className="agent-name"><span className="agent-mini glosa-mini" aria-hidden="true" /></span>;
+
+/** 서버가 공개 상태(labelFor)를 계산할 때 쓰는 이 브라우저의 판정 */
+const verdicts = () => ({ registry: { entries: S.registry.entries, log: [] }, approved: S.approved, decisions: S.decisions });
 
 /** 목업 ask(): 글로사 대화 화면 */
 export default function Ask({ ctx }: { ctx: Ctx }) {
@@ -95,13 +98,20 @@ export default function Ask({ ctx }: { ctx: Ctx }) {
   useLayoutEffect(() => { const el = input.current; if (el) { el.style.height = "auto"; el.style.height = Math.min(100, el.scrollHeight) + "px"; } }, [draft]);
   useLayoutEffect(() => { const el = log.current; if (el && atEnd.current) el.scrollTop = el.scrollHeight; });
   useEffect(() => {
-    if (!pending) return;
+    if (!pending || last!.ready === Infinity) return; // Infinity: 서버 응답 대기 중
     const t = setTimeout(() => { const el = log.current; atEnd.current = !el || el.scrollHeight - el.scrollTop - el.clientHeight < 45; last!.ready = 0; rerender((n) => n + 1); }, Math.max(0, last!.ready - Date.now()));
     return () => clearTimeout(t);
   });
 
   const changeReader = (value: string) => {
-    if (last) { last.reader = value; last.html = chatReply(ctx, i, last.intent, last.context, value); }
+    if (last) {
+      const turn = last;
+      turn.reader = value; turn.ready = Infinity;
+      void callServer<{ html: string }>("ask", { index: i, intent: turn.intent, context: turn.context, reader: value, ...verdicts() }).then((r) => {
+        turn.html = r?.html ?? chatReply(ctx, i, turn.intent, turn.context, value);
+        turn.ran = ranLabel(r?.ms); turn.ready = 0; setS({});
+      });
+    }
     setS({ reader: value });
   };
   const fresh = () => {
@@ -110,16 +120,17 @@ export default function Ask({ ctx }: { ctx: Ctx }) {
   };
   function send(text: string, selected?: string) {
     if (!text || pending) return;
-    const matched = selected ? null : ctx.briefs.filter((b) => text.toLowerCase().includes(b.card.concept.toLowerCase())).sort((x, y) => y.card.concept.length - x.card.concept.length)[0];
-    const target = matched ? ctx.briefs.indexOf(matched) : i;
+    const matched = chatTarget(ctx, text, selected), target = matched < 0 ? i : matched;
     if (!candidateChats.has(target)) candidateChats.set(target, []);
     const thread = candidateChats.get(target)!, prev = thread[thread.length - 1];
-    const context = prev && ["source", "expand"].includes(prev.intent) ? prev.context : prev?.intent;
-    let intent = selected || classifyChat(text, context);
-    if (!selected && /^(응|네|그래|좋아|예)(보여주세요|보여줘|알려줘|부탁해|해주세요)?[.!?~]*$/.test(text.replace(/\s+/g, "")) && prev) intent = "continue";
-    if (intent === "continue") intent = GL_NEXT[prev?.intent ?? ""]?.[0] || "summary";
-    if (intent === "unknown" && matched) intent = "summary";
-    thread.push({ text, intent, context, reader, html: chatReply(ctx, target, intent, context, reader), ready: Date.now() + 450 });
+    const req = { index: i, text, selected, prevIntent: prev?.intent, prevContext: prev?.context, reader };
+    const turn: Turn = { text, intent: "", reader, html: "", ready: Infinity }, asked = Date.now();
+    thread.push(turn);
+    void callServer<{ intent: string; context?: string; html: string }>("ask", { ...req, ...verdicts() }).then((r) => {
+      const a = r ?? chatTurn(ctx, req);
+      Object.assign(turn, { intent: a.intent, context: a.context, html: a.html, ran: ranLabel(r?.ms), ready: Math.max(Date.now(), asked + 450) });
+      setS({});
+    });
     if (!selected) { glDraft.delete(i); setDraftState(""); }
     atEnd.current = true;
     if (target !== i) nav("/ask/" + target); else { rerender((n) => n + 1); focusInput(); }
@@ -139,7 +150,7 @@ export default function Ask({ ctx }: { ctx: Ctx }) {
           {!last && <div className="glstart">{chips(["decision", "stage", "trend", "problem"])}</div>}</div></div>
         {turns.map((t, k) => <Fragment key={k}>
           <div className="gluser"><div>{t.text}</div></div>
-          <div className="glagent"><Avatar /><div className="glcontent"><div className="glby">글로사 <small>{t.reader} 관점</small></div>
+          <div className="glagent"><Avatar /><div className="glcontent"><div className="glby">글로사 <small>{t.reader} 관점{t.ran && ` · ${t.ran}`}</small></div>
             <article>{t === last && pending ? <span role="status" aria-label="답변 준비 중" className="glwait"><i /><i /><i /></span> : <>
               <div style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: t.html }} />{refs(t)}{GL_NEXT[t.intent] && <p className="glinvite">{GL_NEXT[t.intent][1]}</p>}</>}</article></div></div>
         </Fragment>)}</div></div>

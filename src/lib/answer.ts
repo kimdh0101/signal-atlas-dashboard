@@ -1,7 +1,7 @@
 // 전달 에이전트의 규칙 기반 답변. 에이전트 서버(agent-server/main.py)의 rule 모드와 같은 규칙.
 // 서버가 꺼져 있을 때 "오프라인 예시 답변"으로 쓴다.
 import type { Card } from "./types";
-import { expressionCap, guessAudience, publicGate, type Audience } from "./expression";
+import { expressionCap, guessAudience, publicGate, type Audience } from "./expression.js";
 
 export interface Answer {
   audience: Audience; audienceGuessed: boolean; concept: string | null; cap: string; text: string[];

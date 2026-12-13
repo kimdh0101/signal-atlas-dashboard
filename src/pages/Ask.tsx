@@ -3,6 +3,7 @@ import type { AtlasData } from "../lib/types";
 import { AUDIENCES, type Audience } from "../lib/expression";
 import { ruleAnswer, type Answer } from "../lib/answer";
 import { Badge, Panel } from "../components/ui";
+import { callServer, ranLabel } from "../lib/server";
 
 const EXAMPLES = ["AI 에이전트 보안은 지금 어디까지 왔나요?", "휴머노이드 로봇과 관련된 전공은?", "소형모듈원자로 제도 검토가 필요한가요?"];
 
@@ -11,28 +12,15 @@ export default function Ask({ d, viewer = false }: { d: AtlasData; viewer?: bool
   const [aud, setAud] = useState<Audience | null>(null);
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
-  const [log, setLog] = useState<{ q: string; a: Answer }[]>([]);
+  const [log, setLog] = useState<{ q: string; a: Answer; ran: string }[]>([]);
 
   const ask = async (question: string) => {
     if (!question.trim() || busy) return;
     setBusy(true);
-    let a: Answer;
-    // 관람 모드(QR 접속)는 서버를 거치지 않고 브라우저에서 같은 규칙으로 답한다
-    if (viewer) {
-      a = ruleAnswer(d.pack.cards, question, aud);
-      setLog((l) => [...l, { q: question, a }]); setQ(""); setBusy(false);
-      return;
-    }
-    try {
-      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 8000);
-      const r = await fetch("/agent/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question, audience: aud }), signal: ctl.signal });
-      clearTimeout(t);
-      if (!r.ok) throw new Error(String(r.status));
-      a = await r.json();
-    } catch {
-      a = ruleAnswer(d.pack.cards, question, aud); // 서버가 없으면 같은 규칙으로 브라우저에서 답한다
-    }
-    setLog((l) => [...l, { q: question, a }]); setQ(""); setBusy(false);
+    // 서버(/api/ask)가 규칙으로 답한다. 닿지 않으면 같은 규칙으로 브라우저에서 답한다
+    const r = await callServer<Answer>("ask", { mode: "m", text: question, audience: aud });
+    const a = r ?? ruleAnswer(d.pack.cards, question, aud);
+    setLog((l) => [...l, { q: question, a, ran: ranLabel(r?.ms) }]); setQ(""); setBusy(false);
   };
 
   const last = log[log.length - 1]?.a;
@@ -48,7 +36,7 @@ export default function Ask({ d, viewer = false }: { d: AtlasData; viewer?: bool
         <div className="chat">
           {!log.length && <div className="empty"><p>기술에 대해 물어보세요. 근거가 도달한 단계보다 강한 표현은 쓰지 않습니다.</p>
             <div className="tags">{EXAMPLES.map((e) => <button key={e} className="chip" onClick={() => ask(e)}>{e}</button>)}</div></div>}
-          {log.map(({ q, a }, i) => (
+          {log.map(({ q, a, ran }, i) => (
             <div key={i} className="turn" ref={i === log.length - 1 ? lastTurn : undefined} style={{ scrollMarginTop: 80 }}>
               <div className="bubble me">{q}</div>
               <div className="bubble bot">
@@ -57,6 +45,7 @@ export default function Ask({ d, viewer = false }: { d: AtlasData; viewer?: bool
                   <Badge>표현 상한: {a.cap}</Badge>
                   {a.preview && <Badge tone="warn">분석자 확정 전 미리보기</Badge>}
                   {a.mode === "offline" && <Badge tone="plain">{viewer ? "규칙 기반 답변" : "오프라인 예시 답변"}</Badge>}
+                  <Badge tone="plain">{ran}</Badge>
                 </div>
                 {a.text.map((t, j) => <p key={j}>{t}</p>)}
                 {!!a.citations.length && <ol className="cites">{a.citations.map((c, j) => <li key={j}><time>{c.date}</time> <a href={c.url} target="_blank" rel="noreferrer">{c.label}</a></li>)}</ol>}

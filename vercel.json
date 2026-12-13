@@ -1,0 +1,4 @@
+{ "functions": {
+  "api/detect.ts": { "includeFiles": "public/data/*", "maxDuration": 10 },
+  "api/ask.ts": { "includeFiles": "public/data/*", "maxDuration": 10 }
+} }

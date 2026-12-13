@@ -1,7 +1,7 @@
 // 목업 화면 스크립트의 공통 계산을 그대로 옮긴 것 (후보 판정·공개 기준·월별 관측)
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { Card, CandidateCases, Mock, Workpack, CaseEvidence } from "../lib/types";
-import { S, saveLS, setS, VERDICT_KEY, type Stamp } from "./store";
+import { S, saveLS, setS, VERDICT_KEY, type Stamp } from "./store.js";
 
 export type Any = any;
 

@@ -1,4 +1,4 @@
-import { docSources, type Card } from "./types";
+import { docSources, type Card } from "./types.js";
 // 제안서 [표 4] 근거 단계에 따른 표현 상한
 export const STAGE_LADDER = [
   { stage: "단계 근거 없음", word: "언급" },

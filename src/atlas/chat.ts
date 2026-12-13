@@ -1,13 +1,32 @@
 // 물어보기 대화 규칙 (목업 classifyChat·chatReply를 거의 그대로 옮김)
 // 답변은 목업처럼 HTML 문자열로 만들고, 화면에서는 그대로 끼워 넣는다. 링크는 #/ 주소라 HashRouter에서 그대로 동작한다.
 // @ts-nocheck — 목업 원문을 그대로 두기 위해 타입 검사를 끈다
-import { assessment, isUrl, labelFor, nf, type Ctx } from "./core";
-import { S } from "./store";
+import { assessment, isUrl, labelFor, nf, type Ctx } from "./core.js";
+import { S } from "./store.js";
 
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
 const safeLink = (url, label) => isUrl(url) ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>` : esc(label);
 
 export const CHAT_FOLLOW = { decision: "source", stage: "next", trend: "expand", actor: "next", summary: "stage", problem: "source" };
+
+export const GL_NEXT: Record<string, [string, string]> = { summary: ["stage", "어디까지 개발됐는지도 살펴볼까요?"], decision: ["source", "판정에 쓰인 자료도 보여드릴까요?"], stage: ["next", "다음에 확인할 근거도 살펴볼까요?"], trend: ["expand", "출처별로 나눠서 비교해 볼까요?"], problem: ["source", "관련 자료를 같이 볼까요?"], actor: ["next", "더 확인할 자료도 정리할까요?"], route: ["decision", "공개 기준을 얼마나 충족했는지 볼까요?"], source: ["next", "아직 부족한 근거도 살펴볼까요?"] };
+
+/** 질문에 이름이 들어 있는 후보 번호 (없으면 -1). 버튼 질문(selected)은 후보를 바꾸지 않는다 */
+export function chatTarget(ctx: Ctx, text, selected) {
+  const matched = selected ? null : ctx.briefs.filter((b) => text.toLowerCase().includes(b.card.concept.toLowerCase())).sort((x, y) => y.card.concept.length - x.card.concept.length)[0];
+  return matched ? ctx.briefs.indexOf(matched) : -1;
+}
+
+/** 질문 한 번 처리 (브라우저와 /api/ask가 같이 쓴다). prevIntent·prevContext는 답할 후보의 직전 대화 */
+export function chatTurn(ctx: Ctx, { index, text, selected, prevIntent, prevContext, reader }) {
+  const matched = chatTarget(ctx, text, selected), target = matched < 0 ? index : matched, hasPrev = prevIntent !== undefined;
+  const context = ["source", "expand"].includes(prevIntent) ? prevContext : prevIntent;
+  let intent = selected || classifyChat(text, context);
+  if (!selected && /^(응|네|그래|좋아|예)(보여주세요|보여줘|알려줘|부탁해|해주세요)?[.!?~]*$/.test(text.replace(/\s+/g, "")) && hasPrev) intent = "continue";
+  if (intent === "continue") intent = GL_NEXT[prevIntent ?? ""]?.[0] || "summary";
+  if (intent === "unknown" && matched >= 0) intent = "summary";
+  return { target, intent, context, html: chatReply(ctx, target, intent, context, reader) };
+}
 
 export function classifyChat(q,previous){
   const text=q.replace(/[\s,，]/g,'');

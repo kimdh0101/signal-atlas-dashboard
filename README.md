@@ -15,8 +15,8 @@ signal-atlas-dashboard/
 ├─ scripts/seed.mjs         public/data → Supabase datasets 테이블
 ├─ supabase/schema.sql      테이블·권한(읽기 전용)·검색 3회 제한
 ├─ supabase/lock_writes.sql 이미 만든 DB의 쓰기 잠금 (한 번 실행)
-├─ agent-server/            조사·전달 에이전트 (FastAPI)
-└─ api/                     Vercel 서버리스 함수 자리
+├─ agent-server/            예전 로컬 서버 (FastAPI)
+└─ api/                     Vercel 서버 함수 (탐지 /api/detect · 답변 /api/ask)
 ```
 
 ## 화면
@@ -49,7 +49,7 @@ signal-atlas-dashboard/
 | 소개 | `#/m/about` | 시그널 아틀라스 한 장 요약 |
 
 - 분석자 기능(근거 심사, 공개 승인, PST 네트워크 이동)은 보이지 않아요.
-- 물어보기는 서버를 거치지 않고 브라우저에서 규칙 기반으로 답해요. 그래서 여러 명이 동시에 접속해도 서버 부담이 없어요.
+- **탐지와 답변은 Vercel 서버 함수에서 실행돼요. LLM 호출은 없어요.** 서버에 닿지 않으면 같은 규칙으로 브라우저에서 계산하고 화면에 표시해요.
 - 발표자 화면 오른쪽 위의 **📱 관람 모드** 버튼으로 미리 볼 수 있어요.
 - QR에는 `https://signal-atlas-kr.vercel.app/#/m`을 넣어요.
 
@@ -62,7 +62,7 @@ npm run dev            # http://localhost:5173
 
 Supabase 값이 없으면 `public/data`의 정적 파일로 화면이 뜹니다.
 
-에이전트 서버 (선택):
+예전 로컬 서버 (지금 화면은 쓰지 않아요):
 
 ```bash
 cd agent-server
@@ -70,7 +70,7 @@ pip install -r requirements.txt
 uvicorn main:app --port 8000      # 기본 LLM_MODE=rule (비용 0원)
 ```
 
-서버가 꺼져 있으면 물어보기 화면은 같은 규칙으로 브라우저에서 "오프라인 예시 답변"을 만듭니다.
+
 `LLM_MODE=openai`로 켜면 외부 LLM이 문장만 다듬고, 표현 상한보다 강한 단어가 생기면 코드가 원래 문장으로 되돌립니다.
 
 ## Supabase 연결 (무료 플랜)

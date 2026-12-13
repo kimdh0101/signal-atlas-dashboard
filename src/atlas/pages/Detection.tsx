@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import { assessment, historyLabel, nf, reviewRows, scanCandidate, type Any, type Brief, type Ctx } from "../core";
 import { HistoryMarkup, SafeLink, Tile } from "../parts";
 import { setS, useS } from "../store";
+import { callServer, ranLabel } from "../../lib/server";
 import { Selector } from "./Ask";
 import { Proof } from "./Detail";
 import Comparison from "./Comparison";
@@ -137,18 +138,24 @@ function RuleDesk({ ctx, b, rows, mirror }: { ctx: Ctx; b: Brief; rows: number; 
 
 // 목업 atlasDiscovery: 번호 없는 #/candidates 첫 화면. 상태는 목업처럼 화면을 떠나도 유지한다.
 type Scan = ReturnType<typeof scanCandidate>;
-const atlasScan = { step: 0, playing: false, filter: "priority", results: [] as Scan[] };
+const atlasScan = { step: 0, playing: false, filter: "priority", results: [] as Scan[], loading: false, ran: "" };
 const STAGES = ["원장 확인", "탐지 경로 대조", "출처별 증감 비교", "검토 후보 제안"];
 const GROUP: Record<string, string> = { priority: "우선 검토", watch: "계속 관찰", pending: "경로 보류", all: "전체" };
 
 function Discovery({ ctx }: { ctx: Ctx }) {
   const s = useS(), A = ctx.A as Any, scan = atlasScan;
   const [, tick] = useState(0), paint = () => tick((n) => n + 1);
-  const advance = () => {
-    if (scan.step === 0) scan.results = reviewRows(ctx).map((r) => scanCandidate(ctx.A, r.b, r.i));
+  const advance = async () => {
+    if (scan.loading) return;
+    if (scan.step === 0) {
+      scan.loading = true; paint();
+      const r = await callServer<{ results: Omit<Scan, "card">[] }>("detect", {});
+      scan.results = r ? r.results.map((x) => ({ ...x, card: ctx.pack.cards[x.index] })) : reviewRows(ctx).map((v) => scanCandidate(ctx.A, v.b, v.i));
+      scan.ran = ranLabel(r?.ms); scan.loading = false;
+    }
     scan.step++;
     if (scan.step === 4) scan.playing = false;
-    paint();
+    setS({}); // 응답을 기다리는 동안 화면을 옮겼다가 돌아와도 다시 그려지게
   };
   useEffect(() => { if (!scan.playing) return; const t = setTimeout(advance, 1600); return () => clearTimeout(t); });
   useEffect(() => () => { scan.playing = false; }, []);
@@ -164,11 +171,11 @@ function Discovery({ ctx }: { ctx: Ctx }) {
   const cards = list.filter((x) => scan.filter === "all" || x.status === scan.filter);
   return <>
     <section className="panel obs-tile atlas-discovery">
-      <div className="atlas-banner"><div className="agent-name"><span className="agent-mini atlas-mini" aria-hidden="true" /><div><h2>아틀라스의 미래 기술 탐지</h2><small>2025.11.21 ~ 2026.11.20</small></div></div>
+      <div className="atlas-banner"><div className="agent-name"><span className="agent-mini atlas-mini" aria-hidden="true" /><div><h2>아틀라스의 미래 기술 탐지</h2><small>2025.11.21 ~ 2026.11.20{scan.ran && ` · ${scan.ran}`}</small></div></div>
         <div className="atlas-run">
           <button className="btn" data-scan onClick={() => { if (scan.playing) { scan.playing = false; paint(); return; } if (complete) { scan.step = 0; scan.filter = "priority"; } scan.playing = true; advance(); }}>
             {scan.playing ? "일시정지" : complete ? "다시 탐지" : scan.step ? "이어서 탐지" : "탐지 시작"}</button>
-          <button className="btn" data-single disabled={complete || scan.playing} onClick={advance}>한 단계씩</button></div></div>
+          <button className="btn" data-single disabled={complete || scan.playing || scan.loading} onClick={advance}>한 단계씩</button></div></div>
       <p role="status" className="atlas-status">{messages[scan.step]}</p>
       <div className="atlas-phases">{STAGES.map((name, i) => <div key={i} className={i < scan.step ? "scanned" : ""}>{i < scan.step ? "✓" : i + 1}　{name}</div>)}</div>
       <details><summary>후보를 고르는 기준</summary><p>이 화면에서는 저장된 후보 {ctx.briefs.length}개의 전·후반 6개월 관측량을 다시 비교합니다. 실시간 수집은 하지 않습니다. A(가속도)·B(새로운 맥락)·C(사건·출처 변화)는 기존 심사에 기록된 경로입니다.</p>
