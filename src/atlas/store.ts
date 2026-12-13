@@ -2,7 +2,10 @@
 import { useSyncExternalStore } from "react";
 
 export const REVIEW_KEY = "signal-atlas-publication-v1"; // 분석자 확정
-export const HUMAN_KEY = "hj-workpack-review-20261126"; // 근거 검토 사람 판정
+export const HUMAN_KEY = "hj-workpack-review-20261126"; // 예전 근거 검토 판정 (목업처럼 기본값으로만 읽음)
+export const VERDICT_KEY = "signal-atlas-verdicts-2"; // 근거 검토 판정 기록
+export type Stamp = { grade: string; note: string; target: number; at?: number };
+export type Registry = { entries: Record<string, Stamp>; log: { id: number; before: Stamp; after: Stamp }[] };
 
 function readLS<T>(k: string, fallback: T): T {
   try { return JSON.parse(localStorage.getItem(k) || "null") ?? fallback; } catch { return fallback; }
@@ -14,8 +17,9 @@ export const S = {
   reader: "시민", topic: "어떤 문제를 해결하나요?", question: "",
   searchTerm: "", domain: "전체", statusFilter: "전체", pathFilter: "전체", stageFilter: "전체", verdictFilter: "전체",
   networkNode: null as number | null, mapQuery: "",
-  rvFocus: -1, rvDomain: "전체", sortKey: "추천순", pstFlat: false,
-  approved: readLS<Record<string, boolean>>(REVIEW_KEY, {}),
+  rvFocus: -1, rvDomain: "전체", sortKey: "추천순", mapDomain: "", mapDir: -1,
+  approved: readLS<Record<string, boolean | string>>(REVIEW_KEY, {}), // true(예전 기록) 또는 확정 당시 판정 서명
+  registry: ((r) => r?.entries && Array.isArray(r.log) ? r : { entries: {}, log: [] })(readLS<Registry | null>(VERDICT_KEY, null)) as Registry,
   decisions: readLS<Record<string, string>>(HUMAN_KEY, {}),
 };
 export type State = typeof S;

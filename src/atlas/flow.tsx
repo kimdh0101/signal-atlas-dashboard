@@ -72,7 +72,7 @@ export function FlowContent({ ctx, c, i }: { ctx: Ctx; c: Any; i: number }) {
   if (i === 1) return <><Lead t="비슷한 문서와 표현을 찾는 단계입니다." />
     <Side label="문서의 주제 군집" text={flow.model + " · 작업물에 기록된 문서 분석용 모델"} />
     <Side label="용어의 기술성 검토" text={flow.small + " · 짧은 표현을 기술 용어와 비교하는 경량 모델"} />
-    <Side label="해석 범위" text="시연은 저장된 분석 결과를 재생합니다. 이 후보의 개별 유사도 점수는 제공되지 않아 점수로 판정하지 않습니다." /></>;
+    <Side label="해석 범위" text="저장된 분석 결과입니다. 이 후보의 개별 유사도 점수는 제공되지 않아 점수로 판정하지 않습니다." /></>;
   if (i === 2) return <><Lead t={c.term + " 표현을 후보 검토 단위로 선택했습니다."} /><Side label="선별 자료" text={c.files} />
     {c.grade.length ? <Side label={"기술성 검수표 · " + c.grade[2]} text={c.grade[3]} />
       : <Side label="자료에서의 역할" text={c.post ? "과거 시점 가속도·기술성 관문을 통과한 표현입니다." : "최근 1년 다출처 개념 카드에 포함된 개념입니다. 카드 등재만으로 약신호가 확정되지는 않습니다."} />}
@@ -102,6 +102,6 @@ export function FlowContent({ ctx, c, i }: { ctx: Ctx; c: Any; i: number }) {
     <Side label="지지 근거" text={c.evidence.length ? c.evidence.map((e: Any) => e.publisher + " · " + e.claim).join(" / ") : Object.values(c.paths).join(" ")} />
     <Side label="반대 근거·기술성 검토" text={counter} /><Side label="불확실성 · 다음에 확인할 근거" text={c.gap} />
     {c.post && <Side label="사후 검증 · 후보 진입과 별도" text={c.post + " · 같은 분할의 가속도×기술성 관문 상위 200개 적중률 " + Math.round(flow.p200 * 1000) / 10 + "%. 개별 후보의 확률이 아닙니다."} />}
-    <details><summary>제안 기준 보기</summary><p>이번 시연은 제공 자료로 설명 가능한 7개 사례를 검토합니다. 패스키는 운영 실적이 있는 복수 발행 기록으로 추적 유지, 기술성 검수 X인 일반 표현은 보류, 관측 변화에 비해 현장 근거가 부족한 사례는 근거 강화를 제안합니다. 제안은 사례별로 준비한 판단이며 분석자가 변경할 수 있습니다.</p></details>
+    <details><summary>제안 기준 보기</summary><p>저장된 자료에서 7개 사례를 검토합니다. 패스키는 운영 실적이 있는 복수 발행 기록으로 추적 유지, 기술성 검수 X인 일반 표현은 보류, 관측 변화에 비해 현장 근거가 부족한 사례는 근거 강화를 제안합니다. 제안은 사례별로 준비한 판단이며 분석자가 변경할 수 있습니다.</p></details>
     <FlowVerdict key={c.term} c={c} /></>;
 }

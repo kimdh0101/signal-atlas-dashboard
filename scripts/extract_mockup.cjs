@@ -6,7 +6,7 @@ const NAMES = ["TODAY","SOURCES","FIELDS","RELATION","STAGES","PREDICTIONS","EVI
   "VERDICT_LOG","CONCEPTS","FLAG_INFO","EGO","TASKS","COLS","ST","PRI","REASONS","flowSteps","pstNodes","peerOptions","peerRecords",
   "matchReasons","evidenceSources","sourceEvidence","halfYearCounts","monthlyCounts","monthlyPatterns","guideContexts","signalGate",
   "signalQuadrant","signalSteps","quarterCorpus","citedRelations","routeReview","monthlyActual","snapshots","securityEvents","criteria",
-  "evidenceStages","pathLabels","METRICS","GROUPS","WHY","STEPS","PREC","EMB","topics","FIELD_NOTES","chatProfiles","chatQuestions","chatFollowups"];
+  "evidenceStages","pathLabels","METRICS","GROUPS","WHY","STEPS","PREC","EMB","topics","FIELD_NOTES","chatProfiles","chatQuestions","chatFollowups","pack","flowData"];
 (async () => {
   const src = path.resolve(process.argv[2]);
   let html = fs.readFileSync(src, "utf8");
@@ -23,9 +23,15 @@ const NAMES = ["TODAY","SOURCES","FIELDS","RELATION","STAGES","PREDICTIONS","EVI
     const fnKeys = []; const s = JSON.stringify(window.__atlas, (k, v) => { if (typeof v === "function") { fnKeys.push(k); return undefined; } return v; });
     return { s, fnKeys }; });
   await b.close();
-  const dst = path.join(__dirname, "..", "public", "data", "atlas.json");
-  fs.writeFileSync(dst, out.s);
   const o = JSON.parse(out.s);
+  // 목업이 화면을 그리기 전에 고친 원장(예: KISTI 발표 + 국내외 기관 발표 → 공식기관)을 그대로 쓰도록
+  // pack·flowData 는 실행 뒤 값을 workpack.json·candidates.json 으로 저장한다.
+  const dir = path.join(__dirname, "..", "public", "data");
+  if (o.pack) fs.writeFileSync(path.join(dir, "workpack.json"), JSON.stringify(o.pack));
+  if (o.flowData) fs.writeFileSync(path.join(dir, "candidates.json"), JSON.stringify(o.flowData));
+  console.log("pack:", !!o.pack, "flowData:", !!o.flowData);
+  delete o.pack; delete o.flowData;
+  fs.writeFileSync(path.join(dir, "atlas.json"), JSON.stringify(o));
   console.log(Object.entries(o).map(([k, v]) => `${k}:${v === undefined ? "-" : Array.isArray(v) ? v.length : typeof v === "object" ? Object.keys(v).length : v}`).join(" "));
   if (out.fnKeys.length) console.log("함수라서 빠진 키:", [...new Set(out.fnKeys)].join(","));
   console.log("bytes", out.s.length);

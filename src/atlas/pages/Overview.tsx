@@ -1,18 +1,20 @@
 // 종합 대시보드(목업 board)와 기술 후보 목록(목업 catalog)
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { labelFor, nf, reviewRows, scanCandidate, type Ctx, type RevRow } from "../core";
+import { labelFor, manualState, nf, reviewRows, scanCandidate, type Ctx, type RevRow } from "../core";
 import { Choices, MiniTrend } from "../parts";
 import { S, setS, useS } from "../store";
 
 const revColor = (r: RevRow) => r.priority === "priority" ? "#00847f" : r.priority === "watch" ? "#426fce" : "#909eaf";
 function RevFlag({ ctx, r }: { ctx: Ctx; r: RevRow }) {
-  const s = labelFor(r.b, ctx.A, S.approved);
-  return <span className={"rvtag " + (s === "근거 보완" ? "need" : "met")}>{s === "근거 보완" ? "△" : "✓"} {s}</span>;
+  const s = labelFor(ctx, r.b), warn = ["공개 보류", "재검토", "근거 보완"].includes(s);
+  return <span className={"rvtag " + (warn ? "need" : "met")}>{warn ? "△" : "✓"} {s}</span>;
 }
 function revNote(ctx: Ctx, r: RevRow) {
+  const m = manualState(r.i);
+  if (m.blocked) return "검토 결과 · 부분 적합 " + m.partial + "건, 부적합 " + m.bad + "건. 근거를 다시 확인하세요.";
   const missed = ctx.A.criteria.filter((_, i) => !r.a.checks[i]);
-  return missed.length ? "추가 확인 · " + missed.join(", ") : labelFor(r.b, ctx.A, S.approved) === "분석자 확정" ? "이 브라우저에 확정 기록을 저장했습니다." : "세 기준 충족 · 원문 검토 후 공개 여부를 결정하세요.";
+  return missed.length ? "추가 확인 · " + missed.join(", ") : labelFor(ctx, r.b) === "분석자 확정" ? "이 브라우저에 확정 기록을 저장했습니다." : "세 기준 충족 · 원문 검토 후 공개 여부를 결정하세요.";
 }
 const useRows = (ctx: Ctx) => useMemo(() => reviewRows(ctx), [ctx]);
 
@@ -68,7 +70,7 @@ export default function Overview({ ctx }: { ctx: Ctx }) {
             <div className="rvpair"><div>전반 6개월<b>{nf(focus.pre)}건</b></div><span>→</span><div>후반 6개월<b>{nf(focus.post)}건</b></div><div>증가 출처<b>{focus.rise}종</b></div></div>
             <p>{revNote(ctx, focus)}</p><small style={{ display: "block", marginBottom: 12 }}>{rising || "증가 조건을 충족한 출처 없음"}</small>
             {ctx.A.monthlyActual.uncertain[focus.c.concept] && <small className="rvcaution">일부 채용 자료가 불완전해 실제 건수는 더 많을 수 있습니다.</small>}
-            <div className="rvlinks"><Link className="rvprimary" to={"/detail/" + focus.i}>후보 상세 →</Link><Link to={"/candidates/" + focus.i}>탐지 근거</Link><Link to={"/ask/" + focus.i}>질문 시연</Link></div></div></section>
+            <div className="rvlinks"><Link className="rvprimary" to={"/detail/" + focus.i}>후보 상세 →</Link><Link to={"/candidates/" + focus.i}>탐지 근거</Link><Link to={"/ask/" + focus.i}>물어보기</Link></div></div></section>
       </div>
       <section className="rvbox rvlist"><div className="rvhead"><h2>분야별 검토 순서</h2><Link to="/all">전체 목록 보기 →</Link></div>
         <div id="rvshort">{rows.slice(0, 5).map((r) => <button key={r.i} data-row={r.i} onClick={() => { pick(r.i); focusRef.current?.scrollIntoView({ block: "nearest" }); }}><b>{r.c.concept}</b><span>{r.rise}종 증가</span><span>{nf(r.pre)} → {nf(r.post)}건</span><RevFlag ctx={ctx} r={r} /><span>↗</span></button>)}</div></section>
@@ -88,7 +90,7 @@ export function Catalog({ ctx }: { ctx: Ctx }) {
   }, [page]);
   const filters: [FilterKey, string, string[]][] = [
     ["domain", "분야", [...new Set(all.map((r) => r.c.domain))]], ["pathFilter", "탐지 경로", ["A · 가속도", "B · 희소 맥락", "C · 사건·출처 변화", "경로 보류"]],
-    ["statusFilter", "공개 검토", ["근거 보완", "확정 대기", "분석자 확정"]], ["stageFilter", "발전 단계", [...new Set(all.map((r) => r.a.stage))]],
+    ["statusFilter", "공개 검토", ["공개 보류", "재검토", "근거 보완", "확정 대기", "분석자 확정"]], ["stageFilter", "발전 단계", [...new Set(all.map((r) => r.a.stage))]],
     ["verdictFilter", "검토 순서", ["우선 검토", "계속 관찰", "경로 미확정"]], ["sortKey", "추천순", ["증가 건수순", "기준 충족순", "이름순"]]];
   const val = (k: FilterKey, xs: string[]) => xs.includes(s[k]) ? s[k] : "전체";
   const [domain, path, status, stage, verdict, sort] = filters.map(([k, , xs]) => val(k, xs));
@@ -96,15 +98,15 @@ export function Catalog({ ctx }: { ctx: Ctx }) {
   const match = (t: string) => norm(t).includes(norm(s.searchTerm));
   const rows = all.filter((r) => match(r.c.concept) && (domain === "전체" || domain === r.c.domain)
     && (path === "전체" || (path === "경로 보류" ? !r.a.paths.length : r.a.paths.includes(path[0])))
-    && (status === "전체" || status === labelFor(r.b, ctx.A, s.approved)) && (stage === "전체" || stage === r.a.stage)
+    && (status === "전체" || status === labelFor(ctx, r.b)) && (stage === "전체" || stage === r.a.stage)
     && (verdict === "전체" || verdict === VERDICT[r.priority]));
   if (sort === "이름순") rows.sort((a, b) => a.c.concept.localeCompare(b.c.concept, "ko"));
   if (sort === "기준 충족순") rows.sort((a, b) => b.pass - a.pass);
   if (sort === "증가 건수순") rows.sort((a, b) => b.post - b.pre - (a.post - a.pre));
   const shadow = match("섀도 AI shadow AI") && ["전체", "보안"].includes(domain) && ["전체", "B · 희소 맥락"].includes(path) && [stage, status, verdict].every((x) => x === "전체");
   const csv = () => {
-    const out = [["기술", "분야", "경로", "전반 6개월", "후반 6개월", "증가 출처 수", "공개 기준 충족 수", "검토 상태", "발전 단계", "AI 시연 의견", "비교 기간"],
-      ...rows.map((r) => [r.c.concept, r.c.domain, r.a.paths.join("+"), r.pre, r.post, r.rise, r.pass, labelFor(r.b, ctx.A, s.approved), r.a.stage, r.a.rec, "2025.11.21–2026.11.20"])]
+    const out = [["기술", "분야", "경로", "전반 6개월", "후반 6개월", "증가 출처 수", "공개 기준 충족 수", "검토 상태", "발전 단계", "저장된 판정", "비교 기간"],
+      ...rows.map((r) => [r.c.concept, r.c.domain, r.a.paths.join("+"), r.pre, r.post, r.rise, r.pass, labelFor(ctx, r.b), r.a.stage, r.a.rec, "2025.11.21–2026.11.20"])]
       .map((row) => row.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\r\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" })); a.download = "시그널_아틀라스_후보.csv"; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
@@ -116,7 +118,7 @@ export function Catalog({ ctx }: { ctx: Ctx }) {
         <button id="rvreset" onClick={() => setS({ searchTerm: "", domain: "전체", pathFilter: "전체", statusFilter: "전체", stageFilter: "전체", verdictFilter: "전체", sortKey: "전체" })}>초기화</button></section>
       <div className="rvhead"><h2 id="rvcount" aria-live="polite">{"후보 " + rows.length + "개" + (shadow ? " · 추가 사례 1개" : "")}</h2><button id="rvcsv" disabled={!rows.length} onClick={csv}>CSV 저장 ↓</button></div>
       <div className="rvfine">월별 관측 건수 · 2025.12 – 2026.11　점선은 11월 20일까지의 부분 집계입니다. 그래프마다 세로축 범위가 다릅니다.</div>
-      <details><summary>범례와 정렬 기준</summary>● 관측　○ 0건　× 자료 없음　△ 최소 확인 건수. 추천순은 경로 확인 여부, 증가 출처 수, 반기 증가 건수 순입니다. 반기 비교에서는 오픈소스·앱·위키를 제외합니다. 월별 추이는 위키를 제외한 전체 출처입니다. 사전 평가와 계산된 검토 순서는 다를 수 있습니다. 추가 사례는 CSV에서 제외합니다.</details>
+      <details><summary>범례와 정렬 기준</summary>● 관측　○ 0건　× 자료 없음　△ 최소 확인 건수. 추천순은 경로 확인 여부, 증가 출처 수, 반기 증가 건수 순입니다. 반기 비교에서는 오픈소스·앱·위키를 제외합니다. 월별 추이는 위키를 제외한 전체 출처입니다. 기존 평가와 계산된 검토 순서는 다를 수 있습니다. 추가 사례는 CSV에서 제외합니다.</details>
       <div id="rvcards">{rows.length || shadow ? <>
         {rows.map((r) => <article key={r.i} className="rvbox"><div className="rvhead"><small>{r.c.domain} · {r.a.paths.join(" + ") || "경로 보류"}</small><RevFlag ctx={ctx} r={r} /></div>
           <h2><Link to={"/detail/" + r.i}>{r.c.concept}</Link></h2><div>{r.a.stage} · 공개 기준 {r.pass}/3</div><MiniTrend A={ctx.A} name={r.c.concept} /><p>{revNote(ctx, r)}</p>

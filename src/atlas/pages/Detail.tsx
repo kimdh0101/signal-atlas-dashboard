@@ -1,10 +1,11 @@
 // 후보 상세 (목업 detail + candidateLayout + detailCharts + fieldEvidence + shadowDetail)
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { assessment, labelFor, nf, type Ctx } from "../core";
+import { assessment, confirmed, manualState, nf, reviewSig, type Ctx } from "../core";
+import { HumanSummary } from "./Review";
 import { DetailMonthly, SafeLink, Tile } from "../parts";
 
-const DECISION = "AI 시연 의견과 분석자 확정";
+const DECISION = "저장된 판정과 분석자 확정";
 const AgentTitle = () => <span className="agent-name"><span className="agent-mini atlas-mini" role="img" aria-label="아틀라스" />{DECISION}</span>;
 import { REVIEW_KEY, saveLS, setS, useS } from "../store";
 import { usePageHead } from "../Shell";
@@ -29,7 +30,7 @@ export const Proof = ({ c }: { c: Card }) => <>{(c.stage_evidence || []).map((e,
 ))}</>;
 
 const BY_SOURCE: Record<string, string> = {
-  "그린수소": "인물 발언", "AI 에이전트 보안": "채용공고", "피지컬 AI": "KISTI 발표",
+  "그린수소": "인물 발언", "AI 에이전트 보안": "채용공고", "피지컬 AI": "공식기관",
   "AI 데이터센터 전력–원전": "기업 공식 발표", "디지털 트윈": "인물 발언",
   "뉴로모픽·인메모리 컴퓨팅": "개발자·기술 커뮤니티", "코딩 에이전트": "개발자·기술 커뮤니티",
 };
@@ -110,7 +111,7 @@ function Shadow({ ctx }: { ctx: Ctx }) {
 function CandidateDetail({ ctx }: { ctx: Ctx }) {
   const s = useS(), A = ctx.A;
   const i = s.concept, b = ctx.briefs[i], c = b.card, a = assessment(A, b), snap = A.snapshots[c.concept];
-  const security = c.concept === SECURITY, canConfirm = a.checks.every(Boolean);
+  const security = c.concept === SECURITY, canConfirm = a.checks.every(Boolean) && !manualState(i).blocked, done = confirmed(ctx, i);
   usePageHead(c.concept, "왜 후보가 됐고, 근거는 어디까지 쌓였는가?");
   const [note, setNote] = useState("");
   const docSources = Object.entries(c.sources).filter(([, x]) => (x as any).actors != null) as [string, any][]; // eslint-disable-line
@@ -118,13 +119,13 @@ function CandidateDetail({ ctx }: { ctx: Ctx }) {
   const channels = docSources.filter(([, x]) => x.n > 0).sort((x, y) => y[1].n - x[1].n);
   const events: [string, string, string][] = security ? A.securityEvents
     : channels.filter(([, x]) => x.first).map(([name, x]) => [x.first, name, "출처별 최초 관측 · " + name] as [string, string, string]).sort((x, y) => String(x[0]).localeCompare(String(y[0])));
-  const hints = security ? ["언급 주체 12곳 · 독립 도입 기관 1곳", "사전 평가에서 2종 이상", "샌드박스 해법 · 2026.03"]
+  const hints = security ? ["언급 주체 12곳 · 독립 도입 기관 1곳", "기존 평가에서 2종 이상", "샌드박스 해법 · 2026.03"]
     : [`관측 주체 하한 ${b.actors}곳`, `원장 출처 ${c.source_types_present}종`, a.stage];
   const approve = () => {
     if (!canConfirm) return;
-    const next = { ...s.approved, [c.concept]: !s.approved[c.concept] };
+    const next = { ...s.approved, [c.concept]: done ? false : reviewSig(i) };
     if (saveLS(REVIEW_KEY, next)) setS({ approved: next }); else setNote("브라우저에서 저장을 허용해야 확정을 기록할 수 있습니다.");
-    saveDecision({ target: `card:${c.concept}`, kind: "publish", verdict: next[c.concept] ? "확정" : "확정 취소" });
+    saveDecision({ target: `card:${c.concept}`, kind: "publish", verdict: done ? "확정 취소" : "확정" });
   };
   const ppste: [string, string | undefined][] = [["목적", c.pst?.PURPOSE?.[0]], ["문제", c.pst?.PROBLEM?.[0]], ["해결·기술", [c.pst?.SOLUTION?.[0], c.concept].filter(Boolean).join(" · ")], ["기술 역할 변화", a.stage]];
   const cs = ctx.cases?.[c.concept];
@@ -134,7 +135,7 @@ function CandidateDetail({ ctx }: { ctx: Ctx }) {
   return (
     <>
       <Link to="/catalog">← 기술 후보 목록</Link>
-      <div className="detail-heading"><h2>{c.concept}</h2><p>{a.stage} · {snap ? "사전 평가 · 시연" : "저장 자료 기반 평가"}</p></div>
+      <div className="detail-heading"><h2>{c.concept}</h2><p>{a.stage} · {snap ? "기존 평가" : "저장 자료 기반 평가"}</p></div>
       <div className="chip-line">
         <span className="sr-only">탐지 경로</span>
         {a.paths.map((p) => <b key={p}>{p} · {A.pathLabels[p]}</b>)}
@@ -153,10 +154,10 @@ function CandidateDetail({ ctx }: { ctx: Ctx }) {
               <details key={k}><summary><b>{d}</b><br />{n}{security && <small>{A.securityEvents[k][2]}</small>}</summary><p>{t}</p></details>
             ))}</div></section>
           <section className="panel obs-tile" style={order(5)}><h2><AgentTitle /></h2>
-            <p><b>AI 시연 의견</b> · {a.rec}</p><p><b>분석자 상태</b> · {canConfirm ? (s.approved[c.concept] ? "확정 완료" : "원문 검토 대기") : "확정 보류"}</p>
+            <p><b>저장된 판정</b> · {a.rec}</p><HumanSummary ctx={ctx} i={i} />
             <div className="detail-decision-actions">
               {!canConfirm && <button type="button" className="sel" id="show-public-criteria" onClick={() => { const el = document.getElementById("public-criteria"); el?.focus(); el?.scrollIntoView({ block: "center" }); }}>공개 기준 보기 ↑</button>}
-              <button className="sel" id="atlas-approve" disabled={!canConfirm} onClick={approve}>{s.approved[c.concept] && canConfirm ? "분석자 확정 취소" : "검토 완료 · 이 기기에 확정 기록"}</button>
+              <button className="sel" id="atlas-approve" disabled={!canConfirm} onClick={approve}>{done && canConfirm ? "분석자 확정 취소" : "검토 완료 · 이 기기에 확정 기록"}</button>
             </div>
             <p id="save-note" role="status">{note}</p></section>
         </div>

@@ -1,182 +1,155 @@
 // 물어보기 (목업 ask + pstPreview) · PST 네트워크 (목업 network)
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { type Any, type Ctx } from "../core";
-import { CHAT_FOLLOW, chatReply, classifyChat, esc } from "../chat";
+import { assessment, type Any, type Ctx } from "../core";
+import { flightDoc } from "../pstFlight";
+import { chatReply, classifyChat } from "../chat";
 import { Choices, SafeLink } from "../parts";
 import { S, setS, useS } from "../store";
 import { AtlasLinks } from "./Detail";
 
 const AUDIENCE = ["학생", "시민", "정책 담당자"];
 
-/** 목업 selector() + bindPick(): 후보를 바꾸면 같은 화면의 다른 번호로 이동 */
-export function Selector({ ctx }: { ctx: Ctx }) {
+/** 목업 selector() + bindPick(): 후보를 바꾸면 같은 화면의 다른 번호로 이동 (blank: PST의 '후보 선택' = 전체 보기) */
+export function Selector({ ctx, blank }: { ctx: Ctx; blank?: boolean }) {
   const s = useS(), nav = useNavigate(), loc = useLocation();
   const current = loc.pathname.split("/")[1];
+  const value = blank && !/^\/network\/\d+$/.test(loc.pathname) ? "" : String(s.concept);
   return (
-    <label>탐색할 후보 <select className="sel" id="atlas-pick" value={s.concept} onChange={(e) => { setS({ question: "" }); nav(`/${current}/${e.target.value}`); }}>
+    <label>탐색할 후보 <select className="sel" id="atlas-pick" value={value} onChange={(e) => { setS({ question: "" }); nav(e.target.value === "" ? `/${current}` : `/${current}/${e.target.value}`); }}>
+      {blank && <option value="">후보 선택</option>}
       {ctx.pack.cards.map((c, i) => <option key={i} value={i}>{c.concept}</option>)}
     </select></label>
   );
 }
 
-// 목업 graphPage: 3D(원본 PST 문서) ↔ 2D(문제·해결책·기술·목적 요약 + 인용 목록)
-const NODE_PARAM = "(Number(new URLSearchParams(location.search).get('node') ?? -1))";
+// 목업 graphPage: 원본 PST 문서에 후보 요약 노드를 붙인 iframe 하나를 계속 쓰고, 후보를 바꾸면 iframe 안의 goToTopic()으로 이동한다
 let pstText: Promise<string> | null = null;
-function summaryDoc(doc: string, extra: string) {
-  return doc.replace("for(const r of hot){", "for(const r of hot){if(r.demo)continue;")
-    .replace("const cat=", () => `const start=n.length;n.push(...${extra});const cat=`)
-    .replace("const adj=n.map", "['문제에 대응','해결책 구현','목적 지원'].forEach((t,i)=>edges.push({a:start,b:start+i+1,t,demo:true}));const adj=n.map")
-    .replace("function relevant(r){", "function relevant(r){if(r.demo)return true;")
-    .replace("records.map(r=>r.co?", "records.map(r=>r.demo?'시연 · '+r.t:r.co?")
-    .replace("ids[i]+' · '+type", "(i>=start?'요약':ids[i])+' · '+type")
-    .replace("if(wide&&tall)", "if(chosen===start&&wide&&H>365){slots=[[-1,0],[1,0],[0,1]]}else if(wide&&tall)")
-    .replace("const all=[center,...visible];", "if(chosen===start&&wide&&H>365){center.y=0;visible[0].y=0;visible[1].y=0;visible[2].y=124;}const all=[center,...visible];")
-    .replace("x1:x*t+ox,y1:y*t+oy,x2:x*(1-u)+ox,y2:y*(1-u)+oy", "x1:center.x+x*t+ox,y1:center.y+y*t+oy,x2:center.x+x*(1-u)+ox,y2:center.y+y*(1-u)+oy")
-    .replace("function select(i,animate=true){", "function select(i,animate=true){$('mode').hidden=i>=start;$('returnCandidate').hidden=i===start;")
-    .replace('<button id="all">', '<button id="returnCandidate">후보로 복귀</button><button id="all">')
-    .replace("populatePicker();select(", "$('returnCandidate').onclick=()=>select(start,false);populatePicker();select(")
-    .replace("722개 항목　·　방향 관계 382건　·　공동 출현 699쌍", "원본 722개 항목 + 시연용 요약 4개")
-    .replace("ids[i]+' · '+name", "(i>=start?'시연':ids[i])+' · '+name");
-}
+type FlightFrame = HTMLIFrameElement & { pending?: Any; onFocusNode?: (id: number, base: number) => void; contentWindow: (Window & { goToTopic?: (r: Any) => void; focusPst?: (id: number | "center") => void }) | null };
 
 export function Network({ ctx }: { ctx: Ctx }) {
-  const s = useS(), A = ctx.A as Any, i = s.concept, c = ctx.pack.cards[i];
+  const s = useS(), A = ctx.A as Any, i = s.concept, c = ctx.pack.cards[i], loc = useLocation();
   const rels: Any[] = A.citedRelations[c.concept] || [], parts: string[] = A.topics[c.concept] || ["", "", ""];
   const root = c.node >= 0 ? c.node : (rels[0]?.[5] ?? -1);
-  const [idx, setIdx] = useState<number | null>(null);
-  const [doc, setDoc] = useState("");
   // 목업: 인용에서 넘어온 노드는 한 번만 쓰고 지운다
-  useEffect(() => { setIdx(S.networkNode); S.networkNode = null; setS({ pstFlat: false }); }, [i]);
-  const summary = idx == null, flat = s.pstFlat;
+  const first = useRef(true);
+  const [target, setTarget] = useState<number | null>(() => { const t = S.networkNode; S.networkNode = null; return t; });
+  useEffect(() => { if (first.current) { first.current = false; return; } setTarget(S.networkNode); S.networkNode = null; }, [loc.key]);
+  const overview = target == null && !/^\/network\/\d+$/.test(loc.pathname);
+  const frame = useRef<FlightFrame>(null);
+  const [doc, setDoc] = useState("");
+  const [pressed, setPressed] = useState([false, false, false]);
   useEffect(() => {
-    if (flat) return;
     let live = true;
-    (pstText ??= fetch(ctx.pstDoc).then((r) => r.text())).then((raw) => {
-      const extra = JSON.stringify([[c.concept, "TECHNOLOGY"], [parts[0], "PROBLEM"], [parts[1], "SOLUTION"], [parts[2], "PURPOSE"]]).replace(/</g, "\\u003c");
-      const d = summary ? summaryDoc(raw, extra) : raw;
-      if (live) setDoc(d.replace(NODE_PARAM, summary ? "start" : String(idx)));
-    });
+    (pstText ??= fetch(ctx.pstDoc).then((r) => r.text())).then((raw) => { if (live) setDoc(flightDoc(raw, [c.concept, ...parts])); });
     return () => { live = false; };
-  }, [flat, idx, i]);
-  const show = (f: boolean, n: number | null = null) => { setS({ pstFlat: f }); setIdx(n); };
-  const notes = <div className="candline"><b>{c.concept} · PST 요약</b> <small>사전 작성한 시연용 관계입니다.</small>{root >= 0 && <button onClick={() => show(false, root)}>원본 연결 보기 ↗</button>}</div>;
-  const facts = <section className="candfacts"><h2>{c.concept} · 저장된 근거</h2>
-    {(c.stage_evidence || []).length ? (c.stage_evidence || []).map((x: Any, k: number) => <p key={k}><SafeLink url={x.url} label={x.publisher + " · " + x.date} />　{x.claim}</p>) : <p>별도 단계 근거가 없습니다. 후보 상세에서 출처별 기록을 확인하세요.</p>}
-    <Link to={`/detail/${i}`}>후보 상세와 출처 보기 →</Link></section>;
+  }, []); // eslint-disable-line
+  useEffect(() => {
+    const f = frame.current;
+    if (!f || !doc) return;
+    const req = { index: overview ? -1 : i, idx: target, root, labels: [c.concept, ...parts] };
+    f.onFocusNode = (id, base) => setPressed([id < 0, !overview && id === base, !(overview || root < 0) && id === root]);
+    f.pending = req;
+    f.contentWindow?.goToTopic?.(req);
+  }, [doc, i, overview, target]); // eslint-disable-line
+  const focus = (id: number | "center") => frame.current?.contentWindow?.focusPst?.(id);
   return (
     <div className="rv">
       <section className="rvbox">
-        <div className="rvhead"><Selector ctx={ctx} /><div className="rvlinks">
-          <button id="deep" aria-pressed={!flat} onClick={() => show(false)}>3D 네트워크</button>
-          <button id="flat" aria-pressed={flat} onClick={() => show(true)}>2D 근거</button></div></div>
-        <div id="rvrel">{flat ? <>
-          {notes}
-          <div className="pgrid">{[parts[0], parts[1], c.concept, parts[2]].map((v, k) => <div key={k}><small>{["문제", "해결책", "기술", "목적"][k]}</small><b>{v}</b></div>)}</div>
-          {facts}
-          {rels.map((r, k) => <article key={k} className="rvrel"><div><b>{r[0]}</b><span className={r[3] ? "" : "infer"}>{r[3] ? "명시" : "추론"} →</span><b>{r[1]}</b></div><p>“{r[4]}”</p><small>{r[2]}</small> {r[5] >= 0 && <button onClick={() => show(false, r[5])}>3D에서 보기 ↗</button>}</article>)}
-        </> : <>
-          {summary ? notes : <div className="candline">{c.concept} · 원본 네트워크 탐색 <button onClick={() => show(false)}>후보 요약으로</button></div>}
-          <iframe className="pst-frame" title="후보별 PST 네트워크" srcDoc={doc} />
-          {facts}
-        </>}</div>
+        <div className="pstTop"><Selector ctx={ctx} blank /><div id="pstControls" role="group" aria-label="네트워크 보기">
+          <button id="pstAll" aria-pressed={pressed[0]} title="선택한 후보를 유지하고 전체 네트워크 보기" onClick={() => focus(-1)}>전체 보기</button>
+          <button id="pstCenter" aria-pressed={pressed[1]} disabled={overview} title={overview ? "먼저 후보를 선택하세요" : "선택한 후보의 문제·해결책·기술 보기"} onClick={() => focus("center")}>후보 중심</button>
+          <button id="pstSource" aria-pressed={pressed[2]} disabled={overview || root < 0} title={overview ? "먼저 후보를 선택하세요" : root < 0 ? "이 후보에 직접 연결된 원본 항목이 없습니다" : "선택 후보와 연결된 원본 항목 보기"} onClick={() => focus(root)}>원본 연결</button></div></div>
+        <div id="rvrel" style={{ marginTop: 12 }}><iframe id="flightFrame" ref={frame} title="PST 네트워크" className="pst-frame" srcDoc={doc} />
+          <div id="pstFacts">{!overview && <section className="candfacts"><h2>{c.concept} · 저장된 근거</h2>
+            {(c.stage_evidence || []).length ? (c.stage_evidence || []).map((x: Any, k: number) => <p key={k}><SafeLink url={x.url} label={x.publisher + " · " + x.date} />　{x.claim}</p>) : <p>별도 단계 근거가 없습니다. 후보 상세에서 출처별 기록을 확인하세요.</p>}
+            <Link to={`/detail/${i}`}>후보 상세와 출처 보기 →</Link></section>}</div></div>
       </section>
-      <AtlasLinks i={i} />
+      <div id="pstLinks">{!overview && <AtlasLinks i={i} />}</div>
     </div>
   );
 }
 
-function PstPreview({ relations, onCite }: { relations: Any[]; onCite: (i: number) => void }) {
-  const groups = new Map<string, { relation: Any; index: number }[]>();
-  relations.forEach((relation, index) => { const t = relation[1]; if (!groups.has(t)) groups.set(t, []); groups.get(t)!.push({ relation, index }); });
-  return (
-    <div className="pst-diagram">{[...groups].map(([target, entries]) => (
-      <div key={target} className="pst-group">
-        <div className="pst-sources">{entries.map(({ relation: r, index }) => (
-          <div key={index} className="pst-branch">
-            <button type="button" className={"edge-preview from-node " + (r[6] === "TECHNOLOGY" ? "tech" : "")} data-cite={index} onClick={() => onCite(index)}>
-              <small>{r[6] === "TECHNOLOGY" ? "기술" : r[6] === "SOLUTION" ? "해결책" : "근거 노드"}</small><strong>{r[0]}</strong></button>
-            <i aria-hidden="true" className={"pst-link " + (r[3] ? "" : "inferred")} />
-          </div>
-        ))}</div>
-        <div className="to-node"><small>{entries[0].relation[7] === "PROBLEM" ? "핵심 문제" : "연결 대상"}</small><strong>{target}</strong></div>
-      </div>
-    ))}</div>
-  );
-}
+type Turn = { text: string; intent: string; context?: string; reader: string; html: string; ready: number };
+// 목업 candidateChats·glDraft·glUndo: 후보별 대화, 작성 중인 질문, 새 대화 직전 기록 (새로고침 전까지 유지)
+const candidateChats = new Map<number, Turn[]>(), glDraft = new Map<number, string>(), glUndo = new Map<number, Turn[]>();
+const GL_ROLES: Record<string, [string, string]> = { "시민": ["life", "생활에서 어디에 쓰여?"], "학생": ["study", "어떤 전공과 관련 있어?"], "정책 담당자": ["policy", "지원 검토에 어떤 자료가 필요해?"] };
+const GL_NEXT: Record<string, [string, string]> = { summary: ["stage", "어디까지 개발됐는지도 살펴볼까요?"], decision: ["source", "판정에 쓰인 자료도 보여드릴까요?"], stage: ["next", "다음에 확인할 근거도 살펴볼까요?"], trend: ["expand", "출처별로 나눠서 비교해 볼까요?"], problem: ["source", "관련 자료를 같이 볼까요?"], actor: ["next", "더 확인할 자료도 정리할까요?"], route: ["decision", "공개 기준을 얼마나 충족했는지 볼까요?"], source: ["next", "아직 부족한 근거도 살펴볼까요?"] };
+const Avatar = () => <span className="agent-name"><span className="agent-mini glosa-mini" aria-hidden="true" /></span>;
 
-type Turn = { text: string; intent: string; context?: string; reader: string; html: string };
-// 목업 candidateChats: 후보별 대화 기록 (새로고침 전까지 유지)
-const candidateChats = new Map<number, Turn[]>();
-const INVITATION: Record<string, string> = { decision: "이 판단에 쓰인 자료도 같이 볼까요?", stage: "다음 단계로 넘어가려면 어떤 기록이 필요한지도 알려드릴까요?", trend: "출처별로 몇 건씩 달라졌는지 볼까요?", actor: "어떤 자료를 더 확인해야 하는지 이어서 볼까요?", summary: "이 후보가 지금 어디까지 왔는지 살펴볼까요?", problem: "관련 원문도 볼까요?" };
-const ROLE_PROMPT: Record<string, string> = { "학생": "어떤 전공과 관련 있어?", "시민": "생활에서 어디에 쓰여?", "정책 담당자": "지원사업 검토에 어떤 자료가 필요해?" };
-
+/** 목업 ask(): 글로사 대화 화면 */
 export default function Ask({ ctx }: { ctx: Ctx }) {
   const s = useS(), nav = useNavigate(), A = ctx.A as Any;
   const [, rerender] = useState(0);
-  const [draft, setDraft] = useState("");
-  const historyRef = useRef<HTMLDivElement>(null), refsRef = useRef<HTMLDetailsElement>(null);
-  const index = s.concept, c = ctx.briefs[index].card, reader = s.reader;
-  if (!candidateChats.has(index)) candidateChats.set(index, []);
-  const turns = candidateChats.get(index)!, last = turns[turns.length - 1];
-  const showPst = last && (last.intent === "problem" || (last.intent === "source" && last.context === "problem"));
-  const shown: Any[] = showPst ? (A.citedRelations[c.concept] || []) : [];
-  const prompts: string[] = A.chatFollowups[last?.intent ?? ""] || ["summary", "decision", "stage", "trend", "problem"];
-  const invitation = { ...INVITATION }, follow: Record<string, string> = { ...CHAT_FOLLOW };
-  if (!shown.length && last?.intent === "problem") { invitation.problem = "이 주제의 실제 관측 사례를 볼까요?"; follow.problem = "expand"; }
-  useEffect(() => { const h = historyRef.current; if (h) h.scrollTop = h.scrollHeight; });
+  const i = s.concept, term = ctx.briefs[i].card.concept, relations: Any[] = A.citedRelations[term] || [], reader = s.reader;
+  if (!candidateChats.has(i)) candidateChats.set(i, []);
+  const turns = candidateChats.get(i)!, last = turns[turns.length - 1];
+  const role = GL_ROLES[reader] || GL_ROLES["시민"];
+  const prompts: string[] = A.chatFollowups[last?.intent ?? ""] || ["summary", "decision", "trend"];
+  const pending = !!last && last.ready > Date.now();
+  const [draft, setDraftState] = useState(glDraft.get(i) || "");
+  const setDraft = (v: string) => { glDraft.set(i, v); setDraftState(v); };
+  useEffect(() => { setDraftState(glDraft.get(i) || ""); }, [i]);
+  const log = useRef<HTMLDivElement>(null), input = useRef<HTMLTextAreaElement>(null), atEnd = useRef(true);
+  const focusInput = () => requestAnimationFrame(() => input.current?.focus({ preventScroll: true }));
+  useLayoutEffect(() => { const el = input.current; if (el) { el.style.height = "auto"; el.style.height = Math.min(100, el.scrollHeight) + "px"; } }, [draft]);
+  useLayoutEffect(() => { const el = log.current; if (el && atEnd.current) el.scrollTop = el.scrollHeight; });
+  useEffect(() => {
+    if (!pending) return;
+    const t = setTimeout(() => { const el = log.current; atEnd.current = !el || el.scrollHeight - el.scrollTop - el.clientHeight < 45; last!.ready = 0; rerender((n) => n + 1); }, Math.max(0, last!.ready - Date.now()));
+    return () => clearTimeout(t);
+  });
 
   const changeReader = (value: string) => {
-    if (last) { last.reader = value; last.html = chatReply(ctx, index, last.intent, last.context, value); }
+    if (last) { last.reader = value; last.html = chatReply(ctx, i, last.intent, last.context, value); }
     setS({ reader: value });
   };
+  const fresh = () => {
+    if (last) { glUndo.set(i, turns); candidateChats.set(i, []); } else if (glUndo.has(i)) { candidateChats.set(i, glUndo.get(i)!); glUndo.delete(i); }
+    glDraft.delete(i); setDraftState(""); atEnd.current = true; rerender((n) => n + 1); focusInput();
+  };
   function send(text: string, selected?: string) {
-    const matched = ctx.briefs.filter((b) => text.toLowerCase().includes(b.card.concept.toLowerCase())).sort((x, y) => y.card.concept.length - x.card.concept.length)[0];
-    const target = matched ? ctx.briefs.indexOf(matched) : index;
+    if (!text || pending) return;
+    const matched = selected ? null : ctx.briefs.filter((b) => text.toLowerCase().includes(b.card.concept.toLowerCase())).sort((x, y) => y.card.concept.length - x.card.concept.length)[0];
+    const target = matched ? ctx.briefs.indexOf(matched) : i;
     if (!candidateChats.has(target)) candidateChats.set(target, []);
     const thread = candidateChats.get(target)!, prev = thread[thread.length - 1];
     const context = prev && ["source", "expand"].includes(prev.intent) ? prev.context : prev?.intent;
-    const request = selected || classifyChat(text, context);
-    const intent = request === "continue" ? (follow[prev?.intent ?? ""] || "summary") : request;
-    thread.push({ text, intent, context, reader, html: chatReply(ctx, target, intent, context, reader) });
-    if (target !== index) nav("/ask/" + target);
-    else { rerender((n) => n + 1); document.getElementById("atlas-question")?.focus({ preventScroll: true }); }
+    let intent = selected || classifyChat(text, context);
+    if (!selected && /^(응|네|그래|좋아|예)(보여주세요|보여줘|알려줘|부탁해|해주세요)?[.!?~]*$/.test(text.replace(/\s+/g, "")) && prev) intent = "continue";
+    if (intent === "continue") intent = GL_NEXT[prev?.intent ?? ""]?.[0] || "summary";
+    if (intent === "unknown" && matched) intent = "summary";
+    thread.push({ text, intent, context, reader, html: chatReply(ctx, target, intent, context, reader), ready: Date.now() + 450 });
+    if (!selected) { glDraft.delete(i); setDraftState(""); }
+    atEnd.current = true;
+    if (target !== i) nav("/ask/" + target); else { rerender((n) => n + 1); focusInput(); }
   }
-  const cite = (i: number) => { if (refsRef.current) refsRef.current.open = true; document.getElementById("citation-" + i)?.focus(); };
+  const chips = (keys: string[]) => keys.map((k) => <button key={k} type="button" data-intent={k} disabled={pending} onClick={(e) => send(e.currentTarget.textContent || "", k)}>{A.chatQuestions[k] || role[1]}</button>);
+  const refs = (t: Turn) => !relations.length || !(t.intent === "problem" || (t.intent === "source" && t.context === "problem")) ? null : (
+    <details className="glrefs" open={t.intent === "source"}><summary>관련 원문 {relations.length}건</summary>{relations.map(([from, to, id, direct, quote, node], k) => (
+      <div key={k}><b>{from} → {to}</b><p>{quote || "인용문 미수록"}</p><Link data-atlas-node={node} to={`/network/${i}`} onClick={() => { S.networkNode = Number(node); }}>{id} · {direct ? "명시" : "추론"} 관계 보기 ↗</Link></div>))}</details>);
 
   return (
-    <section className="chat-shell">
-      <header className="chat-tools"><strong className="agent-name"><span className="agent-mini glosa-mini" aria-hidden="true" />글로사</strong>
-        <label>답변 대상 <select className="sel" id="atlas-reader" aria-label="답변 대상" value={reader} onChange={(e) => changeReader(e.target.value)}><Choices values={AUDIENCE} /></select></label>
-        <Selector ctx={ctx} /><Link to={`/network/${index}`}>PST 네트워크 ↗</Link></header>
-      <div className="chat-columns">
-        <section className="chat-body">
-          <div ref={historyRef} className="chat-history" role="log" aria-label="후보별 대화" aria-live="polite">
-            <p className="chat-intro"><b>{c.concept}</b>에 대해 무엇이 궁금하세요? 후보가 선정된 이유나 실제로 확인된 사례부터 물어보세요.</p>
-            {turns.map((t, i) => <div key={i} style={{ display: "contents" }}>
-              <div className="question-bubble">{t.text}</div>
-              <article className="chat-reply" dangerouslySetInnerHTML={{ __html: `<h3 class="agent-name"><span class="agent-mini glosa-mini" aria-hidden="true"></span>글로사 <small>${esc(c.concept)} · ${esc(t.reader)}</small></h3>${t.html}${t === last && invitation[t.intent] ? `<p class="chat-invite">${invitation[t.intent]}</p>` : ""}` }} />
-            </div>)}
-          </div>
-          {shown.length > 0 && <details ref={refsRef} className="chat-refs"><summary>PST 원문 인용 {shown.length}건</summary>
-            {shown.map(([from, , id, , quote, node], i) => (
-              <article key={i} tabIndex={-1} id={`citation-${i}`} className="atlas-citation"><b>{from}</b><p>{quote || "인용문 미수록"}</p>
-                <Link data-atlas-node={node} to={`/network/${index}`} onClick={() => setS({ networkNode: Number(node) })}>{id} ↗</Link></article>
-            ))}</details>}
-          <div className="chat-bottom">
-            <div className="followups"><button type="button" id="role-prompt" onClick={() => send(ROLE_PROMPT[reader])}>{ROLE_PROMPT[reader]}</button>
-              {prompts.map((k) => <button key={k} type="button" data-intent={k} onClick={() => send(A.chatQuestions[k], k)}>{A.chatQuestions[k]}</button>)}</div>
-            <form id="atlas-form" onSubmit={(e) => { e.preventDefault(); const text = draft.trim(); if (text) { setDraft(""); send(text); } }}>
-              <input id="atlas-question" type="text" aria-label="후속 질문" placeholder="이 후보에 대해 물어보세요" required value={draft} onChange={(e) => setDraft(e.target.value)} />
-              <button aria-label="질문 보내기">↑</button></form>
-          </div>
-        </section>
-        <aside className="chat-side">
-          <section><h2>PST 연결 구조 미리보기</h2>{shown.length ? <PstPreview relations={shown} onCite={cite} /> : <p>문제와 해결책을 물어보면 연결된 원문 관계를 살펴볼 수 있습니다.</p>}</section>
-          <section><h2>근거 자료</h2><Link to={`/detail/${index}`}>후보 상세와 관측표</Link> · <Link to={`/review/${index}`}>근거 검토 기록</Link></section>
-          <Link className="network-jump" to={`/network/${index}`}>전체 PST 네트워크 지도에서 탐색 ↗</Link>
-        </aside>
-      </div>
-    </section>
+    <section className="glchat"><header className="glhead"><div className="glbrand"><Avatar /><div><b>글로사</b><small>미래기술 분석 도우미</small></div></div>
+      <div className="glsettings"><Selector ctx={ctx} /><label>답변 대상 <select className="sel" id="atlas-reader" disabled={pending} value={reader} onChange={(e) => changeReader(e.target.value)}><Choices values={AUDIENCE} /></select></label>
+        <button id="glnew" disabled={pending || (!last && !glUndo.has(i))} onClick={fresh}>{!last && glUndo.has(i) ? "이전 대화 복원" : "＋ 새 대화"}</button></div></header>
+      <div className="glcontext"><strong>{term}</strong><span>{assessment(ctx.A, ctx.briefs[i]).stage}</span><nav><Link to={`/detail/${i}`}>후보 상세</Link><Link to={`/review/${i}`}>근거 검토</Link><Link to={`/network/${i}`}>PST 네트워크 ↗</Link></nav></div>
+      <div className="gllog" role="log" aria-label="글로사와의 대화" aria-live="polite" tabIndex={0} ref={log}><div className="glinner">
+        <div className="glagent"><Avatar /><div className="glcontent"><div className="glby">글로사</div><article>안녕하세요! <b>{term}</b>에 대해 함께 알아봐요.<br />선정 이유, 현장 적용 사례, 관측량 변화 중 무엇이 궁금하세요?</article>
+          {!last && <div className="glstart">{chips(["decision", "stage", "trend", "problem"])}</div>}</div></div>
+        {turns.map((t, k) => <Fragment key={k}>
+          <div className="gluser"><div>{t.text}</div></div>
+          <div className="glagent"><Avatar /><div className="glcontent"><div className="glby">글로사 <small>{t.reader} 관점</small></div>
+            <article>{t === last && pending ? <span role="status" aria-label="답변 준비 중" className="glwait"><i /><i /><i /></span> : <>
+              <div style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: t.html }} />{refs(t)}{GL_NEXT[t.intent] && <p className="glinvite">{GL_NEXT[t.intent][1]}</p>}</>}</article></div></div>
+        </Fragment>)}</div></div>
+      <footer className="glbottom"><div className="glinner">
+        <div className="glquick">{last && GL_NEXT[last.intent] && <button type="button" data-intent="continue" disabled={pending} onClick={(e) => send(e.currentTarget.textContent || "", "continue")}>네, 보여주세요</button>}
+          {chips(last ? [...new Set([...prompts.slice(0, 2), role[0]])] : ["summary", role[0], "source"])}</div>
+        <form id="glform" onSubmit={(e) => { e.preventDefault(); send(draft.trim()); }}>
+          <textarea rows={1} id="atlas-question" ref={input} aria-label="글로사에게 질문하기" placeholder={`${term}에 대해 질문하세요`} value={draft} onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && e.keyCode !== 229) { e.preventDefault(); if (!pending) send(draft.trim()); } }} />
+          <button type="submit" title="질문 보내기" aria-label="질문 보내기" disabled={!draft.trim() || pending}><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20V4m-7 7 7-7 7 7" /></svg></button></form>
+        <div className="glhint"><span>저장된 자료에서 질문에 맞는 답변을 제공합니다.</span><span>Enter 전송　Shift + Enter 줄바꿈</span></div></div></footer></section>
   );
 }

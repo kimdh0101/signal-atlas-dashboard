@@ -7,8 +7,8 @@ import Overview, { Catalog } from "./pages/Overview";
 import Detail from "./pages/Detail";
 import Ask, { Network } from "./pages/Ask";
 import Detection from "./pages/Detection";
-import Tasks from "./pages/Tasks";
-import { Field, MapView, Method, Replay, Review } from "./pages/Pack";
+import { MapView, Replay } from "./pages/Pack";
+import Review from "./pages/Review";
 
 /** 목업 route(): detail·network·ask·candidates 뒤의 번호를 선택 후보로 */
 function Pick({ ctx, children }: { ctx: Ctx; children: JSX.Element }) {
@@ -31,12 +31,12 @@ export default function AtlasRoutes({ ctx }: { ctx: Ctx }) {
       <Route path="/network/:i?" element={<Pick ctx={ctx}><Network ctx={ctx} /></Pick>} />
       <Route path="/ask/:i?" element={<Pick ctx={ctx}><Ask ctx={ctx} /></Pick>} />
       <Route path="/candidates/:i?" element={<Pick ctx={ctx}><Detection ctx={ctx} /></Pick>} />
-      <Route path="/field" element={<Field ctx={ctx} />} />
+      <Route path="/field/*" element={<Navigate to="/catalog" replace />} />
       <Route path="/map" element={<MapView ctx={ctx} />} />
       <Route path="/review/:i?" element={<Review ctx={ctx} />} />
-      <Route path="/replay" element={<Replay ctx={ctx} />} />
-      <Route path="/tasks" element={<Tasks ctx={ctx} />} />
-      <Route path="/method" element={<Method ctx={ctx} />} />
+      <Route path="/replay/:sub?" element={<Replay ctx={ctx} />} />
+      <Route path="/tasks/*" element={<Navigate to="/candidates" replace />} />
+      <Route path="/method" element={<Navigate to="/replay/method" replace />} />
       <Route path="*" element={<Navigate to="/overview" replace />} />
     </Routes>
   );

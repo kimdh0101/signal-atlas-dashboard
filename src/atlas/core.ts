@@ -1,6 +1,7 @@
 // 목업 화면 스크립트의 공통 계산을 그대로 옮긴 것 (후보 판정·공개 기준·월별 관측)
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { Card, CandidateCases, Mock, Workpack, CaseEvidence } from "../lib/types";
+import { S, saveLS, setS, VERDICT_KEY, type Stamp } from "./store";
 
 export type Any = any;
 
@@ -89,7 +90,66 @@ export function reviewRows(ctx: Ctx): RevRow[] {
     return { b, c, i, a, pre, post, level, score: (post - pre) / (pre + post || 1), rise: scan.rising.length, priority: scan.status, pass: a.checks.filter(Boolean).length };
   }).sort((u, v) => Number(!!v.a.paths.length) - Number(!!u.a.paths.length) || v.rise - u.rise || v.post - v.pre - (u.post - u.pre));
 }
-export function labelFor(b: Brief, A: AtlasExtra, approved: Record<string, boolean>) {
-  if (!assessment(A, b).checks.every(Boolean)) return "근거 보완";
-  return approved[b.card.concept] ? "분석자 확정" : "확정 대기";
+/* ── 근거 검토 판정 (목업 reviewPanel 주변 함수) ── */
+export const VNAMES: Record<string, string> = { "O": "적합", "△": "부분 적합", "X": "부적합" };
+export const vshort = (g: string) => VNAMES[g] ? g + " " + VNAMES[g] : "미검토";
+export const stamped = (id: number): Stamp => S.registry.entries[id] || { grade: VNAMES[S.decisions[id]] ? S.decisions[id] : "", note: "", target: -1 };
+export type EvRow = { id: number; group: string; title: string; ai: string; why: string; excerpt: string; url: string; siblings: number[]; contrast: number[]; related: number[]; suggested: number; signals: string[]; different: boolean };
+const evCache = new WeakMap<Workpack, EvRow[]>();
+/** 목업 reviewRows: 검토 기록마다 판정 차이·관련 후보를 계산 */
+export function evidenceRows(ctx: Ctx): EvRow[] {
+  const pack = ctx.pack, hit = evCache.get(pack);
+  if (hit) return hit;
+  const urls = pack.cards.map((c) => new Set([...(c.stage_evidence || []), ...Object.values(c.sources).flatMap((x: Any) => x.examples || [])].map((x: Any) => x.url).filter(Boolean)));
+  const alias: [RegExp, number][] = [[/physical ai/i, 13], [/agent(ic)? security|secure ai agents/i, 12], [/quantum error correction/i, 30], [/quantum hardware|quantum processors/i, 3], [/저궤도 위성/, 21], [/ai data centers/i, 14]];
+  const reviews = pack.reviews as unknown as string[][];
+  const rows = reviews.map((r, id) => {
+    const [sourceGroup, title, ai, why, excerpt, url] = r;
+    const group = sourceGroup === "KISTI 후속" ? "후속 관측" : sourceGroup;
+    const siblings = reviews.flatMap((v, j) => j !== id && url && v[5] === url ? [j] : []);
+    const shared = siblings.some((j) => reviews[j][2] !== ai);
+    const contrast = reviews.flatMap((v, j) => title && url && v[5] && v[5] !== url && v[1].trim().toLowerCase() === title.trim().toLowerCase() && v[2] !== ai ? [j] : []);
+    const text = [title, why, excerpt].join(" ").toLowerCase();
+    const named = pack.cards.flatMap((c, i) => text.includes(c.concept.toLowerCase()) ? [i] : []);
+    const byUrl = urls.flatMap((set, i) => set.has(url) ? [i] : []);
+    const related = [...new Set([...named, ...alias.filter(([pat]) => pat.test(title)).map(([, i]) => i), ...byUrl])];
+    const signals: string[] = [];
+    if (shared) signals.push("동일 원문 판정 차이");
+    if (contrast.length) signals.push("출처 간 판정 차이");
+    if (ai === "△") signals.push("부분 적합");
+    if (group === "사례 근거" && (!excerpt.trim() || /발췌가 비어|발췌 없음/.test(why))) signals.push("발췌 부족");
+    if (/중복|혼입/.test(why)) signals.push("중복·혼입 의심");
+    return { id, group, title: title || why || ("검토 기록 " + (id + 1)), ai, why, excerpt, url, siblings, contrast, related, suggested: related.length === 1 ? related[0] : -1, signals, different: shared || contrast.length > 0 };
+  });
+  evCache.set(pack, rows);
+  return rows;
+}
+export function manualState(i: number) {
+  const rows = Object.values(S.registry.entries).filter((x) => x.target === i && x.grade);
+  const bad = rows.filter((x) => x.grade === "X").length, partial = rows.filter((x) => x.grade === "△").length;
+  return { rows, bad, partial, blocked: !!(bad || partial), good: rows.length - bad - partial };
+}
+export const reviewSig = (i: number) => JSON.stringify(Object.entries(S.registry.entries).filter(([, x]) => x.target === i && x.grade).map(([id, x]) => [id, x.grade]));
+/** 확정 당시와 판정 기록이 같을 때만 확정으로 본다 */
+export function confirmed(ctx: Ctx, i: number) {
+  const flag = S.approved[ctx.pack.cards[i].concept];
+  return flag === true ? reviewSig(i) === "[]" : !!flag && flag === reviewSig(i);
+}
+export function needsAttention(ctx: Ctx, x: EvRow) {
+  if (x.signals.length) return true;
+  return x.suggested >= 0 && assessment(ctx.A, ctx.briefs[x.suggested]).checks.filter(Boolean).length === 2;
+}
+export const priorityCount = (ctx: Ctx) => evidenceRows(ctx).filter((x) => needsAttention(ctx, x) && !stamped(x.id).grade).length;
+export function saveRegistry(entries: Record<string, Stamp>, log: typeof S.registry.log) {
+  const next = { entries, log: log.slice(-300) };
+  if (!saveLS(VERDICT_KEY, next)) return false;
+  setS({ registry: next });
+  return true;
+}
+export function labelFor(ctx: Ctx, b: Brief) {
+  const i = ctx.briefs.indexOf(b), m = manualState(i);
+  if (m.bad) return "공개 보류";
+  if (m.partial) return "재검토";
+  if (!assessment(ctx.A, b).checks.every(Boolean)) return "근거 보완";
+  return confirmed(ctx, i) ? "분석자 확정" : "확정 대기";
 }

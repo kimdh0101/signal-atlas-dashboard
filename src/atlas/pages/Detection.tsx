@@ -24,7 +24,7 @@ function RouteAudit({ ctx, name }: { ctx: Ctx; name: string }) {
       <section data-rule-section="A"><h3>A · 언급률 가속도</h3>
         <p>{sources.length ? "2배 이상인 출처 · " + sources.map((p: Any) => p.source + " " + p.ratio.toFixed(2) + "배").join(", ") : best.ratio == null ? "비교 가능한 출처에서 이전 6개월의 양수 기준선을 확보하지 못했습니다." : "계산 가능한 출처 중 최대 " + best.ratio.toFixed(2) + "배로 2배 기준에 미달합니다."} 월별 자료가 없거나 이전 언급률이 0이면 배수를 산출하지 않습니다.</p>
         <ul><Docs refs={top.flatMap((p: Any) => p.examples)} /></ul>
-        <details><summary>7개 출처의 월별 분자·분모와 산식</summary><p>같은 출처에서 URL 중복을 제거하고 해시태그를 뺀 수집 텍스트를 검색했습니다. 월별 언급률은 기술을 언급한 문서 수 ÷ 전체 문서 수입니다. 8~10월 평균을 2~7월 평균으로 나눕니다. 소수 문서의 증가도 포함되므로 건수를 함께 보세요.</p>
+        <details><summary>{ordered.length}개 출처의 월별 분자·분모와 산식</summary><p>원래 출처별로 URL 중복을 제거한 뒤 공식기관 자료를 합산하고 해시태그를 뺀 수집 텍스트를 검색했습니다. 월별 언급률은 기술을 언급한 문서 수 ÷ 전체 문서 수입니다. 8~10월 평균을 2~7월 평균으로 나눕니다. 소수 문서의 증가도 포함되므로 건수를 함께 보세요.</p>
           <div className="ob-scroll"><table className="t"><thead><tr><th>출처</th><th>2~7월 언급/전체 (월순)</th><th>8~10월 언급/전체 (월순)</th><th>월평균 언급률</th><th>배수</th></tr></thead>
             <tbody>{ordered.map((p: Any) => <tr key={p.source}><th>{p.source}</th><td>{p.monthly.slice(0, 6).map((x: Any[]) => x.slice(1).join("/")).join(" · ")}</td><td>{p.monthly.slice(6).map((x: Any[]) => x.slice(1).join("/")).join(" · ")}</td>
               <td>{pct(p.pre)} → {pct(p.post)}</td><td>{p.ratio == null ? "산출 불가" : p.ratio.toFixed(2)}</td></tr>)}</tbody></table></div></details>
@@ -35,7 +35,7 @@ function RouteAudit({ ctx, name }: { ctx: Ctx; name: string }) {
           <ul><Docs refs={audit.pairRefs} /></ul></>}
       </section>
       <section data-rule-section="C"><h3>C · 새로 관측된 기업·기관</h3>
-        <p>공식 발표에서 이 기술을 언급한 주체 {audit.actors}곳 중 2026년 8~10월에 처음 관측된 주체는 <b>{audit.new.length}곳</b>입니다. {audit.new.length >= 2 ? "신규 2곳 기준을 충족합니다." : "신규 2곳 기준에 미달합니다."} 신규 여부는 2021년 11월부터의 기업·기관·KISTI 발표 원장 안에서 비교했습니다.</p>
+        <p>공식 발표에서 이 기술을 언급한 주체 {audit.actors}곳 중 2026년 8~10월에 처음 관측된 주체는 <b>{audit.new.length}곳</b>입니다. {audit.new.length >= 2 ? "신규 2곳 기준을 충족합니다." : "신규 2곳 기준에 미달합니다."} 신규 여부는 2021년 11월부터의 기업·공식기관 발표 원장 안에서 비교했습니다.</p>
         <ul><Docs refs={audit.new} /></ul></section>
       <details><summary>대조 자료와 검색 표현</summary><p>통합 관측 원장 observations_unified.jsonl.gz 및 PPSTE 구조화 원본. URL이 있는 수집 문서에서 정규식으로 기술 표현을 확인하고, 기관명은 대소문자·공백·구두점을 정규화했습니다. 다른 표기나 수집 범위 밖 문서는 누락될 수 있습니다.</p>
         <code style={{ overflowWrap: "anywhere" }}>{audit.pattern}</code></details>
@@ -164,7 +164,7 @@ function Discovery({ ctx }: { ctx: Ctx }) {
   const cards = list.filter((x) => scan.filter === "all" || x.status === scan.filter);
   return <>
     <section className="panel obs-tile atlas-discovery">
-      <div className="atlas-banner"><div className="agent-name"><span className="agent-mini atlas-mini" aria-hidden="true" /><div><h2>아틀라스의 미래 기술 탐지</h2><small>저장 자료로 시연 · 2025.11.21 ~ 2026.11.20</small></div></div>
+      <div className="atlas-banner"><div className="agent-name"><span className="agent-mini atlas-mini" aria-hidden="true" /><div><h2>아틀라스의 미래 기술 탐지</h2><small>2025.11.21 ~ 2026.11.20</small></div></div>
         <div className="atlas-run">
           <button className="btn" data-scan onClick={() => { if (scan.playing) { scan.playing = false; paint(); return; } if (complete) { scan.step = 0; scan.filter = "priority"; } scan.playing = true; advance(); }}>
             {scan.playing ? "일시정지" : complete ? "다시 탐지" : scan.step ? "이어서 탐지" : "탐지 시작"}</button>
@@ -172,7 +172,7 @@ function Discovery({ ctx }: { ctx: Ctx }) {
       <p role="status" className="atlas-status">{messages[scan.step]}</p>
       <div className="atlas-phases">{STAGES.map((name, i) => <div key={i} className={i < scan.step ? "scanned" : ""}>{i < scan.step ? "✓" : i + 1}　{name}</div>)}</div>
       <details><summary>후보를 고르는 기준</summary><p>이 화면에서는 저장된 후보 {ctx.briefs.length}개의 전·후반 6개월 관측량을 다시 비교합니다. 실시간 수집은 하지 않습니다. A(가속도)·B(새로운 맥락)·C(사건·출처 변화)는 기존 심사에 기록된 경로입니다.</p>
-        <p>시연용 우선순위 규칙은 다음과 같습니다. 전반 1건 이상, 후반 3건 이상이면서 건수가 늘어난 출처를 셉니다. 기존 경로가 있고 이런 출처가 2종 이상이면 우선 검토, 1종 이하면 계속 관찰합니다. 경로가 없는 후보는 경로 보류로 표시합니다.</p>
+        <p>전반 1건 이상, 후반 3건 이상이면서 건수가 늘어난 출처를 셉니다. 기존 경로가 있고 이런 출처가 2종 이상이면 우선 검토, 1종 이하면 계속 관찰합니다. 경로가 없는 후보는 경로 보류로 표시합니다.</p>
         <p>수집 범위가 제한된 오픈소스·앱과 단위가 다른 위키 조회수는 증가 판정에서 제외했습니다. 관측 건수는 언급 기록이며, 실제 도입과 공개 여부는 별도 심사가 필요합니다.</p></details>
     </section>
     <section className="atlas-results">{complete && <>
@@ -220,7 +220,7 @@ export default function Detection({ ctx }: { ctx: Ctx }) {
       <p>후보 현황과 같은 {ctx.briefs.length}개 기술을 탐색합니다.</p></Tile>
     <RuleDesk key={c.concept} ctx={ctx} b={b} rows={rows.length} mirror={setFocus} />
     <div className="desk-evidence">
-      <Tile title={c.concept} id="det-concept"><small>{c.domain} · {A.snapshots[c.concept] ? "사전 평가 · 시연" : "내장 관측 원장"}</small><h3>탐지 경로</h3>
+      <Tile title={c.concept} id="det-concept"><small>{c.domain} · {A.snapshots[c.concept] ? "기존 평가" : "내장 관측 원장"}</small><h3>탐지 경로</h3>
         <p>{a.paths.length ? a.paths.map((p) => p + " · " + A.pathLabels[p]).join(" / ") : "판정 보류 · 아래에서 기준별 근거를 확인하세요."}</p><p>판정 · {a.rec}</p><p>{a.why}</p>
         {b.entry && !A.snapshots[c.concept] && Object.values(b.entry.paths as Record<string, string>).map((reason, k) => <p key={k}>{reason}</p>)}
         {mirror}<p>추가 확인 · {c.next_evidence_needed || A.snapshots[c.concept]?.why || "독립적인 단계 근거 확보"}</p></Tile>

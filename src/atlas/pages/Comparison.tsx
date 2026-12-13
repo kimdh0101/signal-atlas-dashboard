@@ -94,7 +94,7 @@ function ObservationMatrix({ A, term, peer }: { A: AtlasExtra; term: string; pee
   );
 }
 
-const GROUPS: [string, string[]][] = [["개발·오픈소스", ["개발자·기술 커뮤니티", "오픈소스(GitHub)", "오픈소스(Hugging Face)"]], ["산업·채용", ["기업 공식 발표", "채용공고", "앱 출시"]], ["확산·담론", ["SNS", "인물 발언", "영상(YouTube)"]], ["기관·정책", ["KISTI 발표", "국내외 기관 발표"]]];
+const GROUPS: [string, string[]][] = [["개발·오픈소스", ["개발자·기술 커뮤니티", "오픈소스(GitHub)", "오픈소스(Hugging Face)"]], ["산업·채용", ["기업 공식 발표", "채용공고", "앱 출시"]], ["확산·담론", ["SNS", "인물 발언", "영상(YouTube)"]], ["기관·정책", ["공식기관"]]];
 
 function ChannelCharts({ A, term, peer }: { A: AtlasExtra; term: string; peer: string }) {
   const names = [term, peer], r = names.map((n) => A.sourceEvidence[n]), counts = names.map((n) => A.halfYearCounts[n]);
