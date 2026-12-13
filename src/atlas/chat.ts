@@ -3,6 +3,7 @@
 // @ts-nocheck — 목업 원문을 그대로 두기 위해 타입 검사를 끈다
 import { assessment, isUrl, labelFor, nf, type Ctx } from "./core.js";
 import { S } from "./store.js";
+import { matchByAlias } from "../lib/aliases.js";
 
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
 const safeLink = (url, label) => isUrl(url) ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>` : esc(label);
@@ -13,8 +14,9 @@ export const GL_NEXT: Record<string, [string, string]> = { summary: ["stage", "�
 
 /** 질문에 이름이 들어 있는 후보 번호 (없으면 -1). 버튼 질문(selected)은 후보를 바꾸지 않는다 */
 export function chatTarget(ctx: Ctx, text, selected) {
-  const matched = selected ? null : ctx.briefs.filter((b) => text.toLowerCase().includes(b.card.concept.toLowerCase())).sort((x, y) => y.card.concept.length - x.card.concept.length)[0];
-  return matched ? ctx.briefs.indexOf(matched) : -1;
+  if (selected) return -1;
+  const hit = matchByAlias(ctx.briefs.map((b) => b.card), text);
+  return hit ? ctx.briefs.findIndex((b) => b.card === hit.card) : -1;
 }
 
 /** 질문 한 번 처리 (브라우저와 /api/ask가 같이 쓴다). prevIntent·prevContext는 답할 후보의 직전 대화 */

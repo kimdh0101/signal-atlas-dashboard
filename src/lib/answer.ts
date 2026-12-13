@@ -1,6 +1,7 @@
 // 전달 에이전트의 규칙 기반 답변. 에이전트 서버(agent-server/main.py)의 rule 모드와 같은 규칙.
 // 서버가 꺼져 있을 때 "오프라인 예시 답변"으로 쓴다.
 import type { Card } from "./types";
+import { matchByAlias } from "./aliases.js";
 import { expressionCap, guessAudience, publicGate, type Audience, type GateExtra } from "./expression.js";
 
 export interface Answer {
@@ -18,12 +19,13 @@ const MAJORS: Record<string, string> = {
 };
 
 export function findCard(cards: Card[], q: string): Card | null {
+  const byAlias = matchByAlias(cards, q);
+  if (byAlias) return byAlias.card;
+  // 별칭에도 없으면 예전처럼 이름의 단어가 모두 들어 있는 후보
   const norm = (s: string) => s.replace(/[\s·–-]/g, "").toLowerCase();
   const nq = norm(q);
-  // 긴 이름부터 맞춰 "AI 에이전트 보안"이 "AI 에이전트"보다 먼저 잡히게
   const sorted = [...cards].sort((a, b) => b.concept.length - a.concept.length);
-  return sorted.find((c) => nq.includes(norm(c.concept))) ??
-    sorted.find((c) => c.concept.split(/[\s·–]/).filter((w) => w.length >= 2).every((w) => nq.includes(norm(w)))) ?? null;
+  return sorted.find((c) => c.concept.split(/[\s·–]/).filter((w) => w.length >= 2).every((w) => nq.includes(norm(w)))) ?? null;
 }
 
 export function ruleAnswer(cards: Card[], q: string, chosen: Audience | null, gate: (c: Card) => GateExtra = () => ({})): Answer {
