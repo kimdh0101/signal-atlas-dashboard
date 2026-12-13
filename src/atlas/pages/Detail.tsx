@@ -119,7 +119,7 @@ function CandidateDetail({ ctx }: { ctx: Ctx }) {
   const channels = docSources.filter(([, x]) => x.n > 0).sort((x, y) => y[1].n - x[1].n);
   const events: [string, string, string][] = security ? A.securityEvents
     : channels.filter(([, x]) => x.first).map(([name, x]) => [x.first, name, "출처별 최초 관측 · " + name] as [string, string, string]).sort((x, y) => String(x[0]).localeCompare(String(y[0])));
-  const hints = security ? ["언급 주체 12곳 · 독립 도입 기관 1곳", "기존 평가에서 2종 이상", "샌드박스 해법 · 2026.03"]
+  const hints = security ? ["독립 도입 기관 사례 추가 확인 필요", "기존 평가에서 2종 이상", "샌드박스 해법 · 2026.03"]
     : [`관측 주체 하한 ${b.actors}곳`, `원장 출처 ${c.source_types_present}종`, a.stage];
   const approve = () => {
     if (!canConfirm) return;
