@@ -1754,8 +1754,7 @@ body,body *{word-break:keep-all;overflow-wrap:break-word}
 @media(min-width:1051px){#view .candidate-detail-board{align-items:stretch}#view .detail-stack{display:flex;flex-direction:column}#view .detail-stack>.obs-tile:last-child{flex:1}}
 @media(min-width:1051px){#view .detail-stack>.obs-tile:last-child{display:flex;flex-direction:column}#view .detail-stack>.obs-tile:last-child .next-note{margin-top:auto}}
 
-/* 물어보기: 대화 전에는 패널을 내용 높이로 줄이고 입력창을 시작 질문 바로 아래에 둔다 */
-.glchat:not(:has(.gluser)){height:auto;min-height:0}
-.gllog:not(:has(.gluser)){flex:none;padding:34px 20px 22px}
-.gllog:not(:has(.gluser)) .glinner{margin:0 auto}
+/* 물어보기: 대화 전에는 인사와 시작 질문을 가운데로 모으고, 시작 칩을 한 줄로 */
+.gllog:not(:has(.gluser)):has(.glstart){display:flex}
+.gllog:not(:has(.gluser)) .glinner{margin:auto;padding-bottom:60px}
 @media(min-width:900px){.glstart{grid-template-columns:repeat(3,minmax(0,1fr))}}
