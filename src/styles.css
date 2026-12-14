@@ -214,3 +214,5 @@ body,body *{word-break:keep-all;overflow-wrap:break-word}
 .m-view h1,.m-view h2,.m-view h3,.empty{text-wrap:balance}
 
 .brand .logo,.m-brand .logo{background:#edeef8!important;box-shadow:inset 0 0 0 1px #c5c9e8}.m-brand .logo img,.brand .logo img{display:block;width:22px;height:22px}
+.m-brand .m-word{display:block;width:140px;height:auto}
+.m-top small{margin-left:0;margin-top:4px}.m-brand .m-word{margin-top:2px}

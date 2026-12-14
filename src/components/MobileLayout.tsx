@@ -16,7 +16,7 @@ export default function MobileLayout({ children }: { children: ReactNode }) {
   return (
     <div className="m-shell">
       <header className="m-top">
-        <Link to="/m/about" className="m-brand"><span className="logo"><img src="/logo-mark.png" alt="" width="22" height="22" /></span><b>시그널 아틀라스</b></Link>
+        <Link to="/m/about" className="m-brand"><img className="m-word" src="/logo-signal-atlas-bold.png" alt="시그널 아틀라스" width="140" height="14" /></Link>
         <small>미래기술 약신호 탐지 에이전트</small>
       </header>
       <main className="m-view" key={loc.pathname}>{children}</main>
