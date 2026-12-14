@@ -1412,14 +1412,14 @@ html[data-theme=dark]{background:#101115}
 #view .chat-refs summary{cursor:pointer}
 .chat-reply .chat-invite{color:var(--blue);font-weight:600;padding-top:6px}#view .chat-reply p+p{margin-top:9px}
 #view .agent-name{display:flex;align-items:center;gap:8px;min-width:0;line-height:1.35}
-#view .agent-name .agent-mini,#atlas-guide .agent-mini{
+#view .agent-name .agent-mini,#atlas-guide .agent-mini,.chat-dock .agent-name .agent-mini,.chat-fab .agent-mini{
   display:inline-block;flex:none;width:var(--icon-size,34px);height:var(--icon-size,34px);
   margin:0;padding:0;border:0;border-radius:50%;overflow:hidden;
   background-image:url("/atlas-agents.png");background-repeat:no-repeat;
   box-shadow:inset 0 0 0 1px #798fb52b;
 }
 #view .agent-name .atlas-mini,#atlas-guide .atlas-mini{background-color:#e4efff;background-size:344.32% auto;background-position:18.3% 9%}
-#view .agent-name .glosa-mini,#atlas-guide .glosa-mini{background-color:#f5efff;background-size:339.27% auto;background-position:79% 7%}
+#view .agent-name .glosa-mini,#atlas-guide .glosa-mini,.chat-dock .agent-name .glosa-mini,.chat-fab .glosa-mini{background-color:#f5efff;background-size:339.27% auto;background-position:79% 7%}
 #view .chat-tools .agent-name{--icon-size:42px;font-size:18px}
 #view .chat-reply .agent-name{--icon-size:32px}
 #view .chat-reply .agent-name small{min-width:0;overflow-wrap:anywhere}
@@ -1768,3 +1768,8 @@ body,body *{word-break:keep-all;overflow-wrap:break-word}
 .linklike{font:inherit;background:none;border:0;padding:0;color:var(--blue);cursor:pointer;font-weight:inherit}.linklike:hover{text-decoration:underline}
 @media(max-width:620px){.chat-fab{right:14px;bottom:14px}.chat-dock{right:8px;bottom:82px;width:calc(100vw - 16px);height:calc(100dvh - 100px)}}
 .chat-dock .glsettings label:first-child{flex:1 1 100%}.chat-dock .glsettings label:nth-child(2){flex:1 1 0}.chat-dock .glsettings label select{flex:1}.chat-dock .glquick{flex-wrap:wrap;gap:6px}.chat-dock .glquick button{font-size:12px;padding:5px 10px}.chat-dock .glcontext nav{margin-left:0;width:100%;justify-content:flex-end}
+.chat-fab{width:66px;height:66px;background:#fff;color:#162340;border:3px solid #162340;padding:0;overflow:visible}
+.chat-fab:hover{background:#f5efff}.chat-fab[aria-expanded=true]{background:#162340;color:#fff}
+.chat-fab .fab-avatar{--icon-size:58px;display:block}
+.chat-dock{width:min(440px,calc(100vw - 32px));height:min(660px,calc(100dvh - 140px));bottom:104px}
+@media(max-width:620px){.chat-dock{width:calc(100vw - 16px);height:calc(100dvh - 110px);bottom:90px}}
