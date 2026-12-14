@@ -6,9 +6,9 @@ import { Choices, SafeLink, Tile } from "../parts";
 import { S, setS, useS } from "../store";
 import { Proof } from "./Detail";
 
-const MX_LABELS = ["기업\n발표", "인물\n발언", "SNS", "공식\n기관", "기술\n커뮤니티", "YouTube", "Hugging\nFace", "GitHub", "위키\n일별", "앱\n출시", "채용\n공고"];
-const MX_GRADES = ["0", "1–4", "5–19", "20–99", "100–299", "300+"];
-const mxScale = (v?: number) => v == null ? "none" : v >= 300 ? 5 : v >= 100 ? 4 : v >= 20 ? 3 : v >= 5 ? 2 : v > 0 ? 1 : 0;
+const MX_LABELS = ["기업\n발표", "인물\n발언", "SNS", "공식\n기관", "기술\n커뮤니티", "YouTube", "Hugging\nFace", "GitHub", "위키\n일별(참고)", "앱\n출시", "채용\n공고"];
+const MX_GRADES = ["0", "1–9", "10–49", "50–199", "200+"];
+const mxScale = (v?: number, k = "") => v == null ? "none" : Math.min(v >= 200 ? 4 : v >= 50 ? 3 : v >= 10 ? 2 : v > 0 ? 1 : 0, k === "위키 조회수" ? 2 : 4);
 const mxName = (k: string) => k === "위키 조회수" ? "위키 일별 기록" : k;
 const norm = (t: string) => t.toLowerCase().replace(/\s+/g, "");
 const Br = ({ t }: { t: string }) => <>{t.split("\n").map((x, i) => <Fragment key={i}>{i ? <br /> : null}{x}</Fragment>)}</>;
@@ -48,8 +48,8 @@ export function MapView({ ctx }: { ctx: Ctx }) {
           <button data-col={i} data-sort={on ? (dir < 0 ? "↓" : "↑") : ""} title={mxName(k) + " 기준 정렬"} aria-label={mxName(k) + " 기준 정렬"} onClick={() => sortBy(k)}><Br t={MX_LABELS[i] ?? k} /></button></th>; })}</tr></thead>
         <tbody>{cards.length ? cards.map((c) => { const i = pack.cards.indexOf(c); return (
           <tr key={i} data-i={i} className={sel === i ? "mxon" : ""} onClick={() => setS({ concept: i })}><th scope="row"><button title={c.concept + " · " + c.domain}>{c.concept}</button></th>
-            {names.map((k) => { const v = amount(c, k), val = v == null ? "—" : nf(v), tip = c.concept + " · " + mxName(k) + " · " + (v == null ? "집계 없음" : val + "건");
-              return <td key={k} className={k === key ? "mxsort" : ""}>{v! > 0 ? <button data-level={mxScale(v)} title={tip} aria-label={tip + " 원문 확인"} onClick={() => setOpen(k)}>{val}</button> : <span data-level={mxScale(v)} title={tip}>{val}</span>}</td>; })}</tr>); })
+            {names.map((k) => { const v = amount(c, k), val = v == null ? "—" : nf(v), tip = c.concept + " · " + mxName(k) + " · " + (v == null ? "집계 없음" : val + (k === "위키 조회수" ? "일 조회 기록(참고, 다른 열과 같은 척도 아님)" : "건 · 이 출처 전체의 " + (100 * v / pack.coverage[k].n).toFixed(1) + "%"));
+              return <td key={k} className={k === key ? "mxsort" : ""}>{v! > 0 ? <button data-level={mxScale(v, k)} title={tip} aria-label={tip + " 원문 확인"} onClick={() => setOpen(k)}>{val}</button> : <span data-level={mxScale(v, k)} title={tip}>{val}</span>}</td>; })}</tr>); })
           : <tr><td colSpan={12} className="mxempty">조건에 맞는 기술이 없습니다. 검색어나 분야를 변경해 주세요.</td></tr>}</tbody></table></div>
       <div className="mxfoot"><span id="mxchosen">{x && <Link to={"/detail/" + sel}>{x.concept} 상세 보기 →</Link>}</span></div></section>
       <div className="map-summaries">{x && <>
