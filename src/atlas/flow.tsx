@@ -18,11 +18,11 @@ export function AgentRobot({ mode = "idle", foundAt }: { mode?: string; foundAt?
   const style = { "--robot-time": `-${now}ms`, "--reaction-time": `-${Math.max(0, Math.round(now - (foundAt ?? now)))}ms` } as React.CSSProperties;
   return (
     <svg className="agent-robot" data-state={mode} viewBox="0 0 80 80" fill="none" aria-hidden="true" focusable="false" style={style}>
-      <rect x="34" y="5" width="12" height="21" rx="6" fill="#1e6ef4" />
-      <rect x="3" y="31" width="19" height="21" rx="6" fill="#2f81f9" /><rect x="58" y="31" width="19" height="21" rx="6" fill="#2f81f9" />
-      <rect x="11" y="13" width="58" height="58" rx="12" fill="#93c9ff" />
+      <rect x="34" y="5" width="12" height="21" rx="6" fill="#4e5ac4" />
+      <rect x="3" y="31" width="19" height="21" rx="6" fill="#5e69ca" /><rect x="58" y="31" width="19" height="21" rx="6" fill="#5e69ca" />
+      <rect x="11" y="13" width="58" height="58" rx="12" fill="#aeb3e4" />
       <g className="robot-eyes"><ellipse className="robot-eye" cx="30" cy="37" rx="4.4" ry="4.5" fill="#080808" /><ellipse className="robot-eye" cx="50" cy="37" rx="4.4" ry="4.5" fill="#080808" /></g>
-      <path className="robot-brow left" d="M25 27 Q30 25 35 27" stroke="#273c59" strokeWidth="2.3" strokeLinecap="round" /><path className="robot-brow right" d="M45 27 Q50 25 55 27" stroke="#273c59" strokeWidth="2.3" strokeLinecap="round" />
+      <path className="robot-brow left" d="M25 27 Q30 25 35 27" stroke="#272c59" strokeWidth="2.3" strokeLinecap="round" /><path className="robot-brow right" d="M45 27 Q50 25 55 27" stroke="#272c59" strokeWidth="2.3" strokeLinecap="round" />
       <rect className="robot-mouth" x="30" y="51" width="20" height="6" rx="3" fill="white" />
     </svg>
   );

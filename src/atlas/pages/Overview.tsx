@@ -6,7 +6,7 @@ import { Choices, MiniTrend } from "../parts";
 import PipelineLine from "../PipelineLine";
 import { S, openChat, setS, useS } from "../store";
 
-const revColor = (r: RevRow) => r.priority === "priority" ? "#2454CF" : r.priority === "watch" ? "#C06A08" : "#79859B";
+const revColor = (r: RevRow) => r.priority === "priority" ? "#3d49b6" : r.priority === "watch" ? "#C06A08" : "#797c9b";
 function RevFlag({ ctx, r }: { ctx: Ctx; r: RevRow }) {
   const s = labelFor(ctx, r.b), warn = ["공개 보류", "재검토", "근거 보완"].includes(s);
   return <span className={"rvtag " + (warn ? "need" : "met")}>{warn ? "△" : "✓"} {s}</span>;
