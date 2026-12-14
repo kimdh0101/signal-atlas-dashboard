@@ -1779,8 +1779,9 @@ body,body *{word-break:keep-all;overflow-wrap:break-word}
 /* 로고: 사이드바 마크, 사용법 창 워드마크 */
 .team-mark{background:#edeef8!important;box-shadow:inset 0 0 0 1px #c5c9e8!important}
 .team-mark img{width:28px;height:28px;display:block;image-rendering:auto}
-.guide-logo{display:block;margin:0 0 8px;height:19px;width:auto}
+.guide-logo{display:block;margin:0;width:172px;height:auto}#atlas-guide header h2{margin:0;font-size:15px;font-weight:650;color:var(--sub)}
 
 .team strong{line-height:1}.team-word{display:block;width:132px;height:auto;margin-bottom:5px}
 .team{display:block}.team-mark{display:none}.team-word{width:172px;margin:2px 0 7px}
 .app.collapsed .team{display:flex}.app.collapsed .team-mark{display:grid}
+#atlas-guide header{justify-content:flex-start;gap:14px}#atlas-guide header .guide-close{margin-left:auto}

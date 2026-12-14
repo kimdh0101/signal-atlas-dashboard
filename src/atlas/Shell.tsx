@@ -127,7 +127,7 @@ export default function Shell({ ctx, children }: { ctx: Ctx | null; children: Re
       {ctx && <ChatDock ctx={ctx} />}
       {guide && <Modal id="atlas-guide" aria-labelledby="guide-title" onClose={() => { setGuide(false); try { localStorage.setItem("signal-atlas-guide-seen-v1", "1"); } catch { /* 무시 */ } }}>
         <form method="dialog">
-          <header><img className="guide-logo" src="/logo-signal-atlas.png" alt="" width="190" height="19" /><h2 id="guide-title">시그널 아틀라스 사용법</h2><button className="guide-close" aria-label="사용법 닫기">×</button></header>
+          <header><img className="guide-logo" src="/logo-signal-atlas-bold.png" alt="" width="172" height="17" /><h2 id="guide-title">사용법</h2><button className="guide-close" aria-label="사용법 닫기">×</button></header>
           <ol className="guide-body">
             <li><span className="guide-symbol" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65">{ICON_PATHS.overview}</svg></span>
               <div><b>후보 현황</b><p>종합 화면의 점을 선택해 기술별 변화를 비교하세요. 기술 후보 목록에서는 검색한 결과를 CSV로 저장할 수 있어요.</p></div></li>
