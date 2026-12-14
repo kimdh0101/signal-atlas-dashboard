@@ -15,7 +15,6 @@ export default function ChatDock({ ctx }: { ctx: Ctx }) {
   return (
     <>
       {open && <div className="chat-dock" id="chat-dock" role="dialog" aria-label="글로사에게 물어보기">
-        <button type="button" className="dock-close" aria-label="물어보기 닫기" onClick={() => setS({ chat: false })}>×</button>
         <Ask ctx={ctx} dock />
       </div>}
       <button type="button" className="chat-fab" aria-label={open ? "물어보기 닫기" : "물어보기 열기"} aria-expanded={open} aria-controls="chat-dock" title="글로사에게 물어보기"

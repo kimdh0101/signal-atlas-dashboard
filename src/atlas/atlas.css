@@ -1773,3 +1773,5 @@ body,body *{word-break:keep-all;overflow-wrap:break-word}
 .chat-fab .fab-avatar{--icon-size:58px;display:block}
 .chat-dock{width:min(440px,calc(100vw - 32px));height:min(660px,calc(100dvh - 140px));bottom:104px}
 @media(max-width:620px){.chat-dock{width:calc(100vw - 16px);height:calc(100dvh - 110px);bottom:90px}}
+.chat-dock{width:min(480px,calc(100vw - 32px));height:min(730px,calc(100dvh - 128px));bottom:100px}.chat-dock .glhead{padding:12px 14px 10px}
+@media(max-width:620px){.chat-dock{width:calc(100vw - 16px);height:calc(100dvh - 110px);bottom:90px}}
