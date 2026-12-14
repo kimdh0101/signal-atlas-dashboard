@@ -40,12 +40,12 @@ export function flightDoc(raw: string, labels: string[]): string {
  .replace('g.restore();g.globalAlpha=1;positionFan(W,H)',`
  if(flight?.travel&&chosen>=0){
  const [x,y]=points[chosen],t=Math.min(1,(performance.now()-flight.start)/flight.duration);
- g.save();g.globalAlpha=Math.min(1,t*6);g.strokeStyle='#008986';g.fillStyle='#ffffff';g.lineWidth=2.4;
+ g.save();g.globalAlpha=Math.min(1,t*6);g.strokeStyle='#1f356a';g.fillStyle='#ffffff';g.lineWidth=2.4;
  g.beginPath();g.arc(x,y,15+4*Math.sin(t*12),0,Math.PI*2);g.stroke();
  g.beginPath();g.arc(x,y,6,0,Math.PI*2);g.fill();g.stroke();
  g.font='bold 13px "Malgun Gothic",sans-serif';g.textBaseline='middle';g.textAlign='center';
  const title=n[chosen][0],width=g.measureText(title).width+24,xx=Math.max(width/2+6,Math.min(W-width/2-6,x)),yy=y<65?y+37:y-36;
- g.fillStyle='#105552';rrect(xx-width/2,yy-14,width,28,8);g.fill();g.fillStyle='#fff';g.fillText(title,xx,yy);g.restore();
+ g.fillStyle='#17274e';rrect(xx-width/2,yy-14,width,28,8);g.fill();g.fillStyle='#fff';g.fillText(title,xx,yy);g.restore();
  }
  g.restore();g.globalAlpha=1;positionFan(W,H)`)
  .replace('for(const i of order){','for(const i of order){if(i>=start&&!hasSummary)continue;')
@@ -189,21 +189,21 @@ main header nav #findNode{flex:1;min-width:0;display:flex;gap:10px;align-items:c
 #exitNodes{font-size:22px;padding:0;width:29px;height:29px;line-height:1;border:none;color:#526681;background:#f1f5f8}
 #finder .findLine>*{height:37px;border:1px solid #d5deea;border-radius:8px;font:inherit}
 #finder #nodeQuery{flex:1;min-width:0;padding:0 11px}
-#finder #nodeQuery:focus{border-color:#197677;outline:2px solid #12767315}
+#finder #nodeQuery:focus{border-color:#203870;outline:2px solid #12767315}
 #finder #nodeOrder{width:126px;flex:none}
 #nodeKinds{gap:6px;flex-wrap:wrap}
 #nodeKinds button{border:0;border-radius:8px;background:#f0f4f8;padding:6px 11px;font-size:13px;font-weight:600;color:#41536c}
 #nodeKinds button span{font-size:11px;font-weight:500;margin-left:6px;opacity:.85}
-#nodeKinds button[aria-pressed=true]{color:white;background:#125d67}
+#nodeKinds button[aria-pressed=true]{color:white;background:#1b2f5e}
 #nodeItems{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;border-top:1px solid #dce4ed;scrollbar-width:thin;scrollbar-color:#c8d5df transparent}
 #nodeItems:empty{display:none}
 #nodeItems>div{cursor:pointer;display:grid;align-items:center;grid-template-columns:56px 1fr 48px;gap:12px;min-height:48px;padding:10px 9px;border-bottom:1px solid #e8eef4;word-break:keep-all;overflow-wrap:anywhere;line-height:1.55}
-#nodeItems>div:hover,#nodeItems>div.active{background:#eff7f8}
-#nodeItems>div.active{box-shadow:inset 3px 0 #188482}
-#nodeItems>div[aria-selected=true] span:nth-child(2){color:#106766;font-weight:700}
+#nodeItems>div:hover,#nodeItems>div.active{background:#eff2f8}
+#nodeItems>div.active{box-shadow:inset 3px 0 #233d79}
+#nodeItems>div[aria-selected=true] span:nth-child(2){color:#1b2e5c;font-weight:700}
 #nodeItems>div[aria-selected=true] span:nth-child(2):before{content:'✓  '}
 #nodeItems span:last-child{font-size:11px;color:#64758c;text-align:right;font-variant-numeric:tabular-nums}
-#nodeItems span:first-child{font-size:11px;font-weight:700;border-radius:6px;text-align:center;padding:4px 0;color:#076964;background:#dcf4ef}
+#nodeItems span:first-child{font-size:11px;font-weight:700;border-radius:6px;text-align:center;padding:4px 0;color:#192c57;background:#dce3f4}
 #nodeItems [data-type=PROBLEM] span:first-child{color:#ab422c;background:#fce9e4}
 #nodeItems [data-type=PURPOSE] span:first-child{color:#8d5c17;background:#fff2da}
 #nodeItems [data-type=SOLUTION] span:first-child{color:#2355a3;background:#e6efff}

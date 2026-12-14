@@ -1,6 +1,6 @@
 :root {
   --bg: #f3f6f9; --panel: #fff; --ink: #1d3047; --muted: #5d6f85; --line: #d5dfea; --soft: #eef3f8;
-  --accent: #162340; --accent2: #0067b3; --ok: #1d7a46; --warn: #a35d00; --teal: #00838a; --gap: #8a8f98;
+  --accent: #162340; --accent2: #0067b3; --ok: #1d7a46; --warn: #a35d00; --teal: #1f366b; --gap: #8a8f98;
   --r: 10px; font-family: "Pretendard Variable", "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
   color: var(--ink); background: var(--bg); font-size: 14px; line-height: 1.5;
 }
@@ -57,7 +57,7 @@ small { color: var(--muted); }
 
 .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--soft); color: var(--accent); border: 1px solid transparent; white-space: nowrap; margin-right: 4px; }
 .badge.ok { background: #e6f4ec; color: var(--ok); } .badge.warn { background: #fdf1e1; color: var(--warn); }
-.badge.info { background: #e3f0fa; color: var(--accent2); } .badge.teal { background: #e0f3f3; color: var(--teal); }
+.badge.info { background: #e3f0fa; color: var(--accent2); } .badge.teal { background: #e0e6f3; color: var(--teal); }
 .badge.plain { background: #fff; border-color: var(--line); color: var(--muted); } .badge.gap { background: repeating-linear-gradient(45deg, #f0f0f0 0 4px, #fff 4px 8px); color: var(--gap); border-color: var(--line); }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .btn { border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 7px 14px; border-radius: 8px; cursor: pointer; font: inherit; }

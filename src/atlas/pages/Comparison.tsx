@@ -4,7 +4,7 @@ import type { Any, AtlasExtra, Ctx } from "../core";
 import { AgentRobot, FlowContent, FlowLink } from "../flow";
 
 const MONTHS = ["2025-11", "2025-12", "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"];
-const COLORS = ["#007768", "#a24e20", "#665496", "#456924", "#315ea4", "#ac3971", "#297e99", "#977212", "#754abe", "#596475", "#9b4740"];
+const COLORS = ["#1b2e5c", "#a24e20", "#665496", "#456924", "#315ea4", "#ac3971", "#2c4c96", "#977212", "#754abe", "#596475", "#9b4740"];
 const ALL = "전체 공통 출처 합계";
 
 const monthGap = (a?: string, b?: string) => (!a || !b ? null : (Number(b.slice(0, 4)) * 12 + Number(b.slice(5))) - (Number(a.slice(0, 4)) * 12 + Number(a.slice(5))));

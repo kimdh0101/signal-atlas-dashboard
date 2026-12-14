@@ -26,13 +26,13 @@ export function MiniTrend({ A, name, src = -1 }: { A: AtlasExtra; name: string; 
     const lower = isLowerBound(A, name, src, i);
     const mark = lower ? <path d={`M${x} ${y - 3.6}l3.6 6h-7.2Z`} stroke="#8b672b" fill="var(--surface)" />
       : v === null ? <path d={`M${x - 3} 36l6 6m-6 0l6 -6`} stroke="var(--sub)" fill="none" />
-        : <circle cx={x} cy={y} r={v ? 2.6 : 3.3} fill={v ? "#25868b" : "var(--surface)"} stroke="#25868b" strokeWidth="1.6" />;
+        : <circle cx={x} cy={y} r={v ? 2.6 : 3.3} fill={v ? "#284588" : "var(--surface)"} stroke="#284588" strokeWidth="1.6" />;
     return <g key={i} data-month-value={v === null ? "missing" : v}><title>{`${A.monthlyActual.months[i]} · ${v === null ? "수집 자료 없음" : nf(v) + "건" + (lower ? " 이상" : "")}`}</title>{mark}</g>;
   });
   const label = A.monthlyActual.months.map((m, i) => m + " " + (vals[i] === null ? "미관측" : vals[i] + "건" + (isLowerBound(A, name, src, i) ? " 이상" : ""))).join(", ");
   return (
     <div className="monthly-trend"><small>월별 관측 건수 · {src < 0 ? "전체 출처" : A.monthlyActual.sources[src]}</small>
-      <svg viewBox="0 0 244 49" role="img" aria-label={label}><path d="M12 39H232" stroke="var(--line)" /><path d={path} fill="none" stroke="#25868b" strokeWidth="1.8" /><rect x="222" width="21" height="45" fill="#c78a19" opacity=".12" /><path d={tail} fill="none" stroke="#25868b" strokeWidth="2" strokeDasharray="4 3" />{dots}</svg>
+      <svg viewBox="0 0 244 49" role="img" aria-label={label}><path d="M12 39H232" stroke="var(--line)" /><path d={path} fill="none" stroke="#284588" strokeWidth="1.8" /><rect x="222" width="21" height="45" fill="#c78a19" opacity=".12" /><path d={tail} fill="none" stroke="#284588" strokeWidth="2" strokeDasharray="4 3" />{dots}</svg>
       <small className="trend-ticks"><span>25.12</span><span>26.06</span><span>26.11 (20일까지)</span></small></div>
   );
 }
@@ -56,9 +56,9 @@ export function DetailTrend({ A, name, src = -1 }: { A: AtlasExtra; name: string
     points.push(<text key={"m" + i} x={cx} y="190" textAnchor="middle" className="mt-axis">{month}</text>);
     if (v === null) { points.push(<g key={"p" + i}><title>{desc}</title><text x={cx} y="173" textAnchor="middle" fill="var(--sub)">×</text></g>); return; }
     const cy = y(v), prev = vals[i - 1];
-    if (i && prev !== null && prev !== undefined) segments.push(<line key={"s" + i} x1={x(i - 1)} y1={y(prev)} x2={cx} y2={cy} stroke="#25868b" strokeWidth="2.6" strokeDasharray={last ? "4 4" : undefined} />);
+    if (i && prev !== null && prev !== undefined) segments.push(<line key={"s" + i} x1={x(i - 1)} y1={y(prev)} x2={cx} y2={cy} stroke="#284588" strokeWidth="2.6" strokeDasharray={last ? "4 4" : undefined} />);
     const mark = lower ? <path d={`M${cx} ${cy - 5}l5 9h-10Z`} fill="var(--surface)" stroke="#99651b" strokeWidth="2" />
-      : <circle cx={cx} cy={cy} r="4" fill={v ? "#25868b" : "var(--surface)"} stroke="#25868b" strokeWidth="2" />;
+      : <circle cx={cx} cy={cy} r="4" fill={v ? "#284588" : "var(--surface)"} stroke="#284588" strokeWidth="2" />;
     points.push(<g key={"p" + i}><title>{desc}</title>{mark}<text x={cx} y={cy - 10} textAnchor="middle" className="mt-value">{nf(v)}{lower ? "+" : ""}</text></g>);
   });
   const legend = ["● 관측"].concat(vals.includes(0) ? ["○ 0건"] : [], vals.some((v, i) => v !== null && isLowerBound(A, name, src, i)) ? ["△ 최소 확인 건수 (+)"] : [], vals.includes(null) ? ["× 수집 자료 없음"] : []).join("　");
