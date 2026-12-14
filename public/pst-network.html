@@ -97,7 +97,7 @@ let chosen=-1,points=[],tagPoints=[],drag=null,subset=[],links=[],neighbors=new 
 let yaw=.6,pitch=-.32,zoom=1,pan=[0,0];
 function relevant(r){const m=$('mode').value;return m==='explicit'?!r.co&&!!r.ex:m==='inferred'?!r.co&&!r.ex:m==='both'||(m==='co')===!!r.co}
 function refresh(){subset=chosen<0?[]:[chosen,...adj[chosen].filter(relevant).map(r=>r.a===chosen?r.b:r.a)];let set=new Set(subset);links=edges.filter(r=>set.has(r.a)&&relevant(r));neighbors=new Set(chosen<0?[]:adj[chosen].filter(relevant).map(r=>r.a===chosen?r.b:r.a))}
-const baseScale=(W,H)=>Math.min(W*.5,(H-30)*.5)/R0*.97;
+const baseScale=(W,H)=>Math.min(W*(W<600?.36:.5),(H-30)*.5)/R0*.97;
 const zoomFactor=()=>Math.pow(zoom,.55);
 const depthOf=z=>Math.max(0,Math.min(1,(z+R0)/(2*R0)));
 const keyNodes=new Set([...deg.keys()].filter(i=>deg[i]>=5));
