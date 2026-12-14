@@ -1863,3 +1863,11 @@ body:not(:has(#view[data-page="overview"])) #pageTitle{font-size:36px!important;
 @media(prefers-reduced-motion:reduce){#robot-desk.working .desk-avatar .agent-mini::after{animation:atlasEyesSoft 4.5s ease-in-out infinite!important}
 @keyframes atlasEyesSoft{0%,100%{transform:translateX(-3px)}50%{transform:translateX(4px)}}}
 .chat-fab{border-color:#fff!important}
+/* PPSTE 맥락: PST 네트워크 색 (문제·목적 붉은색, 해결책 파랑, 기술 청록) */
+#view .candidate-detail-board .context-flow>div:nth-child(1),#view .candidate-detail-board .context-flow>div:nth-child(2){background:#FFF7F4!important;border-color:rgba(196,81,58,.3)!important}
+#view .candidate-detail-board .context-flow>div:nth-child(3){background:#F4F7FE!important;border-color:rgba(42,96,196,.3)!important}
+#view .candidate-detail-board .context-flow>div:nth-child(4){background:#F2FAF8!important;border-color:rgba(14,133,118,.3)!important}
+#view .candidate-detail-board .context-flow>div:nth-child(1)>b,#view .candidate-detail-board .context-flow>div:nth-child(2)>b{color:#C4513A!important}
+#view .candidate-detail-board .context-flow>div:nth-child(3)>b{color:#2A60C4!important}
+#view .candidate-detail-board .context-flow>div:nth-child(4)>b{color:#0E8576!important}
+#view .candidate-detail-board .context-flow>div p{color:var(--ink,#1f2a40)!important}
