@@ -4,7 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import { labelFor, manualState, nf, reviewRows, scanCandidate, type Ctx, type RevRow } from "../core";
 import { Choices, MiniTrend, rich } from "../parts";
 import PipelineLine from "../PipelineLine";
-import { S, openChat, setS, useS } from "../store";
+import { openChat, setS, useS } from "../store";
 
 const revColor = (r: RevRow) => r.priority === "priority" ? "#3d49b6" : r.priority === "watch" ? "#C06A08" : "#797c9b";
 function RevFlag({ ctx, r }: { ctx: Ctx; r: RevRow }) {
@@ -114,7 +114,7 @@ export function Catalog({ ctx }: { ctx: Ctx }) {
     const out = [["기술", "분야", "경로", "전반 6개월", "후반 6개월", "증가 출처 수", "공개 기준 충족 수", "검토 상태", "발전 단계", "저장된 판정", "비교 기간"],
       ...rows.map((r) => [r.c.concept, r.c.domain, r.a.paths.join("+"), r.pre, r.post, r.rise, r.pass, labelFor(ctx, r.b), r.a.stage, r.a.rec, "2025.11.21–2026.11.20"])]
       .map((row) => row.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\r\n");
-    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" })); a.download = "시그널_아틀라스_후보.csv"; a.click();
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\uFEFF" + out], { type: "text/csv;charset=utf-8" })); a.download = "시그널_아틀라스_후보.csv"; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
   };
   return (
