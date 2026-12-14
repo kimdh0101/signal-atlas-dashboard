@@ -172,6 +172,7 @@ queryBox.onkeydown=e=>{
  
 .fanBox>rect{fill-opacity:1!important;filter:drop-shadow(0 6px 12px #2a328222)!important}
 #focusBox{border-radius:18px!important}
+main header nav button.on,main header nav button[aria-pressed=true],#nodeKinds button[aria-pressed=true],.tools button.on,#autoRot.on,button.on{background:#5a64bb!important;color:#fff!important;border-color:#5a64bb!important}
 </style><main>`);
  doc=doc.replace('</main>',()=>`</main><dialog id="finder" aria-labelledby="nodeHeading"><div class="finderInner">
 <div class="findHeading"><b id="nodeHeading">네트워크 항목 찾기</b><button id="exitNodes" aria-label="닫기">×</button></div>

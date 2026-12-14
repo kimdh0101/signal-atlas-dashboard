@@ -1802,21 +1802,7 @@ body,body *{word-break:keep-all;overflow-wrap:break-word}
 @media(max-width:900px){.gates:not(#x){grid-template-columns:repeat(2,minmax(0,1fr))}.gates:not(#x)>.panel:nth-child(odd){border-left:0!important}}
 
 /* ---- 밝은 시안 반영 (색은 기존 변수만 사용) ---- */
-#view .rvstats>a{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;border-left:1px solid var(--blue-3)!important;border-radius:0!important;padding-left:22px}
-#view .rvstats>a:first-child{border-left:0!important;padding-left:4px}
-#view .rvstats>a strong{font-size:44px!important;color:var(--blue)}
-#view .rvgrid{align-items:start}
-#view .rvgrid>.rvbox:first-child{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
-.orbit svg{width:100%;height:auto;display:block}
-.orb-ring{fill:none;stroke:var(--blue);stroke-opacity:.18;stroke-dasharray:2 5}
-.orb-lab{font-size:11px;fill:var(--sub)}
-.orb-sweep{fill:var(--blue);fill-opacity:.05}
-.orb-dot{cursor:pointer}
-.orb-halo{fill:var(--blue);fill-opacity:.18}
-.orb-name{font-size:13px;font-weight:700;fill:var(--head);paint-order:stroke;stroke:#fff;stroke-width:3px}
-.orb-dot:focus-visible{outline:none}.orb-dot:focus-visible circle:last-of-type{stroke:var(--blue);stroke-width:3}
 /* 후보 상세 */
-#pageTitle{font-size:48px!important;font-weight:800!important;letter-spacing:-.04em;line-height:1.1}
 #view .gates:not(#x){background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;gap:0}
 #view .gates:not(#x)>.panel{padding:14px 22px 6px 0!important;border-left:0!important}
 #view .gates:not(#x)>.panel::before{content:"";display:block;height:2px;margin-bottom:12px;background:linear-gradient(90deg,var(--blue),var(--blue-2))}
@@ -1842,3 +1828,29 @@ body,body *{word-break:keep-all;overflow-wrap:break-word}
 #view .verify-stats>div strong{font-size:40px!important;color:var(--blue)}
 #cards .rvbox,#rvcards .rvbox{border-radius:20px;border:1px solid var(--blue-3);box-shadow:0 10px 30px rgba(42,50,130,.07)}
 #rvcards .rvbox h2 a{color:var(--head)}
+/* 진한 남색 대비 완화 */
+:root{--head:#2d3478;--navy:#3f4aa8}
+#view .btn.primary,#view .rvprimary,#view [aria-pressed="true"].btn{background:var(--blue)!important}
+.mx [data-level="4"]{--shade:#5a64bb!important;--fgx:#fff!important}
+.mx [data-level="3"]{--shade:#8f97d6!important;--fgx:#1b2152!important}
+.chat-fab[aria-expanded=true]{background:var(--blue)}
+#view .rvbar{background:var(--blue)!important}
+.mxlegend [data-level="4"],.mx [data-level="4"]{background:#5a64bb!important;color:#fff!important}
+
+/* A군: 시안에서 살린 마감 */
+.jvote button[data-vote]:not([aria-pressed="true"]):nth-child(1){background:var(--ok-2);border-color:rgba(27,122,75,.35);color:var(--ok)}
+.jvote button[data-vote]:not([aria-pressed="true"]):nth-child(2){background:var(--warn-2);border-color:rgba(163,93,0,.35);color:var(--warn)}
+.jvote button[data-vote]:not([aria-pressed="true"]):nth-child(3){background:var(--bad-2);border-color:rgba(179,53,43,.35);color:var(--bad)}
+.jpair{background:var(--blue-2)}
+.desk-controls button[data-play]{background:var(--blue)!important;border-color:var(--blue)!important}
+.mx tbody [data-level="0"]{background:transparent!important;border:1px dashed var(--blue-3)}
+@media(prefers-reduced-motion:no-preference){
+.rvbar{transform-origin:left;animation:rvgrow 1.1s ease-out both}
+@keyframes rvgrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+#rvcards .rvbox,.candidate-card{transition:transform .2s,box-shadow .2s}
+#rvcards .rvbox:hover{transform:translateY(-3px);box-shadow:0 18px 40px rgba(42,50,130,.14)}
+}
+table.t tbody tr:hover td,#rvshort button:hover{background:var(--blue-2)}
+#jtabs button[aria-pressed="true"],.desk-controls button[aria-pressed="true"],.desk-controls button.on{background:#5a64bb!important;border-color:#5a64bb!important;color:#fff!important}
+
+body:not(:has(#view[data-page="overview"])) #pageTitle{font-size:48px!important;font-weight:800!important;letter-spacing:-.04em;line-height:1.1}

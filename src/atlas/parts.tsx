@@ -29,10 +29,11 @@ export function MiniTrend({ A, name, src = -1 }: { A: AtlasExtra; name: string; 
         : <circle cx={x} cy={y} r={v ? 2.6 : 3.3} fill={v ? "#2c3584" : "var(--surface)"} stroke="#2c3584" strokeWidth="1.6" />;
     return <g key={i} data-month-value={v === null ? "missing" : v}><title>{`${A.monthlyActual.months[i]} · ${v === null ? "수집 자료 없음" : nf(v) + "건" + (lower ? " 이상" : "")}`}</title>{mark}</g>;
   });
+  const area = path.split("M").filter(Boolean).map((seg) => { const pts = seg.trim().split(/L/).map((q) => q.trim().split(" ").map(Number)); const f = pts[0], l = pts[pts.length - 1]; return "M" + f[0] + " 39L" + pts.map((q) => q[0] + " " + q[1]).join("L") + "L" + l[0] + " 39Z"; }).join(" ");
   const label = A.monthlyActual.months.map((m, i) => m + " " + (vals[i] === null ? "미관측" : vals[i] + "건" + (isLowerBound(A, name, src, i) ? " 이상" : ""))).join(", ");
   return (
     <div className="monthly-trend"><small>월별 관측 건수 · {src < 0 ? "전체 출처" : A.monthlyActual.sources[src]}</small>
-      <svg viewBox="0 0 244 49" role="img" aria-label={label}><path d="M12 39H232" stroke="var(--line)" /><path d={path} fill="none" stroke="#2c3584" strokeWidth="1.8" /><rect x="222" width="21" height="45" fill="#c78a19" opacity=".12" /><path d={tail} fill="none" stroke="#2c3584" strokeWidth="2" strokeDasharray="4 3" />{dots}</svg>
+      <svg viewBox="0 0 244 49" role="img" aria-label={label}><defs><linearGradient id="mtmini" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3f4aa8" stopOpacity=".26" /><stop offset="1" stopColor="#3f4aa8" stopOpacity="0" /></linearGradient></defs><path d="M12 39H232" stroke="var(--line)" /><path d={area} fill="url(#mtmini)" stroke="none" /><path d={path} fill="none" stroke="#2c3584" strokeWidth="1.8" /><rect x="222" width="21" height="45" fill="#c78a19" opacity=".12" /><path d={tail} fill="none" stroke="#2c3584" strokeWidth="2" strokeDasharray="4 3" />{dots}</svg>
       <small className="trend-ticks"><span>25.12</span><span>26.06</span><span>26.11 (20일까지)</span></small></div>
   );
 }

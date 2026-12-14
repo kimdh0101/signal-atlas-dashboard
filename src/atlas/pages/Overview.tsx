@@ -62,12 +62,12 @@ export default function Overview({ ctx }: { ctx: Ctx }) {
         <section className="rvbox"><div className="rvhead"><h2>관측 변화와 기술 발전 단계</h2>
           <select className="sel" id="rvfield" aria-label="분야별 비교" value={s.rvDomain} onChange={(e) => setS({ rvDomain: e.target.value })}><Choices values={["전체", ...new Set(all.map((r) => r.c.domain))]} /></select></div>
           <div className="rvlegend"><span>우선 검토</span><span>계속 관찰</span><span>경로 보류</span><small id="rvtotal">{rows.length}개 · 점 선택</small></div>
-          <div id="rvplot" className="orbit" ref={areaRef}><svg viewBox="0 -10 620 450" role="img" aria-label="관측 변화와 발전 단계 동심원">
-            {[0,1,2,3,4].map((k) => <g key={k}><circle cx="150" cy="215" r={40 + k * 42} className="orb-ring" /><text x="146" y={215 - (40 + k * 42) - 5} textAnchor="end" className="orb-lab">{ticks[4 - k]}</text></g>)}
-            <path d="M150 215 L 520 -15 A 415 415 0 0 1 520 445 Z" className="orb-sweep" />
-            {rows.map((r) => { const ang = -Math.max(-1, Math.min(1, r.score * 2.4)) * 0.95, rad = 40 + (4 - r.level) * 42 + ((r.i * 37) % 17) - 8, x = 150 + rad * Math.cos(ang), y = 215 + rad * Math.sin(ang); const sel = r.i === focus.i; return (
-              <g key={r.i} className="orb-dot" data-dot={r.i} tabIndex={0} aria-pressed={sel} onClick={() => pick(r.i)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(r.i); } }} role="button" aria-label={r.c.concept + " · " + r.pre + " → " + r.post + "건"}><title>{r.c.concept + " · " + r.pre + " → " + r.post + "건 · " + (r.score > 0 ? "+" : "") + (100 * r.score).toFixed(1)}</title><circle cx={x} cy={y} r={sel ? 16 : 0} className="orb-halo" /><circle cx={x} cy={y} r={sel ? 7 : 5} fill={revColor(r)} stroke="#fff" strokeWidth="1.5" />{sel && <text x={x + 12} y={y - 12} className="orb-name">{r.c.concept}</text>}</g>); })}
-          </svg></div>
+          <div id="rvplot"><div className="rvarea" ref={areaRef} style={{ height: plot.height }}>
+            {ticks.map((t, x) => <div key={t} className="rvband" style={{ bottom: plot.layout[x].bottom, height: plot.layout[x].height }}><span>{t}</span></div>)}
+            {plot.dots.map(({ r, x, y }) => { const title = r.c.concept + " · " + r.pre + " → " + r.post + "건 · " + (r.score > 0 ? "+" : "") + (100 * r.score).toFixed(1); return (
+              <button key={r.i} data-dot={r.i} title={title} aria-label={title} aria-pressed={r.i === focus.i} style={{ left: x + "%", bottom: y, ["--dot" as string]: revColor(r) }}
+                onClick={() => pick(r.i)} />); })}
+          </div><div className="rvaxis"><span>−100 · 감소</span><span>0</span><span>증가 · +100</span></div></div>
           <details><summary>그래프와 우선순위 산정 기준</summary>가로축은 (후반 − 전반) ÷ (전반 + 후반) × 100임. 두 반기 합계가 0이면 중앙에 표시함. 세로축은 저장된 최고 단계이며 대표 사례 4개는 사전 판정에 맞췄음. 같은 단계에서 겹치는 점은 가로 좌표를 유지하고 위아래로 나눔. 오픈소스·앱·위키를 제외한 출처 중 전반 1건 이상, 후반 3건 이상이면서 증가한 출처가 2종 이상이고 탐지 경로가 있는 후보부터 검토함. 관측량은 수집 범위에 영향을 받음</details></section>
         <section className="rvbox rvfocus" ref={focusRef}><div className="rvhead"><h2>선택한 후보</h2><div><button id="rvprev" aria-label="이전 후보" onClick={() => step(-1)}>‹</button> <button id="rvnext" aria-label="다음 후보" onClick={() => step(1)}>›</button></div></div>
           <div id="rvinfo" aria-live="polite"><div className="rvtitle">{focus.c.concept}</div><div className="rvline"><RevFlag ctx={ctx} r={focus} /> <small>공개 기준 {focus.pass}/3 · {focus.a.stage}</small></div>
