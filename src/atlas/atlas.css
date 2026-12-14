@@ -1313,3 +1313,13 @@ body:not(:has(#view[data-page="overview"])) #pageTitle{font-size:36px!important;
   #view[data-page="network"] #pstLinks .atlas-links{flex-wrap:nowrap;overflow-x:auto;margin:8px 0 0;gap:6px;padding-right:64px}
   #view[data-page="network"] #pstLinks .atlas-links>*{flex:none;min-height:36px!important;font-size:13px!important}
 }
+/* 휴대폰: 작은 안쪽 스크롤 상자 때문에 잘려 보이던 곳을 펼침 */
+@media(max-width:600px){
+  .mx .map-summaries>.obs-tile:first-child{contain:none;height:auto;overflow:visible}
+  .mx .mxoverview{max-height:none;overflow:visible}
+  .mx .mxrefs,.mx .mxrefscroll{flex:none}
+  .mx .mxrefscroll{max-height:60dvh}
+  #jlist,.judge #jlist{max-height:none;overflow:visible}
+  .jquote p{max-height:none}
+  .ob-scroll .t:has(td a){min-width:620px;table-layout:auto}
+}
