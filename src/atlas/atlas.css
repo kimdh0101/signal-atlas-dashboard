@@ -1753,8 +1753,3 @@ body,body *{word-break:keep-all;overflow-wrap:break-word}
 #view .detail-stack .context-flow{align-items:stretch}
 @media(min-width:1051px){#view .candidate-detail-board{align-items:stretch}#view .detail-stack{display:flex;flex-direction:column}#view .detail-stack>.obs-tile:last-child{flex:1}}
 @media(min-width:1051px){#view .detail-stack>.obs-tile:last-child{display:flex;flex-direction:column}#view .detail-stack>.obs-tile:last-child .next-note{margin-top:auto}}
-
-/* 물어보기: 대화 전에는 인사와 시작 질문을 가운데로 모으고, 시작 칩을 한 줄로 */
-.gllog:not(:has(.gluser)):has(.glstart){display:flex}
-.gllog:not(:has(.gluser)) .glinner{margin:auto;padding-bottom:60px}
-@media(min-width:900px){.glstart{grid-template-columns:repeat(3,minmax(0,1fr))}}
