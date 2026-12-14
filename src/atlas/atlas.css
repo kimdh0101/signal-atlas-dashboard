@@ -1748,3 +1748,8 @@ body,body *{word-break:keep-all;overflow-wrap:break-word}
 
 /* 근거 검토: 좌우 박스 높이를 맞추고 저장 버튼 줄은 아래로 */
 @media(min-width:801px){.jcols{align-items:stretch}#jright{display:flex;flex-direction:column}#jright .jactions{margin-top:auto;padding-top:12px}}
+
+/* 후보 상세: 두 열의 바닥을 맞추고, PPSTE 칸 높이를 같은 줄끼리 맞춤 */
+#view .detail-stack .context-flow{align-items:stretch}
+@media(min-width:1051px){#view .candidate-detail-board{align-items:stretch}#view .detail-stack{display:flex;flex-direction:column}#view .detail-stack>.obs-tile:last-child{flex:1}}
+@media(min-width:1051px){#view .detail-stack>.obs-tile:last-child{display:flex;flex-direction:column}#view .detail-stack>.obs-tile:last-child .next-note{margin-top:auto}}
