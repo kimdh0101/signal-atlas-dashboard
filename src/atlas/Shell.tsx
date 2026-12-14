@@ -92,7 +92,7 @@ export default function Shell({ ctx, children }: { ctx: Ctx | null; children: Re
         <aside className={"side" + (sideOn ? " on" : "")} aria-label="주 메뉴">
           <div className="team">
             <span className="team-mark" aria-hidden="true"><img src="/logo-mark.png" alt="" width="30" height="30" /></span>
-            <div className="lbl"><strong><img className="team-word" src="/logo-signal-atlas.png" alt="시그널 아틀라스" width="132" height="13" /></strong><small>미래기술 약신호 분석</small></div>
+            <div className="lbl"><strong><img className="team-word" src="/logo-signal-atlas-bold.png" alt="시그널 아틀라스" width="172" height="17" /></strong><small>미래기술 약신호 분석</small></div>
           </div>
           <nav id="nav">{NAV.map((g) => (
             <div className="nav-group" key={g.group}><span className="lbl">{g.group}</span>
