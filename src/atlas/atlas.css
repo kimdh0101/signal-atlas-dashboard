@@ -1741,3 +1741,7 @@ html[data-theme] :is(.side,.top),
  main header nav #mode:disabled,.tools button:disabled{opacity:1;background:#edf1f6;color:#758397;border-color:#dae1e9;cursor:not-allowed}
  @media(max-width:680px){main>header{padding:9px}main>header nav{gap:8px;grid-template-columns:minmax(0,1fr) auto}header label:first-child{grid-column:1/-1}header label{font-size:12px;gap:6px}main header nav button{padding:0 8px;font-size:12px}main header nav #mode,main header nav #pick{font-size:12px;padding-left:6px}}
  
+/* 줄바꿈: 한글은 어절 단위로 끊고, 마지막 줄에 한 글자만 남지 않게 한다 */
+body,body *{word-break:keep-all;overflow-wrap:break-word}
+#view p,#view li,#view dd,#view td,#view small,#view blockquote,.chat-body p,.chat-body li{text-wrap:pretty}
+#view h1,#view h2,#view h3,#view h4,#view .card-title strong,#view .lead,#view summary{text-wrap:balance}
