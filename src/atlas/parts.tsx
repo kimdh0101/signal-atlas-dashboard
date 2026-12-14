@@ -56,17 +56,19 @@ export function DetailTrend({ A, name, src = -1 }: { A: AtlasExtra; name: string
     points.push(<text key={"m" + i} x={cx} y="190" textAnchor="middle" className="mt-axis">{month}</text>);
     if (v === null) { points.push(<g key={"p" + i}><title>{desc}</title><text x={cx} y="173" textAnchor="middle" fill="var(--sub)">×</text></g>); return; }
     const cy = y(v), prev = vals[i - 1];
-    if (i && prev !== null && prev !== undefined) segments.push(<line key={"s" + i} x1={x(i - 1)} y1={y(prev)} x2={cx} y2={cy} stroke="#2c3584" strokeWidth="2.6" strokeDasharray={last ? "4 4" : undefined} />);
+    if (i && prev !== null && prev !== undefined) segments.push(<line key={"s" + i} x1={x(i - 1)} y1={y(prev)} x2={cx} y2={cy} stroke="#3f4aa8" strokeWidth="3" strokeDasharray={last ? "4 4" : undefined} />);
     const mark = lower ? <path d={`M${cx} ${cy - 5}l5 9h-10Z`} fill="var(--surface)" stroke="#99651b" strokeWidth="2" />
       : <circle cx={cx} cy={cy} r="4" fill={v ? "#2c3584" : "var(--surface)"} stroke="#2c3584" strokeWidth="2" />;
     points.push(<g key={"p" + i}><title>{desc}</title>{mark}<text x={cx} y={cy - 10} textAnchor="middle" className="mt-value">{nf(v)}{lower ? "+" : ""}</text></g>);
   });
+  const first = vals.findIndex((v) => v !== null), last2 = vals.length - 1 - [...vals].reverse().findIndex((v) => v !== null);
+  const area = first >= 0 && vals.every((v, i) => v !== null || i < first || i > last2) ? <path d={"M" + x(first) + " " + y(vals[first]!) + vals.slice(first + 1, last2 + 1).map((v, k) => " L" + x(first + 1 + k) + " " + y(v!)).join("") + " L" + x(last2) + " 169 L" + x(first) + " 169Z"} fill="url(#mtar)" /> : null;
   const legend = ["● 관측"].concat(vals.includes(0) ? ["○ 0건"] : [], vals.some((v, i) => v !== null && isLowerBound(A, name, src, i)) ? ["△ 최소 확인 건수 (+)"] : [], vals.includes(null) ? ["× 수집 자료 없음"] : []).join("　");
   return (
     <div className="monthly-trend mt-detail">
       <div className="mt-caption"><b>{src < 0 ? "전체 출처" : A.monthlyActual.sources[src]}</b><span>2025.12 – 2026.11</span></div>
       <div className="mt-scroll" tabIndex={0} aria-label="월별 관측량 그래프">
-        <svg viewBox="0 0 544 202" role="img" aria-label={`${name} 월별 관측 건수. 월별 수치는 아래 표에서도 확인할 수 있음`}><text x="27" y="22" textAnchor="end" className="mt-axis">건</text><rect x="495" y="26" width="39" height="144" fill="#c78a19" opacity=".12" />{grid}{segments}{points}</svg>
+        <svg viewBox="0 0 544 202" role="img" aria-label={`${name} 월별 관측 건수. 월별 수치는 아래 표에서도 확인할 수 있음`}><text x="27" y="22" textAnchor="end" className="mt-axis">건</text><rect x="495" y="26" width="39" height="144" fill="#c78a19" opacity=".12" /><defs><linearGradient id="mtar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3f4aa8" stopOpacity=".38" /><stop offset="1" stopColor="#3f4aa8" stopOpacity="0" /></linearGradient></defs>{grid}{area}{segments}{points}</svg>
       </div>
       <div className="mt-key"><span>{legend}</span><span>11월은 20일까지 집계</span></div>
     </div>

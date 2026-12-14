@@ -1800,3 +1800,39 @@ body,body *{word-break:keep-all;overflow-wrap:break-word}
 .rv>.rvbox:first-child:not(.rvfilters){background:transparent!important;border:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
 .rvgrid:not(:has(>.rvfocus))>.rvbox{background:transparent!important;border:0!important;box-shadow:none!important;border-top:1px solid #c5c9e8!important;border-radius:0!important}
 @media(max-width:900px){.gates:not(#x){grid-template-columns:repeat(2,minmax(0,1fr))}.gates:not(#x)>.panel:nth-child(odd){border-left:0!important}}
+
+/* ---- 밝은 시안 반영 (색은 기존 변수만 사용) ---- */
+#view .rvstats>a{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;border-left:1px solid var(--blue-3)!important;border-radius:0!important;padding-left:22px}
+#view .rvstats>a:first-child{border-left:0!important;padding-left:4px}
+#view .rvstats>a strong{font-size:44px!important;color:var(--blue)}
+#view .rvgrid{align-items:start}
+#view .rvgrid>.rvbox:first-child{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
+.orbit svg{width:100%;height:auto;display:block}
+.orb-ring{fill:none;stroke:var(--blue);stroke-opacity:.18;stroke-dasharray:2 5}
+.orb-lab{font-size:11px;fill:var(--sub)}
+.orb-sweep{fill:var(--blue);fill-opacity:.05}
+.orb-dot{cursor:pointer}
+.orb-halo{fill:var(--blue);fill-opacity:.18}
+.orb-name{font-size:13px;font-weight:700;fill:var(--head);paint-order:stroke;stroke:#fff;stroke-width:3px}
+.orb-dot:focus-visible{outline:none}.orb-dot:focus-visible circle:last-of-type{stroke:var(--blue);stroke-width:3}
+/* 후보 상세 */
+#pageTitle{font-size:48px!important;font-weight:800!important;letter-spacing:-.04em;line-height:1.1}
+#view .gates:not(#x){background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;gap:0}
+#view .gates:not(#x)>.panel{padding:14px 22px 6px 0!important;border-left:0!important}
+#view .gates:not(#x)>.panel::before{content:"";display:block;height:2px;margin-bottom:12px;background:linear-gradient(90deg,var(--blue),var(--blue-2))}
+#view .gates:not(#x)>.panel b{font-size:17px}
+#view .candidate-detail-board .obs-tile{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:8px 4px!important}
+#view .candidate-detail-board .obs-tile h2{font-size:22px!important;font-weight:700}
+#view .candidate-detail-board .detail-stack .source-meter i{height:10px;border-radius:9px;background:var(--blue-2)}
+#view .candidate-detail-board .detail-stack .source-meter em{border-radius:9px;background:var(--blue)!important}
+#view .candidate-detail-board .timeline:not(#x){display:flex!important;flex-direction:column;gap:10px;border-left:2px solid var(--blue-3);margin-left:6px}
+#view .candidate-detail-board .timeline details{position:relative;padding-left:18px;margin:0}
+#view .candidate-detail-board .timeline details::before{content:"";position:absolute;left:-7px;top:8px;width:12px;height:12px;border-radius:50%;background:var(--blue)}
+#view .candidate-detail-board .timeline summary{display:flex;gap:16px;align-items:baseline;list-style:none;font-size:14px}
+#view .candidate-detail-board .timeline summary br{display:none}
+#view .candidate-detail-board .timeline summary b{flex:0 0 100px;font-size:13px}
+#view .candidate-detail-board .timeline summary::before,#view .candidate-detail-board .timeline summary::marker{content:none!important;display:none!important}
+#view .candidate-detail-board .context-flow>div{border-radius:18px!important;padding:18px 20px!important;border:1px solid var(--blue-3)!important;background:var(--blue-2)!important}
+#view .candidate-detail-board .context-flow>div:nth-child(2){background:var(--bad-2)!important;border-color:rgba(179,53,43,.25)!important}
+#view .candidate-detail-board .context-flow>div:nth-child(4){background:var(--warn-2)!important;border-color:rgba(163,93,0,.25)!important}
+#view .candidate-detail-board .next-note{background:var(--warn-2)!important;border:1px solid rgba(163,93,0,.25)!important;border-radius:16px!important}

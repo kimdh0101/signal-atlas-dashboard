@@ -169,7 +169,10 @@ queryBox.onkeydown=e=>{
  main header nav button{height:35px;font-weight:600;font-size:13px;padding:0 12px}
  main header nav #mode:disabled,.tools button:disabled{opacity:1;background:#edf1f6;color:#758397;border-color:#dae1e9;cursor:not-allowed}
  @media(max-width:680px){main>header{padding:9px}main>header nav{gap:8px;grid-template-columns:minmax(0,1fr) auto}header label:first-child{grid-column:1/-1}header label{font-size:12px;gap:6px}main header nav button{padding:0 8px;font-size:12px}main header nav #mode,main header nav #pick{font-size:12px;padding-left:6px}}
- </style><main>`);
+ 
+.fanBox>rect{fill-opacity:1!important;filter:drop-shadow(0 6px 12px #2a328222)!important}
+#focusBox{border-radius:18px!important}
+</style><main>`);
  doc=doc.replace('</main>',()=>`</main><dialog id="finder" aria-labelledby="nodeHeading"><div class="finderInner">
 <div class="findHeading"><b id="nodeHeading">네트워크 항목 찾기</b><button id="exitNodes" aria-label="닫기">×</button></div>
 <div class="findLine"><input id="nodeQuery" type="search" role="combobox" aria-expanded="true" aria-controls="nodeItems" aria-label="항목명 또는 번호 검색" placeholder="항목명 또는 번호 검색" autocomplete="off" autofocus><select id="nodeOrder" aria-label="항목 정렬"><option value="links">연결 많은 순</option><option value="name">가나다순</option></select></div>
