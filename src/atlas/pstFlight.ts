@@ -172,7 +172,7 @@ queryBox.onkeydown=e=>{
  
 .fanBox>rect{fill-opacity:1!important;filter:drop-shadow(0 6px 12px #2a328222)!important}
 #focusBox{border-radius:18px!important}
-@media(max-width:600px){main{min-height:0!important}.tools{top:46px!important;bottom:auto!important}}
+@media(max-width:600px){main{min-height:0!important}body.fanOn header,body.fanOn .key{display:none!important}.tools{top:auto!important;bottom:10px!important;left:10px!important;right:auto!important}.tools button{min-width:28px!important;padding:0 8px!important}#pages{left:auto!important;right:64px!important;transform:none!important}}
 main header nav button.on,main header nav button[aria-pressed=true],#nodeKinds button[aria-pressed=true],.tools button.on,#autoRot.on,button.on{background:#5a64bb!important;color:#fff!important;border-color:#5a64bb!important}
 </style><main>`);
  doc=doc.replace('</main>',()=>`</main><dialog id="finder" aria-labelledby="nodeHeading"><div class="finderInner">

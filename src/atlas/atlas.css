@@ -1301,3 +1301,15 @@ body:not(:has(#view[data-page="overview"])) #pageTitle{font-size:36px!important;
   .chat-fab{width:54px!important;height:54px!important;right:14px!important;bottom:14px!important}
   #view .atlas-proposals article{padding:18px 16px 14px}
 }
+/* 휴대폰: PST 네트워크를 스크롤 없이 한 화면에 */
+@media(max-width:600px){
+  #view[data-page="network"]{padding-bottom:12px!important}
+  #view[data-page="network"] .rv{margin-bottom:0!important}
+  #view[data-page="network"] .pst-frame{height:max(280px,calc(100dvh - 283px))!important}
+}
+@media(max-width:600px){
+  #view[data-page="network"]:has(.candfacts) .pst-frame{height:max(220px,calc(100dvh - 283px - 64px))!important}
+  #view[data-page="network"] #pstFacts{display:none}
+  #view[data-page="network"] #pstLinks .atlas-links{flex-wrap:nowrap;overflow-x:auto;margin:8px 0 0;gap:6px;padding-right:64px}
+  #view[data-page="network"] #pstLinks .atlas-links>*{flex:none;min-height:36px!important;font-size:13px!important}
+}
