@@ -126,7 +126,7 @@ export function Catalog({ ctx }: { ctx: Ctx }) {
       <details><summary>범례와 정렬 기준</summary>● 관측　○ 0건　× 자료 없음　△ 최소 확인 건수. 추천순은 경로 확인 여부, 증가 출처 수, 반기 증가 건수 순임. 반기 비교에서는 오픈소스·앱·위키를 제외함. 월별 추이는 위키를 제외한 전체 출처임. 기존 평가와 계산된 검토 순서는 다를 수 있음. 추가 사례는 CSV에서 제외함</details>
       <div id="rvcards">{rows.length || shadow ? <>
         {rows.map((r) => <article key={r.i} className="rvbox"><div className="rvhead"><small>{r.c.domain} · {r.a.paths.join(" + ") || "경로 보류"}</small><RevFlag ctx={ctx} r={r} /></div>
-          <h2>{r.priority === "priority" && <span className="priority-flag">우선 검토</span>}<Link to={"/detail/" + r.i}>{r.c.concept}</Link></h2><div>{r.a.stage} · 공개 기준 {r.pass}/3</div><MiniTrend A={ctx.A} name={r.c.concept} /><p>{revNote(ctx, r)}</p>
+          <h2>{r.priority === "priority" && <span className="priority-flag">우선 검토</span>}<Link to={"/detail/" + r.i}>{r.c.concept}</Link></h2><div>{r.a.stage} · 공개 기준 {r.pass}/3</div><MiniTrend A={ctx.A} name={r.c.concept} /><p>{rich(revNote(ctx, r))}</p>
           <div className="rvlinks"><Link to={"/detail/" + r.i}>상세 보기 →</Link><Link to={"/candidates/" + r.i}>탐지 근거</Link></div></article>)}
         {shadow && <article className="rvbox"><small>추가 사례 · B</small><h2>섀도 AI</h2><p>AI 에이전트 보안의 후속 표현임. 개별 월별 수치와 공개 판정은 없음</p><Link to="/detail/shadow">상세 보기 →</Link></article>}
       </> : <p>검색 조건 변경 또는 초기화</p>}</div>

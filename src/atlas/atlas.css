@@ -1836,3 +1836,9 @@ body,body *{word-break:keep-all;overflow-wrap:break-word}
 #view .candidate-detail-board .context-flow>div:nth-child(2){background:var(--bad-2)!important;border-color:rgba(179,53,43,.25)!important}
 #view .candidate-detail-board .context-flow>div:nth-child(4){background:var(--warn-2)!important;border-color:rgba(163,93,0,.25)!important}
 #view .candidate-detail-board .next-note{background:var(--warn-2)!important;border:1px solid rgba(163,93,0,.25)!important;border-radius:16px!important}
+/* 나머지 화면: 같은 톤 (기존 색 변수만 사용) */
+#view .verify-stats>div{background:transparent!important;border:0!important;box-shadow:none!important;border-left:1px solid var(--blue-3)!important;border-radius:0!important;padding-left:22px}
+#view .verify-stats>div:first-child{border-left:0!important;padding-left:4px}
+#view .verify-stats>div strong{font-size:40px!important;color:var(--blue)}
+#cards .rvbox,#rvcards .rvbox{border-radius:20px;border:1px solid var(--blue-3);box-shadow:0 10px 30px rgba(42,50,130,.07)}
+#rvcards .rvbox h2 a{color:var(--head)}
