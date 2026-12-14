@@ -255,17 +255,22 @@ function Discovery({ ctx }: { ctx: Ctx }) {
   const cards = list.filter((x) => scan.filter === "all" || x.status === scan.filter);
   return <>
     <section className={"panel obs-tile atlas-discovery" + (scan.playing ? " working" : "")}>
-      <div className="atlas-banner"><div className="agent-name"><span className="agent-mini atlas-mini" aria-hidden="true" /><div><h2>아틀라스의 미래 기술 탐지</h2>{scan.ran && <small>{scan.ran}</small>}</div></div>
-        <div className="atlas-run">
-          <button className="btn" data-scan onClick={() => { if (scan.playing) { scan.playing = false; paint(); return; } if (complete) { scan.step = 0; scan.filter = "priority"; } scan.playing = true; advance(); }}>
-            {scan.playing ? "일시정지" : !complete && scan.step ? "이어서 탐지" : "탐지"}</button></div></div>
-      <div className="morning" role="status"><div><b>✓ 모의 수집 완료</b><strong>{collectionStamp(day)}</strong><span>다음 수집　{morningStamp(day + 1)} KST</span></div>
-        <small>매일 한국 시간 오전 8시에 저장 자료에서 오늘의 주요 자료를 고름. 탐지는 저장된 1년치 관측 자료를 사용함</small></div>
-      <p role="status" className="atlas-status">{messages[scan.step]}{complete && <button type="button" className="result-jump" onClick={() => { const h = resultHead.current; h?.focus({ preventScroll: true }); h?.scrollIntoView({ block: "start" }); }}>결과 보기 ↓</button>}</p>
-      <div className="atlas-phases">{STAGES.map((name, i) => <div key={i} className={i < scan.step ? "scanned" : ""}>{i < scan.step ? "✓" : i + 1}　{name}</div>)}</div>
-      <details><summary>후보를 고르는 기준</summary><p>이 화면에서는 저장된 후보 {ctx.briefs.length}개의 전·후반 6개월 관측량을 다시 비교함. 실시간 수집은 하지 않음. A(가속도)·B(새로운 맥락)·C(사건·출처 변화)는 기존 심사에 기록된 경로임</p>
-        <p>전반 1건 이상, 후반 3건 이상이면서 건수가 늘어난 출처를 셈. 기존 경로가 있고 이런 출처가 2종 이상이면 우선 검토, 1종 이하면 계속 관찰함. 경로가 없는 후보는 경로 보류로 표시함</p>
-        <p>수집 범위가 제한된 오픈소스·앱과 단위가 다른 위키 조회수는 증가 판정에서 제외했음. 관측 건수는 언급 기록이며, 실제 도입과 공개 여부는 별도 심사가 필요함</p></details>
+      <div className="dz-hero">
+        <div className="dz-avatar"><div className="agent-name"><span className="agent-mini atlas-mini" role="img" aria-label="아틀라스" /></div><small>ATLAS · {scan.playing ? "탐지 중" : "대기"}</small></div>
+        <div className="dz-main">
+          <div className="dz-top"><div><small>아틀라스의 미래 기술 탐지 · 저장된 1년치 관측 자료 비교{scan.ran ? ` · ${scan.ran}` : ""}</small>
+            <p role="status" className="atlas-status">{messages[scan.step]}{complete && <button type="button" className="result-jump" onClick={() => { const h = resultHead.current; h?.focus({ preventScroll: true }); h?.scrollIntoView({ block: "start" }); }}>결과 보기 ↓</button>}</p></div>
+            <button className="btn" data-scan onClick={() => { if (scan.playing) { scan.playing = false; paint(); return; } if (complete) { scan.step = 0; scan.filter = "priority"; } scan.playing = true; advance(); }}>
+              {scan.playing ? "일시정지" : !complete && scan.step ? "이어서 탐지" : complete ? "다시 탐지" : "탐지"}</button></div>
+          <div className="atlas-phases"><i className="dz-line" aria-hidden="true"><i style={{ width: `${Math.min(3, Math.max(0, scan.playing ? scan.step : scan.step - 1)) / 3 * 100}%` }} /></i>
+            {STAGES.map((name, i) => <div key={i} className={(i < scan.step ? "scanned" : "") + (scan.playing && i === scan.step ? " now" : "")}><b>{i < scan.step ? "✓" : i + 1}</b><span>{name}</span></div>)}</div>
+          <div className="morning" role="status"><div><b>✓ 모의 수집 완료</b><strong>{collectionStamp(day)}</strong><span>다음 수집　{morningStamp(day + 1)} KST</span></div>
+            <small>매일 한국 시간 오전 8시에 저장 자료에서 오늘의 주요 자료를 고름. 탐지는 저장된 1년치 관측 자료를 사용함</small></div>
+          <details><summary>후보를 고르는 기준</summary><p>이 화면에서는 저장된 후보 {ctx.briefs.length}개의 전·후반 6개월 관측량을 다시 비교함. 실시간 수집은 하지 않음. A(가속도)·B(새로운 맥락)·C(사건·출처 변화)는 기존 심사에 기록된 경로임</p>
+            <p>전반 1건 이상, 후반 3건 이상이면서 건수가 늘어난 출처를 셈. 기존 경로가 있고 이런 출처가 2종 이상이면 우선 검토, 1종 이하면 계속 관찰함. 경로가 없는 후보는 경로 보류로 표시함</p>
+            <p>수집 범위가 제한된 오픈소스·앱과 단위가 다른 위키 조회수는 증가 판정에서 제외했음. 관측 건수는 언급 기록이며, 실제 도입과 공개 여부는 별도 심사가 필요함</p></details>
+        </div>
+      </div>
     </section>
     <section className="panel obs-tile atlas-library"><Library ctx={ctx} day={day} /></section>
     <section className="atlas-results">{complete && <>

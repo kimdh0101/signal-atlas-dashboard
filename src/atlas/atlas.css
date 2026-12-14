@@ -1859,11 +1859,11 @@ body:not(:has(#view[data-page="overview"])) #pageTitle{font-size:36px!important;
 #robot-desk.working .desk-avatar .agent-mini{position:relative}
 #robot-desk.working .desk-avatar .agent-mini::before{content:"";position:absolute;left:38%;top:47%;width:50%;height:23%;border-radius:40%;background:radial-gradient(ellipse at 50% 40%,#18215f,#0d1450)}
 #robot-desk.working .desk-avatar .agent-mini::after{content:"";position:absolute;left:25px;top:28px;width:6px;height:7px;border-radius:50%;background:#7fdcff;box-shadow:14px 0 0 #7fdcff,0 0 7px 1px #4fb8ff,14px 0 7px 1px #4fb8ff;animation:atlasEyes 2.2s ease-in-out infinite}
-.atlas-discovery.working .atlas-banner .agent-mini{position:relative}
-.atlas-discovery.working .atlas-banner .agent-mini::before{content:"";position:absolute;left:38%;top:47%;width:50%;height:23%;border-radius:40%;background:radial-gradient(ellipse at 50% 40%,#18215f,#0d1450)}
-.atlas-discovery.working .atlas-banner .agent-mini::after{content:"";position:absolute;left:25px;top:28px;width:6px;height:7px;border-radius:50%;background:#7fdcff;box-shadow:14px 0 0 #7fdcff,0 0 7px 1px #4fb8ff,14px 0 7px 1px #4fb8ff;animation:atlasEyes 2.2s ease-in-out infinite}
+.atlas-discovery.working .agent-mini{position:relative}
+.atlas-discovery.working .agent-mini::before{content:"";position:absolute;left:38%;top:47%;width:50%;height:23%;border-radius:40%;background:radial-gradient(ellipse at 50% 40%,#18215f,#0d1450)}
+.atlas-discovery.working .agent-mini::after{content:"";position:absolute;left:calc(var(--icon-size,54px)*.463);top:calc(var(--icon-size,54px)*.519);width:calc(var(--icon-size,54px)*.111);height:calc(var(--icon-size,54px)*.13);border-radius:50%;background:#7fdcff;box-shadow:calc(var(--icon-size,54px)*.259) 0 0 #7fdcff,0 0 calc(var(--icon-size,54px)*.13) 1px #4fb8ff,calc(var(--icon-size,54px)*.259) 0 calc(var(--icon-size,54px)*.13) 1px #4fb8ff;animation:atlasEyes 2.2s ease-in-out infinite}
 @keyframes atlasEyes{0%,100%{transform:translateX(-3px)}30%{transform:translateX(4px)}33%,36%{transform:translateX(4px) scaleY(.15)}39%{transform:translateX(4px)}70%{transform:translateX(-4px) translateY(1px)}}
-@media(prefers-reduced-motion:reduce){#robot-desk.working .desk-avatar .agent-mini::after,.atlas-discovery.working .atlas-banner .agent-mini::after{animation:atlasEyesSoft 4.5s ease-in-out infinite!important}
+@media(prefers-reduced-motion:reduce){#robot-desk.working .desk-avatar .agent-mini::after,.atlas-discovery.working .agent-mini::after{animation:atlasEyesSoft 4.5s ease-in-out infinite!important}
 @keyframes atlasEyesSoft{0%,100%{transform:translateX(-3px)}50%{transform:translateX(4px)}}}
 .chat-fab{border-color:#fff!important}
 /* PPSTE 맥락: PST 네트워크 색 (문제·목적 붉은색, 해결책 파랑, 기술 청록) */
@@ -1874,3 +1874,26 @@ body:not(:has(#view[data-page="overview"])) #pageTitle{font-size:36px!important;
 #view .candidate-detail-board .context-flow>div:nth-child(3)>b{color:#2A60C4!important}
 #view .candidate-detail-board .context-flow>div:nth-child(4)>b{color:#0E8576!important}
 #view .candidate-detail-board .context-flow>div p{color:var(--ink,#1f2a40)!important}
+
+/* 미래 기술 탐지 상단: 큰 캐릭터 + 진행선 */
+#view .atlas-discovery{padding:30px 36px;border-radius:26px;overflow:hidden}
+.dz-hero{display:flex;flex-wrap:wrap;gap:36px;align-items:center}
+.dz-avatar{flex:0 0 190px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.dz-avatar small{font-size:12px;letter-spacing:.14em;color:var(--blue);font-weight:700}
+#view .dz-avatar .agent-name{--icon-size:150px;box-shadow:0 8px 22px rgba(42,50,130,.19);border-radius:50%}
+.dz-main{flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.dz-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px}
+.dz-top>div>small{font-size:12px;letter-spacing:.08em;color:var(--blue)}
+#view .atlas-discovery .atlas-status{margin:6px 0 0;font-size:26px;font-weight:800;letter-spacing:-.03em}
+#view .atlas-discovery .dz-top .btn{background:var(--blue)!important;color:#fff!important;border-color:var(--blue)!important;box-shadow:0 8px 20px rgba(63,74,168,.25);padding:13px 30px;border-radius:14px;font-size:16px;font-weight:800}
+#view .atlas-discovery .atlas-phases{position:relative;display:flex;justify-content:space-between;gap:8px;overflow:hidden;padding-top:4px}
+#view .atlas-discovery .atlas-phases>div{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;border:0;background:none;padding:0;color:var(--sub);font-weight:500;position:relative}
+#view .atlas-discovery .atlas-phases>div>b{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;background:#fff;border:2px solid var(--blue-3);color:#8a8fa0}
+#view .atlas-discovery .atlas-phases .scanned{color:var(--head);font-weight:700}
+#view .atlas-discovery .atlas-phases .scanned>b{background:var(--blue);border-color:var(--blue);color:#fff}
+#view .atlas-discovery .atlas-phases .now{color:var(--head);font-weight:700}
+#view .atlas-discovery .atlas-phases .now>b{border-color:var(--blue);color:var(--blue);box-shadow:0 0 0 6px rgba(63,74,168,.15)}
+.dz-line{position:absolute;left:12.5%;right:12.5%;top:26px;height:4px;border-radius:9px;background:rgba(63,74,168,.12)}
+.dz-line>i{display:block;height:100%;border-radius:9px;background:var(--blue);transition:width 1.2s ease}
+#view .atlas-discovery .morning{margin-top:0}
+@media(max-width:650px){.dz-hero{gap:20px}#view .atlas-discovery{padding:20px}}
