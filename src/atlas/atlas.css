@@ -1806,3 +1806,16 @@ body,body *{word-break:keep-all;overflow-wrap:break-word}
 }
 
 .em{color:var(--blue,#3f4aa8);font-weight:700}
+
+/* 카드 정리: 후보 상세·근거 검토·탐지 성능 검증 */
+.jprompt{color:var(--blue,#3f4aa8)}
+.gates:not(#x){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;background:#ffffffb0;border-radius:16px;border:1px solid #fff;box-shadow:0 4px 18px #2a32820f;overflow:hidden}
+.gates:not(#x)>.panel{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;margin:0}
+.gates:not(#x)>.panel+.panel{border-left:1px solid #d5d8e8!important}
+.candidate-detail-board .obs-tile,.field-sources .obs-tile{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:18px 4px!important;border-top:1px solid #c5c9e8!important;margin-bottom:6px!important}
+.candidate-detail-board .detail-stack>.obs-tile:first-child{border-top:0!important}
+#view .candidate-detail-board .context-flow{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.jcols>*:first-child{background:transparent!important;border:0!important;box-shadow:none!important;padding-left:0!important}
+.rv>.rvbox:first-child:not(.rvfilters){background:transparent!important;border:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
+.rvgrid:not(:has(>.rvfocus))>.rvbox{background:transparent!important;border:0!important;box-shadow:none!important;border-top:1px solid #c5c9e8!important;border-radius:0!important}
+@media(max-width:900px){.gates:not(#x){grid-template-columns:repeat(2,minmax(0,1fr))}.gates:not(#x)>.panel:nth-child(odd){border-left:0!important}}

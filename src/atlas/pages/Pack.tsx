@@ -80,7 +80,7 @@ export function Replay({ ctx }: { ctx: Ctx }) {
     <div className="rv"><section className="rvbox">
       <div className="rvhead"><h2>기업 발표에서 이후 급증한 표현</h2><select id="ob-cut" className="sel" aria-label="검증 기준월" value={s.cut} onChange={(e) => setS({ cut: e.target.value, page: 0 })}>
         {Object.entries(back).map(([k, t]: Any) => <option key={k} value={k}>{t.cutoff.slice(0, 7)} 기준</option>)}</select></div>
-      <p>40개 기업 · 60개월 · 20분기　|　기준 시점 이전 후보 {nf(v["candidates_pre_df>=3"])}개 중 이후 {nf(v.took_off_terms)}개 급증 (전체 후보의 {(v.base_rate * 100).toFixed(2)}%)</p>
+      <p><b className="em">40개 기업</b> · <b className="em">60개월</b> · 20분기　|　기준 시점 이전 후보 <b className="em">{nf(v["candidates_pre_df>=3"])}개</b> 중 이후 <b className="em">{nf(v.took_off_terms)}개</b> 급증 (전체 후보의 <b className="em">{(v.base_rate * 100).toFixed(2)}%</b>)</p>
       <div className="verify-stats">
         <div><span>상위 200개 적중률</span><strong>{(m["P@200"] * 100).toFixed(1)}%</strong></div>
         <div><span>적중 / 미적중</span><strong>{hits}개 / {200 - hits}개</strong></div>
@@ -91,7 +91,7 @@ export function Replay({ ctx }: { ctx: Ctx }) {
           {[50, 200, 1000].map((n) => <td key={n}><b>{(100 * x["P@" + n]).toFixed(1)}%</b><div className="rvbar" style={{ width: `${100 * x["P@" + n] / .25}%` }} /></td>)}<td>{x["lift@200"]}배</td></tr>)}</tbody></table></div>
       <small>표 안의 비율은 상위 N개 중 적중한 비율임. 막대의 오른쪽 끝은 25%임</small></section>
       <div className="rvgrid">{["top_hits_gated", "top_misses_gated"].map((k, i) => <section key={k} className="rvbox"><h2>{i ? "미적중" : "적중"} 표현 예시</h2>{(v[k] || []).slice(0, 5).map((x: string) => <p key={x}>{x}</p>)}</section>)}</div>
-      <p>홍보 문구도 급증할 수 있음. 기술 용어로서의 적합성과 실제 도입 여부는 별도로 확인해야 함</p>
+      <p>홍보 문구도 <b className="em">급증할 수 있음</b>. 기술 용어로서의 적합성과 실제 도입 여부는 <b className="em">별도로 확인해야 함</b></p>
       <details className="rvbox verify-method" id="verify-method" ref={info}><summary>데이터 및 분석 방법</summary><dl className="task-kv">
         <dt>분석 방식</dt><dd>저장된 관측 자료로 검토 순서를 계산함. PST 요약은 편집한 설명이며, 물어보기는 질문 키워드와 저장된 답변을 사용함</dd>
         <dt>수집·정제</dt><dd>기초 문서 {nf(pack.clean.documents)}건 · 정제 전 {nf(pack.corpus.chunks)}개 청크 → 정제 후 {nf(pack.clean.chunks)}개 청크</dd>

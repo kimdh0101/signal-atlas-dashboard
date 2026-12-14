@@ -67,7 +67,7 @@ export default function Review({ ctx }: { ctx: Ctx }) {
 
   return (
     <div className="judge">
-      <div className="jh"><div><strong id="jprogress">{(base.length === all.length ? "전체 " : "검색 결과 ") + base.length + "건 중 " + done + "건 검토 완료"}</strong><progress id="jbar" max={base.length || 1} value={done} /></div>
+      <div className="jh"><div><strong id="jprogress">{base.length === all.length ? "전체 " : "검색 결과 "}<b className="em">{base.length}건</b> 중 <b className="em">{done}건</b> 검토 완료</strong><progress id="jbar" max={base.length || 1} value={done} /></div>
         <div className="jlogbtn"><button id="jundo" disabled={!log.length} onClick={undo}>직전 판정 취소</button><button id="jhistory" onClick={() => hist.current?.showModal()}>변경 이력</button></div></div>
       <div className="jtools"><div id="jtabs">{TABS.map((t, k) => <button key={t} data-tab={k} aria-pressed={t === tab} onClick={() => { setTab(t); setFocus(-1); say(""); }}>{t} <b>{groups[k].length}</b></button>)}</div>
         <input type="search" id="jq" placeholder="제목·출처·메모 검색" aria-label="검토 기록 검색" value={query} onChange={(e) => { setQuery(e.target.value); say(""); }} />
