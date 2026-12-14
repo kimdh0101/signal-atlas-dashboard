@@ -1857,3 +1857,11 @@ body:not(:has(#view[data-page="overview"])) #pageTitle{font-size:48px!important;
 /* 사이드바 로고를 카드 가운데로 */
 .team .lbl{text-align:center;transform:translateX(-5px)}
 .team-word{width:168px;margin:2px auto 7px}
+/* 아틀라스가 탐지하는 동안 눈이 좌우로 움직임 */
+@media(prefers-reduced-motion:no-preference){
+#robot-desk.working .desk-avatar .agent-mini{position:relative}
+#robot-desk.working .desk-avatar .agent-mini::before{content:"";position:absolute;left:38%;top:47%;width:50%;height:23%;border-radius:40%;background:radial-gradient(ellipse at 50% 40%,#18215f,#0d1450)}
+#robot-desk.working .desk-avatar .agent-mini::after{content:"";position:absolute;left:25px;top:28px;width:6px;height:7px;border-radius:50%;background:#7fdcff;box-shadow:14px 0 0 #7fdcff,0 0 7px 1px #4fb8ff,14px 0 7px 1px #4fb8ff;animation:atlasEyes 2.2s ease-in-out infinite}
+@keyframes atlasEyes{0%,100%{transform:translateX(-3px)}30%{transform:translateX(4px)}33%,36%{transform:translateX(4px) scaleY(.15)}39%{transform:translateX(4px)}70%{transform:translateX(-4px) translateY(1px)}}
+}
+.chat-fab{border-color:#fff!important}
