@@ -254,7 +254,7 @@ function Discovery({ ctx }: { ctx: Ctx }) {
   ];
   const cards = list.filter((x) => scan.filter === "all" || x.status === scan.filter);
   return <>
-    <section className="panel obs-tile atlas-discovery">
+    <section className={"panel obs-tile atlas-discovery" + (scan.playing ? " working" : "")}>
       <div className="atlas-banner"><div className="agent-name"><span className="agent-mini atlas-mini" aria-hidden="true" /><div><h2>아틀라스의 미래 기술 탐지</h2>{scan.ran && <small>{scan.ran}</small>}</div></div>
         <div className="atlas-run">
           <button className="btn" data-scan onClick={() => { if (scan.playing) { scan.playing = false; paint(); return; } if (complete) { scan.step = 0; scan.filter = "priority"; } scan.playing = true; advance(); }}>

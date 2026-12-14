@@ -1859,8 +1859,11 @@ body:not(:has(#view[data-page="overview"])) #pageTitle{font-size:36px!important;
 #robot-desk.working .desk-avatar .agent-mini{position:relative}
 #robot-desk.working .desk-avatar .agent-mini::before{content:"";position:absolute;left:38%;top:47%;width:50%;height:23%;border-radius:40%;background:radial-gradient(ellipse at 50% 40%,#18215f,#0d1450)}
 #robot-desk.working .desk-avatar .agent-mini::after{content:"";position:absolute;left:25px;top:28px;width:6px;height:7px;border-radius:50%;background:#7fdcff;box-shadow:14px 0 0 #7fdcff,0 0 7px 1px #4fb8ff,14px 0 7px 1px #4fb8ff;animation:atlasEyes 2.2s ease-in-out infinite}
+.atlas-discovery.working .atlas-banner .agent-mini{position:relative}
+.atlas-discovery.working .atlas-banner .agent-mini::before{content:"";position:absolute;left:38%;top:47%;width:50%;height:23%;border-radius:40%;background:radial-gradient(ellipse at 50% 40%,#18215f,#0d1450)}
+.atlas-discovery.working .atlas-banner .agent-mini::after{content:"";position:absolute;left:25px;top:28px;width:6px;height:7px;border-radius:50%;background:#7fdcff;box-shadow:14px 0 0 #7fdcff,0 0 7px 1px #4fb8ff,14px 0 7px 1px #4fb8ff;animation:atlasEyes 2.2s ease-in-out infinite}
 @keyframes atlasEyes{0%,100%{transform:translateX(-3px)}30%{transform:translateX(4px)}33%,36%{transform:translateX(4px) scaleY(.15)}39%{transform:translateX(4px)}70%{transform:translateX(-4px) translateY(1px)}}
-@media(prefers-reduced-motion:reduce){#robot-desk.working .desk-avatar .agent-mini::after{animation:atlasEyesSoft 4.5s ease-in-out infinite!important}
+@media(prefers-reduced-motion:reduce){#robot-desk.working .desk-avatar .agent-mini::after,.atlas-discovery.working .atlas-banner .agent-mini::after{animation:atlasEyesSoft 4.5s ease-in-out infinite!important}
 @keyframes atlasEyesSoft{0%,100%{transform:translateX(-3px)}50%{transform:translateX(4px)}}}
 .chat-fab{border-color:#fff!important}
 /* PPSTE 맥락: PST 네트워크 색 (문제·목적 붉은색, 해결책 파랑, 기술 청록) */
