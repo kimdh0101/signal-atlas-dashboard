@@ -1285,3 +1285,19 @@ body:not(:has(#view[data-page="overview"])) #pageTitle{font-size:36px!important;
 .dz-bar{display:block;height:7px;margin:8px 0 2px;border-radius:9px;background:var(--blue);opacity:.9}
 .dz-bar>i{display:block;height:100%;border-radius:9px;background:rgba(255,255,255,.6)}
 #view .atlas-proposals footer{border-top:1px solid var(--blue-3)}
+/* 휴대폰 화면 (QR 관람): 같은 대시보드를 좁은 폭에 맞춤 */
+@media(max-width:600px){
+  body:not(:has(#view[data-page="overview"])) #pageTitle{font-size:28px!important}
+  #view .atlas-discovery{padding:20px 18px}
+  .dz-hero{gap:14px}
+  .dz-avatar{flex:1 1 100%;flex-direction:row;justify-content:center;gap:12px}
+  #view .dz-avatar .agent-name{--icon-size:92px}
+  #view .atlas-discovery .atlas-status{font-size:20px}
+  .dz-top{align-items:stretch}
+  #view .atlas-discovery .dz-top .btn{flex:1 1 100%;text-align:center}
+  #view .atlas-discovery .atlas-phases>div{font-size:11.5px;line-height:1.3}
+  #view .atlas-discovery .atlas-phases>div>b{width:32px;height:32px;font-size:13px}
+  .dz-line{top:20px}
+  .chat-fab{width:54px!important;height:54px!important;right:14px!important;bottom:14px!important}
+  #view .atlas-proposals article{padding:18px 16px 14px}
+}
