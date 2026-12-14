@@ -1745,3 +1745,6 @@ html[data-theme] :is(.side,.top),
 body,body *{word-break:keep-all;overflow-wrap:break-word}
 #view p,#view li,#view dd,#view td,#view small,#view blockquote,.chat-body p,.chat-body li{text-wrap:pretty}
 #view h1,#view h2,#view h3,#view h4,#view .card-title strong,#view .lead,#view summary{text-wrap:balance}
+
+/* 근거 검토: 좌우 박스 높이를 맞추고 저장 버튼 줄은 아래로 */
+@media(min-width:801px){.jcols{align-items:stretch}#jright{display:flex;flex-direction:column}#jright .jactions{margin-top:auto;padding-top:12px}}
