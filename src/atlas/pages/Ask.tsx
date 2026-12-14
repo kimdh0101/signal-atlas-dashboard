@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { assessment, type Any, type Ctx } from "../core";
 import { flightDoc } from "../pstFlight";
 import { callServer, ranLabel } from "../../lib/server";
+import { AUDIENCES, guessAudience } from "../../lib/expression";
 import { chatReply, chatTarget, chatTurn, GL_NEXT } from "../chat";
 import { Choices, SafeLink } from "../parts";
 import { S, setS, useS } from "../store";
@@ -71,7 +72,7 @@ export function Network({ ctx }: { ctx: Ctx }) {
   );
 }
 
-type Turn = { text: string; intent: string; context?: string; reader: string; html: string; ready: number; ran?: string };
+type Turn = { text: string; intent: string; context?: string; reader: string; html: string; ready: number; ran?: string; guessed?: boolean };
 // 목업 candidateChats·glDraft·glUndo: 후보별 대화, 작성 중인 질문, 새 대화 직전 기록 (새로고침 전까지 유지)
 const candidateChats = new Map<number, Turn[]>(), glDraft = new Map<number, string>(), glUndo = new Map<number, Turn[]>();
 const GL_ROLES: Record<string, [string, string]> = { "시민": ["life", "생활에서 어디에 쓰여?"], "학생": ["study", "어떤 전공과 관련 있어?"], "정책 담당자": ["policy", "지원 검토에 어떤 자료가 필요해?"] };
@@ -123,8 +124,11 @@ export default function Ask({ ctx, dock }: { ctx: Ctx; dock?: boolean }) {
     const matched = chatTarget(ctx, text, selected), target = matched < 0 ? i : matched;
     if (!candidateChats.has(target)) candidateChats.set(target, []);
     const thread = candidateChats.get(target)!, prev = thread[thread.length - 1];
-    const req = { index: i, text, selected, prevIntent: prev?.intent, prevContext: prev?.context, reader };
-    const turn: Turn = { text, intent: "", reader, html: "", ready: Infinity }, asked = Date.now();
+    // 직접 입력한 질문은 문장으로 답변 대상을 자동 판별 (전공 → 학생, 제도·예산 → 정책 담당자, 생활·영향 → 시민)
+    const guess = selected ? null : guessAudience(text), who = guess ? AUDIENCES.find((x) => x.key === guess)!.label : reader;
+    if (who !== reader) setS({ reader: who });
+    const req = { index: i, text, selected, prevIntent: prev?.intent, prevContext: prev?.context, reader: who };
+    const turn: Turn = { text, intent: "", reader: who, html: "", ready: Infinity, guessed: !!guess }, asked = Date.now();
     thread.push(turn);
     void callServer<{ intent: string; context?: string; html: string }>("ask", { ...req, ...verdicts() }).then((r) => {
       const a = r ?? chatTurn(ctx, req);
@@ -150,7 +154,7 @@ export default function Ask({ ctx, dock }: { ctx: Ctx; dock?: boolean }) {
           {!last && <div className="glstart">{chips(["decision", "stage", "trend"])}</div>}</div></div>
         {turns.map((t, k) => <Fragment key={k}>
           <div className="gluser"><div>{t.text}</div></div>
-          <div className="glagent"><Avatar /><div className="glcontent"><div className="glby">글로사 <small>{t.reader} 관점{t.ran && ` · ${t.ran}`}</small></div>
+          <div className="glagent"><Avatar /><div className="glcontent"><div className="glby">글로사 <small>{t.reader} 관점{t.guessed && " · 질문으로 자동 판별"}{t.ran && ` · ${t.ran}`}</small></div>
             <article>{t === last && pending ? <span role="status" aria-label="답변 준비 중" className="glwait"><i /><i /><i /></span> : <>
               <div style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: t.html }} />{refs(t)}{GL_NEXT[t.intent] && <p className="glinvite">{GL_NEXT[t.intent][1]}</p>}</>}</article></div></div>
         </Fragment>)}</div></div>
