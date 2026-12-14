@@ -1,4 +1,5 @@
 // 목업의 앱 뼈대 (배경, 사이드바, 상단 바, 제목 영역) — body.html 구조를 그대로 옮김
+import ChatDock from "./ChatDock";
 import "./atlas.css";
 import "./extra.css";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
@@ -22,7 +23,7 @@ export const PAGES: Record<string, { title: string; q: string }> = {
 export const NAV: { group: string; items: [string, string][] }[] = [
   { group: "기술 탐색", items: [["overview", "종합 대시보드"], ["candidates", "미래기술 탐지"], ["catalog", "기술 후보 목록"]] },
   { group: "현장 분석", items: [["network", "PST 네트워크"], ["map", "출처별 관측 지도"]] },
-  { group: "조사와 검토", items: [["ask", "물어보기"], ["review", "근거 검토"]] },
+  { group: "조사와 검토", items: [["review", "근거 검토"]] },
   { group: "분석 검증", items: [["replay", "탐지 성능 검증"]] },
 ];
 
@@ -123,6 +124,7 @@ export default function Shell({ ctx, children }: { ctx: Ctx | null; children: Re
       <div className={"scrim" + (sideOn ? " on" : "")} id="scrim" onClick={() => setSideOn(false)} />
       <aside className="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="근거 상세" aria-hidden="true" />
       <div className="toast" id="toast" role="status" aria-live="polite" />
+      {ctx && <ChatDock ctx={ctx} />}
       {guide && <Modal id="atlas-guide" aria-labelledby="guide-title" onClose={() => { setGuide(false); try { localStorage.setItem("signal-atlas-guide-seen-v1", "1"); } catch { /* 무시 */ } }}>
         <form method="dialog">
           <header><h2 id="guide-title">시그널 아틀라스 사용법</h2><button className="guide-close" aria-label="사용법 닫기">×</button></header>
@@ -130,7 +132,7 @@ export default function Shell({ ctx, children }: { ctx: Ctx | null; children: Re
             <li><span className="guide-symbol" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65">{ICON_PATHS.overview}</svg></span>
               <div><b>후보 현황</b><p>종합 화면의 점을 선택해 기술별 변화를 비교하세요. 기술 후보 목록에서는 검색한 결과를 CSV로 저장할 수 있어요.</p></div></li>
             <li><span className="agent-mini atlas-mini" aria-hidden="true" /><div><b>미래 기술 탐지</b><p>‘탐지 시작’을 누르면 아틀라스가 저장된 자료를 비교해 먼저 검토할 후보를 추천해요.</p></div></li>
-            <li><span className="agent-mini glosa-mini" aria-hidden="true" /><div><b>물어보기</b><p>후보와 답변 대상을 선택하고 선정 이유나 근거를 질문하세요.</p></div></li>
+            <li><span className="agent-mini glosa-mini" aria-hidden="true" /><div><b>물어보기</b><p>오른쪽 아래 말풍선 버튼을 누르면 글로사가 열려요. 후보와 답변 대상을 선택하고 선정 이유나 근거를 질문하세요.</p></div></li>
           </ol>
           <footer><small>왼쪽 메뉴 하단의 ‘사용법’에서 다시 볼 수 있어요.</small><button className="btn primary" autoFocus>시작하기</button></footer>
         </form>

@@ -2,10 +2,10 @@
 import { useEffect } from "react";
 import { Navigate, Route, Routes, useParams } from "react-router-dom";
 import type { Ctx } from "./core";
-import { setS, S } from "./store";
+import { setS, S, openChat } from "./store";
 import Overview, { Catalog } from "./pages/Overview";
 import Detail from "./pages/Detail";
-import Ask, { Network } from "./pages/Ask";
+import { Network } from "./pages/Ask";
 import Detection from "./pages/Detection";
 import { MapView, Replay } from "./pages/Pack";
 import Review from "./pages/Review";
@@ -19,6 +19,13 @@ function Pick({ ctx, children }: { ctx: Ctx; children: JSX.Element }) {
   return children;
 }
 
+/** 예전 #/ask 주소: 물어보기 창을 열고 종합 화면으로 */
+function AskOpen() {
+  const { i } = useParams();
+  useEffect(() => { openChat(i && /^\d+$/.test(i) ? Number(i) : undefined); }, []); // eslint-disable-line
+  return <Navigate to="/overview" replace />;
+}
+
 export default function AtlasRoutes({ ctx }: { ctx: Ctx }) {
   return (
     <Routes>
@@ -29,7 +36,7 @@ export default function AtlasRoutes({ ctx }: { ctx: Ctx }) {
       <Route path="/all" element={<Catalog ctx={ctx} />} />
       <Route path="/detail/:i" element={<Pick ctx={ctx}><Detail ctx={ctx} /></Pick>} />
       <Route path="/network/:i?" element={<Pick ctx={ctx}><Network ctx={ctx} /></Pick>} />
-      <Route path="/ask/:i?" element={<Pick ctx={ctx}><Ask ctx={ctx} /></Pick>} />
+      <Route path="/ask/:i?" element={<AskOpen />} />
       <Route path="/candidates/:i?" element={<Pick ctx={ctx}><Detection ctx={ctx} /></Pick>} />
       <Route path="/field/*" element={<Navigate to="/catalog" replace />} />
       <Route path="/map" element={<MapView ctx={ctx} />} />

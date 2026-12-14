@@ -1753,3 +1753,18 @@ body,body *{word-break:keep-all;overflow-wrap:break-word}
 #view .detail-stack .context-flow{align-items:stretch}
 @media(min-width:1051px){#view .candidate-detail-board{align-items:stretch}#view .detail-stack{display:flex;flex-direction:column}#view .detail-stack>.obs-tile:last-child{flex:1}}
 @media(min-width:1051px){#view .detail-stack>.obs-tile:last-child{display:flex;flex-direction:column}#view .detail-stack>.obs-tile:last-child .next-note{margin-top:auto}}
+
+/* 오른쪽 아래 물어보기 버튼과 작은 대화 창 */
+.chat-fab{position:fixed;right:24px;bottom:24px;z-index:60;width:58px;height:58px;border-radius:50%;border:0;background:#162340;color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 24px rgba(22,35,64,.34);transition:transform .15s,background .15s}
+.chat-fab:hover{background:#243a6b;transform:translateY(-2px)}.chat-fab:focus-visible{outline:3px solid #7c9ded;outline-offset:3px}
+.chat-dock{position:fixed;right:24px;bottom:96px;z-index:60;width:min(400px,calc(100vw - 32px));height:min(590px,calc(100dvh - 128px));display:flex;border-radius:18px;box-shadow:0 18px 50px rgba(22,35,64,.28)}
+.chat-dock .glchat{height:100%;min-height:0;width:100%;border-radius:18px;background:#fff!important}
+.chat-dock .glhead{padding:12px 48px 10px 14px;gap:8px}.chat-dock .glbrand{--icon-size:34px}.chat-dock .glbrand small{display:none}
+.chat-dock .glsettings{width:100%;gap:8px;flex-wrap:wrap}.chat-dock .glsettings label{flex:1 1 130px;font-size:12px}.chat-dock .glsettings select{width:100%;max-width:none;min-width:0}.chat-dock .glsettings button{flex:none}
+.chat-dock .glcontext{padding:8px 14px}.chat-dock .gllog{padding:14px 12px 8px}.chat-dock .glbottom{padding:8px 12px 12px}
+.chat-dock .glstart{grid-template-columns:1fr}.chat-dock .glcontent{max-width:94%}
+.dock-close{position:absolute;top:10px;right:10px;z-index:3;width:30px;height:30px;border-radius:50%;border:1px solid #d7e0e9;background:#fff;color:#233953;font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.dock-close:hover{background:#eff2f8}
+.linklike{font:inherit;background:none;border:0;padding:0;color:var(--blue);cursor:pointer;font-weight:inherit}.linklike:hover{text-decoration:underline}
+@media(max-width:620px){.chat-fab{right:14px;bottom:14px}.chat-dock{right:8px;bottom:82px;width:calc(100vw - 16px);height:calc(100dvh - 100px)}}
+.chat-dock .glsettings label:first-child{flex:1 1 100%}.chat-dock .glsettings label:nth-child(2){flex:1 1 0}.chat-dock .glsettings label select{flex:1}.chat-dock .glquick{flex-wrap:wrap;gap:6px}.chat-dock .glquick button{font-size:12px;padding:5px 10px}.chat-dock .glcontext nav{margin-left:0;width:100%;justify-content:flex-end}

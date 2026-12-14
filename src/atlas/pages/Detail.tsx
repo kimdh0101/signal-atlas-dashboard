@@ -7,7 +7,7 @@ import { DetailMonthly, SafeLink, Tile } from "../parts";
 
 const DECISION = "저장된 판정과 분석자 확정";
 const AgentTitle = () => <span className="agent-name"><span className="agent-mini atlas-mini" role="img" aria-label="아틀라스" />{DECISION}</span>;
-import { ISSUER_KEY, REVIEW_KEY, S, saveLS, setS, useS } from "../store";
+import { ISSUER_KEY, REVIEW_KEY, S, openChat, saveLS, setS, useS } from "../store";
 import { usePageHead } from "../Shell";
 import type { Card, CaseEvidence } from "../../lib/types";
 import { saveDecision } from "../../lib/data";
@@ -18,7 +18,7 @@ export function AtlasLinks({ i, omitDetail = false, children }: { i: number; omi
   return (
     <div className="atlas-links">
       {!omitDetail && <Link to={`/detail/${i}`}>후보 상세</Link>}
-      <Link to={`/candidates/${i}`}>탐지 근거</Link><Link to={`/network/${i}`}>PST 네트워크</Link><Link to={`/ask/${i}`}>이 후보에 물어보기</Link>
+      <Link to={`/candidates/${i}`}>탐지 근거</Link><Link to={`/network/${i}`}>PST 네트워크</Link><button type="button" className="sel" onClick={() => openChat(i)}>이 후보에 물어보기</button>
       {children}
     </div>
   );

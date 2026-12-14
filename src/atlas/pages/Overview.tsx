@@ -4,7 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import { labelFor, manualState, nf, reviewRows, scanCandidate, type Ctx, type RevRow } from "../core";
 import { Choices, MiniTrend } from "../parts";
 import PipelineLine from "../PipelineLine";
-import { S, setS, useS } from "../store";
+import { S, openChat, setS, useS } from "../store";
 
 const revColor = (r: RevRow) => r.priority === "priority" ? "#2454CF" : r.priority === "watch" ? "#C06A08" : "#79859B";
 function RevFlag({ ctx, r }: { ctx: Ctx; r: RevRow }) {
@@ -74,7 +74,7 @@ export default function Overview({ ctx }: { ctx: Ctx }) {
             <div className="rvpair"><div>전반 6개월<b>{nf(focus.pre)}건</b></div><span>→</span><div>후반 6개월<b>{nf(focus.post)}건</b></div><div>증가 출처<b>{focus.rise}종</b></div></div>
             <p>{revNote(ctx, focus)}</p><small style={{ display: "block", marginBottom: 12 }}>{rising || "증가 조건을 충족한 출처 없음"}</small>
             {ctx.A.monthlyActual.uncertain[focus.c.concept] && <small className="rvcaution">일부 채용 자료가 불완전해 실제 건수는 더 많을 수 있습니다.</small>}
-            <div className="rvlinks"><Link className="rvprimary" to={"/detail/" + focus.i}>후보 상세 →</Link><Link to={"/candidates/" + focus.i}>탐지 근거</Link><Link to={"/ask/" + focus.i}>물어보기</Link></div></div></section>
+            <div className="rvlinks"><Link className="rvprimary" to={"/detail/" + focus.i}>후보 상세 →</Link><Link to={"/candidates/" + focus.i}>탐지 근거</Link><button type="button" className="linklike" onClick={() => openChat(focus.i)}>물어보기</button></div></div></section>
       </div>
       <section className="rvbox rvlist"><div className="rvhead"><h2>분야별 검토 순서</h2><Link to="/all">전체 목록 보기 →</Link></div>
         <div className="rvcolumns"><span>기술명</span><span>증가 출처</span><span>전반 → 후반 6개월</span><span>검토 상태</span></div>

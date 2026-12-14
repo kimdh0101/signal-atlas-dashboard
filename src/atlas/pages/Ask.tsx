@@ -12,12 +12,12 @@ import { AtlasLinks } from "./Detail";
 const AUDIENCE = ["학생", "시민", "정책 담당자"];
 
 /** 목업 selector() + bindPick(): 후보를 바꾸면 같은 화면의 다른 번호로 이동 (blank: PST의 '후보 선택' = 전체 보기) */
-export function Selector({ ctx, blank }: { ctx: Ctx; blank?: boolean }) {
+export function Selector({ ctx, blank, dock }: { ctx: Ctx; blank?: boolean; dock?: boolean }) {
   const s = useS(), nav = useNavigate(), loc = useLocation();
   const current = loc.pathname.split("/")[1];
   const value = blank && !/^\/network\/\d+$/.test(loc.pathname) ? "" : String(s.concept);
   return (
-    <label>탐색할 후보 <select className="sel" id="atlas-pick" value={value} onChange={(e) => { setS({ question: "" }); nav(e.target.value === "" ? `/${current}` : `/${current}/${e.target.value}`); }}>
+    <label>탐색할 후보 <select className="sel" id="atlas-pick" value={value} onChange={(e) => { if (dock) { setS({ question: "", concept: +e.target.value }); return; } setS({ question: "" }); nav(e.target.value === "" ? `/${current}` : `/${current}/${e.target.value}`); }}>
       {blank && <option value="">후보 선택</option>}
       {ctx.pack.cards.map((c, i) => <option key={i} value={i}>{c.concept}</option>)}
     </select></label>
@@ -81,7 +81,7 @@ const Avatar = () => <span className="agent-name"><span className="agent-mini gl
 const verdicts = () => ({ registry: { entries: S.registry.entries, log: [] }, approved: S.approved, decisions: S.decisions, verifiedLinks: S.verifiedLinks });
 
 /** 목업 ask(): 글로사 대화 화면 */
-export default function Ask({ ctx }: { ctx: Ctx }) {
+export default function Ask({ ctx, dock }: { ctx: Ctx; dock?: boolean }) {
   const s = useS(), nav = useNavigate(), A = ctx.A as Any;
   const [, rerender] = useState(0);
   const i = s.concept, term = ctx.briefs[i].card.concept, relations: Any[] = A.citedRelations[term] || [], reader = s.reader;
@@ -133,7 +133,7 @@ export default function Ask({ ctx }: { ctx: Ctx }) {
     });
     if (!selected) { glDraft.delete(i); setDraftState(""); }
     atEnd.current = true;
-    if (target !== i) nav("/ask/" + target); else { rerender((n) => n + 1); focusInput(); }
+    if (target !== i) { if (dock) setS({ concept: target }); else nav("/ask/" + target); } else { rerender((n) => n + 1); focusInput(); }
   }
   const chips = (keys: string[]) => keys.map((k) => <button key={k} type="button" data-intent={k} disabled={pending} onClick={(e) => send(e.currentTarget.textContent || "", k)}>{A.chatQuestions[k] || role[1]}</button>);
   const refs = (t: Turn) => !relations.length || !(t.intent === "problem" || (t.intent === "source" && t.context === "problem")) ? null : (
@@ -142,7 +142,7 @@ export default function Ask({ ctx }: { ctx: Ctx }) {
 
   return (
     <section className="glchat"><header className="glhead"><div className="glbrand"><Avatar /><div><b>글로사</b><small>미래기술 분석 도우미</small></div></div>
-      <div className="glsettings"><Selector ctx={ctx} /><label>답변 대상 <select className="sel" id="atlas-reader" disabled={pending} value={reader} onChange={(e) => changeReader(e.target.value)}><Choices values={AUDIENCE} /></select></label>
+      <div className="glsettings"><Selector ctx={ctx} dock={dock} /><label>답변 대상 <select className="sel" id="atlas-reader" disabled={pending} value={reader} onChange={(e) => changeReader(e.target.value)}><Choices values={AUDIENCE} /></select></label>
         <button id="glnew" disabled={pending || (!last && !glUndo.has(i))} onClick={fresh}>{!last && glUndo.has(i) ? "이전 대화 복원" : "＋ 새 대화"}</button></div></header>
       <div className="glcontext"><strong>{term}</strong><span>{assessment(ctx.A, ctx.briefs[i]).stage}</span><nav><Link to={`/detail/${i}`}>후보 상세</Link><Link to={`/review/${i}`}>근거 검토</Link><Link to={`/network/${i}`}>PST 네트워크 ↗</Link></nav></div>
       <div className="gllog" role="log" aria-label="글로사와의 대화" aria-live="polite" tabIndex={0} ref={log}><div className="glinner">
