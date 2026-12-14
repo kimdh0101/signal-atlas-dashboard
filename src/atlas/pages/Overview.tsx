@@ -43,7 +43,7 @@ export default function Overview({ ctx }: { ctx: Ctx }) {
     measure(); const ro = new ResizeObserver(measure); ro.observe(el); return () => ro.disconnect();
   }, []);
   const passed = all.filter((r) => r.a.paths.length), priority = all.filter((r) => r.priority === "priority");
-  const method = ctx.pack.back["12"].precision["가속도×기술성 관문"];
+  const back = ctx.pack.back["12"], method = back.precision["가속도×기술성 관문"];
   const rows = all.filter((r) => s.rvDomain === "전체" || r.c.domain === s.rvDomain);
   const focus = rows.find((r) => r.i === s.rvFocus) ?? rows[0];
   const pick = (i: number) => setS({ rvFocus: i });
@@ -53,7 +53,7 @@ export default function Overview({ ctx }: { ctx: Ctx }) {
   const rising = scanCandidate(ctx.A, focus.b, focus.i).rising.slice(0, 2).map(([src, [x, y]]) => src + " " + nf(x) + " → " + nf(y) + "건").join(" · ");
   const stats: [string, string | number, string, string, string][] = [
     ["전체 후보", all.length, "개", "추가 사례 1개 별도", "all"], ["탐지 경로 확인", passed.length, "개", "경로 보류 " + (all.length - passed.length) + "개", "catalog/confirmed"],
-    ["우선 검토", priority.length, "개", "2개 이상 출처에서 증가", "priority"], ["과거 검증 적중률", (method["P@200"] * 100).toFixed(1), "%", "표현 급증 29 / 200 · 2024.11", "replay"]];
+    ["우선 검토", priority.length, "개", "2개 이상 출처에서 증가", "priority"], ["과거 검증 적중률", (method["P@50"] * 100).toFixed(0), "%", "상위 50개 중 " + Math.round(method["P@50"] * 50) + "개 급증 · 무작위 대비 약 " + Math.round(method["P@50"] / back.base_rate) + "배", "replay"]];
   return (
     <div className="rv">
       <div className="rvstats">{stats.map(([t, n, u, m, l]) => <Link key={t} to={"/" + l}><span>{t}<i>↗</i></span><strong>{n}<small>{u}</small></strong><small>{m}</small></Link>)}</div>

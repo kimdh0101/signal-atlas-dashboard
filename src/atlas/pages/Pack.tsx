@@ -33,7 +33,7 @@ export function MapView({ ctx }: { ctx: Ctx }) {
     {ex.length ? ex.map((t, j) => <article key={j}><small>{[t.date, t.actor].filter(Boolean).join(" · ")}</small><div><SafeLink url={t.url} label={t.title || t.actor || "원문 열기"} /></div></article>) : <p>저장된 원문 예시가 없음</p>}</>; };
   return (
     <div className="mx"><section className="mxpanel">
-      <header><div><h2>출처별 탐색</h2><b id="mxcount">{cards.length} / {pack.cards.length}개 기술</b></div><small>전체 수집 기록 <strong>{nf(pack.observations)}건</strong></small></header>
+      <header><div><h2>출처별 탐색</h2><b id="mxcount">{cards.length} / {pack.cards.length}개 기술</b></div><small>최근 12개월 관측 <strong>{nf(pack.observations)}건</strong> · 전체 원장 {nf(pack.full)}건</small></header>
       <div className="mxfilters"><input type="search" id="ob-search" placeholder="기술명 검색" aria-label="기술명 검색" value={s.mapQuery} onChange={(e) => setS({ mapQuery: e.target.value })} />
         <select id="mxfield" aria-label="기술 분야" value={group} onChange={(e) => setS({ mapDomain: e.target.value })}><option value="">전체 분야</option><Choices values={domains} /></select>
         <select id="ob-source" aria-label="정렬할 출처" value={key} onChange={(e) => {
