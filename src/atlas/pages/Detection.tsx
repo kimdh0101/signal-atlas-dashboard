@@ -277,8 +277,8 @@ function Discovery({ ctx }: { ctx: Ctx }) {
       <h2 tabIndex={-1} ref={resultHead}>탐지 결과</h2>
       <div className="route-tabs">{Object.entries(GROUP).map(([key, label]) => <button key={key} data-group={key} aria-pressed={scan.filter === key} onClick={() => { scan.filter = key; paint(); }}>{label} {count(key)}</button>)}</div>
       <div className="atlas-proposals">{cards.length ? cards.map((x) => { const [source, [before, after]] = x.rising[0] || ["", [0, 0]]; return (
-        <article key={x.index} className="panel obs-tile"><small>{GROUP[x.status]} · {x.paths.length ? x.paths.map((k) => k + " " + A.pathLabels[k]).join(" / ") : "경로 미확정"}</small><h3>{x.card.concept}</h3>
-          <p>{source ? <><b>{source} · {nf(after - before)}건 증가</b><br />전반 {nf(before)}건 → 후반 {nf(after)}건</> : "증가 기준을 충족한 출처가 없음"}</p>
+        <article key={x.index} className="panel obs-tile" data-status={x.status}><small><em className="dz-chip">{GROUP[x.status]}</em>{x.paths.length ? x.paths.map((k) => k + " " + A.pathLabels[k]).join(" / ") : "경로 미확정"}</small><h3>{x.card.concept}</h3>
+          <p>{source ? <><b>{source} · {nf(after - before)}건 증가</b><br />전반 {nf(before)}건 → 후반 {nf(after)}건<i className="dz-bar" aria-hidden="true"><i style={{ width: `${Math.max(6, 100 * before / Math.max(after, 1))}%` }} /></i></> : "증가 기준을 충족한 출처가 없음"}</p>
           {x.rising.length > 0 && <details><summary>증가 기준 충족 출처 {x.rising.length}종 · 전반 → 후반</summary>{x.rising.map(([src, pair]) => <p key={src}>{src} · {nf(pair[0])} → {nf(pair[1])}건</p>)}</details>}
           <p>{A.FIELD_NOTES[x.card.concept]}</p><footer><Link to={`/candidates/${x.index}`}>탐지 근거 점검</Link><Link to={`/detail/${x.index}`}>후보 상세 →</Link></footer></article>
       ); }) : <p>해당하는 후보가 없음</p>}</div></>}</section>
