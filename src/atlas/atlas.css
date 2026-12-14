@@ -1853,7 +1853,7 @@ body,body *{word-break:keep-all;overflow-wrap:break-word}
 table.t tbody tr:hover td,#rvshort button:hover{background:var(--blue-2)}
 #jtabs button[aria-pressed="true"],.desk-controls button[aria-pressed="true"],.desk-controls button.on{background:#5a64bb!important;border-color:#5a64bb!important;color:#fff!important}
 
-body:not(:has(#view[data-page="overview"])) #pageTitle{font-size:48px!important;font-weight:800!important;letter-spacing:-.04em;line-height:1.1}
+body:not(:has(#view[data-page="overview"])) #pageTitle{font-size:36px!important;font-weight:800!important;letter-spacing:-.04em;line-height:1.1}
 /* 사이드바 로고를 카드 가운데로 */
 .team .lbl{text-align:center;transform:translateX(-5px)}
 .team-word{width:168px;margin:2px auto 7px}
