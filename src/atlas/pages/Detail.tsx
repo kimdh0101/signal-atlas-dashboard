@@ -51,9 +51,9 @@ function FieldEvidence({ c, note }: { c: Card; note: string }) {
   return (
     <section className="panel obs-tile" style={{ ["--reading-order" as string]: 3 } as React.CSSProperties}><h2>이 후보를 뒷받침하는 현장 근거</h2>
       <p>{note}</p>
-      <h3>어떤 기록에서 확인됐나요?</h3><p>{source}에서 전반 6개월 {nf(half[0])}건, 후반 6개월 {nf(half[1])}건이 관측됐습니다.</p>
+      <h3>확인된 기록</h3><p>{source}에서 전반 6개월 <b className="em">{nf(half[0])}건</b>, 후반 6개월 <b className="em">{nf(half[1])}건</b> 관측됨</p>
       {stages.length ? <ul>{stages.slice(0, 2).map((e, k) => <li key={k}><b>{e.publisher}</b> · {e.claim}</li>)}</ul> : <p>관측 사례 · {example.title?.trim() || example.actor}</p>}
-      {!stages.length && <p>이 카드에는 실증·운영 단계를 확인한 별도 기록이 없습니다.</p>}
+      {!stages.length && <p>이 카드에는 실증·운영 단계를 확인한 별도 기록이 없음</p>}
       <p className="next-note"><b>{c.next_evidence_needed ? "다음 확인 사항" : "후속 조사 질문 · 제안"}</b><br />{c.next_evidence_needed || QUESTIONS[c.concept]}</p>
     </section>
   );
@@ -64,7 +64,7 @@ const VERDICTS: [string, string][] = [["O", "사례와 맞는 근거"], ["△", 
 function CaseEvidencePanel({ cs }: { cs: CaseEvidence }) {
   return (
     <Tile title={`원본 사례 근거 · ${cs.case}`} className="case-evidence">
-      <p>{cs.title} — 관련 문서 {nf(cs.docs_core)}건, 그중 핵심 표현 {nf(cs.docs_focus)}건. 원본 작업물(08_사례_기술발견)에서 옮겼습니다.</p>
+      <p>{cs.title} — 관련 문서 {nf(cs.docs_core)}건, 그중 핵심 표현 {nf(cs.docs_focus)}건. 원본 작업물(08_사례_기술발견)에서 옮겼음</p>
       <div className="ob-scroll"><table className="t"><thead><tr><th>시점</th><th>출처</th><th>내용</th></tr></thead>
         <tbody>{cs.flow.map((f, k) => <tr key={k}><td>{f.when}</td><td>{f.source}</td><td>{f.content}</td></tr>)}</tbody></table></div>
       {cs.roles_change && <p><b>기술 역할 변화</b>　{cs.roles_change}</p>}
@@ -85,7 +85,7 @@ function CaseEvidencePanel({ cs }: { cs: CaseEvidence }) {
           </details>
         );
       })}
-      <small>O·△·X는 근거가 이 사례와 맞는지에 대한 에이전트 판정입니다(검수표 1_사례근거). 검수표 규칙상 사람이 동의하면 검수자 칸을 비워 둡니다. 단계(언급·전망·실증) 판정은 아닙니다. 구조화는 로컬 LLM 결과이며 사람이 검수하지 않았습니다.</small>
+      <small>O·△·X는 근거가 이 사례와 맞는지에 대한 에이전트 판정임(검수표 1_사례근거). 검수표 규칙상 사람이 동의하면 검수자 칸을 비워 둠. 단계(언급·전망·실증) 판정은 아님. 구조화는 로컬 LLM 결과이며 사람이 검수하지 않았음</small>
     </Tile>
   );
 }
@@ -100,8 +100,8 @@ function Shadow({ ctx }: { ctx: Ctx }) {
       <div className="gates">{[...ctx.A.criteria, "공개 기준"].map((t) => <Tile key={t} title={t}><p>미평가</p></Tile>)}</div>
       <div className="shadow-detail-board"><Tile title="월별 관측량 변화">{pending}</Tile><Tile title="출처별 관측 · 최근 12개월">{pending}</Tile>
         <Tile title="출처 이동 타임라인">{pending}</Tile>
-        <Tile title="PPSTE 맥락"><p>‘AI 에이전트 보안’ 카드(knowledge_cards_1y.json)에 shadow AI가 후속 표현으로 수록돼 있습니다. 제안서는 섀도 AI를 B 경로의 추가 예시로 제시합니다.</p></Tile>
-        <Tile title="후속 표현의 출처"><p>KISTI 예측 현장추적표(D_KISTI예측_현장추적.csv)의 ‘적대적 공격을 방어하는 인공지능 보안기술’ 행에 shadow AI가 45건, 특이도 59.2배로 기록돼 있습니다. 이 값은 해당 예측의 후속 표현 집계입니다.</p><p className="next-note"><b>후속 조사 질문 · 제안</b><br />사용 기관이 직접 공개한 비승인 AI 사용 탐지·대응 기록이 있는가?</p></Tile>
+        <Tile title="PPSTE 맥락"><p>‘AI 에이전트 보안’ 카드(knowledge_cards_1y.json)에 shadow AI가 후속 표현으로 수록돼 있음. 제안서는 섀도 AI를 B 경로의 추가 예시로 제시함</p></Tile>
+        <Tile title="후속 표현의 출처"><p>KISTI 예측 현장추적표(D_KISTI예측_현장추적.csv)의 ‘적대적 공격을 방어하는 인공지능 보안기술’ 행에 shadow AI가 45건, 특이도 59.2배로 기록돼 있음. 이 값은 해당 예측의 후속 표현 집계임</p><p className="next-note"><b>후속 조사 질문 · 제안</b><br />사용 기관이 직접 공개한 비승인 AI 사용 탐지·대응 기록이 있는가?</p></Tile>
         <Tile title={<AgentTitle />}><p>에이전트 판단 · 후속 표현 확인</p><p>분석자 상태 · 확정 대상 외 (추가 분석 사례)</p></Tile>
         <Tile title="단계 근거와 원문">{pending}</Tile><Tile title="출처 이동과 관측량">{pending}</Tile></div>
     </>
@@ -117,21 +117,21 @@ function IssuerPanel({ c }: { c: Card }) {
   const summary = useRef<HTMLElement>(null);
   useEffect(() => { if (msg.startsWith("이 기기에")) summary.current?.focus(); }, [msg]);
   const n = verifiedIssuers(c, sel).length;
-  const status = msg || "서로 다른 기관명 " + n + "곳 · " + (n >= 3 ? "독립된 원문인지 확인 후 저장하세요." : "3곳 이상 확인해야 기준을 충족합니다.") + (n < sel.length ? " 같은 기관은 한 번만 집계합니다." : "");
+  const status = msg || "서로 다른 기관명 " + n + "곳 · " + (n >= 3 ? "독립된 원문인지 확인 후 저장" : "3곳 이상 확인해야 기준을 충족함") + (n < sel.length ? " 같은 기관은 한 번만 집계함" : "");
   const toggle = (url: string, on: boolean) => { setMsg(""); setSel((x) => on ? [...x, url] : x.filter((u) => u !== url)); };
   const save = () => {
     const next = { ...S.verifiedLinks, [c.concept]: docs.filter((d) => sel.includes(d.url)).map((d) => d.url) };
-    if (!saveLS(ISSUER_KEY, next)) { setMsg("브라우저 저장 설정을 확인하세요."); return; }
+    if (!saveLS(ISSUER_KEY, next)) { setMsg("브라우저 저장 설정 확인 필요"); return; }
     setS({ verifiedLinks: next });
-    setOpen(true); setMsg("이 기기에 저장했습니다. 확인 기관 " + verifiedIssuers(c, next[c.concept]).length + "곳");
+    setOpen(true); setMsg("이 기기에 저장했음. 확인 기관 " + verifiedIssuers(c, next[c.concept]).length + "곳");
   };
   return (
     <details className="issuer-review" open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
       <summary ref={summary}>독립 주체 검토 · 확인 기관 {verifiedIssuers(c).length}곳</summary>
-      <p>기업·기관 발표와 단계 근거 중 직접 확인한 원문을 선택하세요. 같은 발표를 인용한 자료와 같은 기관의 다른 표기는 한 번만 선택합니다. SNS 계정 수는 제외합니다.</p>
+      <p>기업·기관 발표와 단계 근거 중 직접 확인한 원문 선택. 같은 발표를 인용한 자료와 같은 기관의 다른 표기는 한 번만 선택함. SNS 계정 수는 제외함</p>
       {docs.length ? docs.map((d) => (
         <div key={d.url} className="issuer-row"><label><input type="checkbox" checked={sel.includes(d.url)} onChange={(e) => toggle(d.url, e.target.checked)} /> {d.name}</label> <SafeLink url={d.original} label={d.date || "원문"} /><small>{d.title || ""}</small></div>
-      )) : <p>검토할 기관 원문이 없습니다.</p>}
+      )) : <p>검토할 기관 원문이 없음</p>}
       <p role="status">{status}</p><button className="sel" type="button" onClick={save}>확인 기록 저장</button>
     </details>
   );
@@ -153,7 +153,7 @@ function CandidateDetail({ ctx }: { ctx: Ctx }) {
   const approve = () => {
     if (!canConfirm) return;
     const next = { ...s.approved, [c.concept]: done ? false : reviewSig(ctx, i) };
-    if (saveLS(REVIEW_KEY, next)) setS({ approved: next }); else setNote("브라우저에서 저장을 허용해야 확정을 기록할 수 있습니다.");
+    if (saveLS(REVIEW_KEY, next)) setS({ approved: next }); else setNote("브라우저에서 저장을 허용해야 확정을 기록할 수 있음");
     saveDecision({ target: `card:${c.concept}`, kind: "publish", verdict: done ? "확정 취소" : "확정" });
   };
   const ppste: [string, string | undefined][] = [["목적", c.pst?.PURPOSE?.[0]], ["문제", c.pst?.PROBLEM?.[0]], ["해결·기술", [c.pst?.SOLUTION?.[0], c.concept].filter(Boolean).join(" · ")], ["기술 역할 변화", a.stage]];
@@ -205,11 +205,11 @@ function CandidateDetail({ ctx }: { ctx: Ctx }) {
         </div>
       </div>
       <details id="candidate-records" className="panel field-sources"><summary>근거 원문·집계 기준·출처별 관측표 보기</summary>
-        <p><b>집계 기준</b> · 2025.11.21~2026.11.20의 관측을 전·후반 6개월로 나눴습니다. 한 기관의 여러 기록이 포함될 수 있습니다.</p>
+        <p><b>집계 기준</b> · 2025.11.21~2026.11.20의 관측을 전·후반 6개월로 나눴음. 한 기관의 여러 기록이 포함될 수 있음</p>
         <Tile title="단계 근거와 원문"><ul>
           {(c.stage_evidence || []).length ? <Proof c={c} /> : i === 12
-            ? <li>저장 사례 A · 2026년 3월 커뮤니티에 샌드박스 해법이 등장했습니다. 2025년 제안 6건에서 2026년 구현 16건으로 기술 역할이 이동했습니다. <Link to="/ask/12">연결된 원문 인용 보기</Link></li>
-            : <li>내장 원장에 등록된 단계 근거가 없습니다.</li>}
+            ? <li>저장 사례 A · 2026년 3월 커뮤니티에 샌드박스 해법이 등장했음. 2025년 제안 6건에서 2026년 구현 16건으로 기술 역할이 이동했음. <Link to="/ask/12">연결된 원문 인용 보기</Link></li>
+            : <li>내장 원장에 등록된 단계 근거가 없음</li>}
         </ul></Tile>
         {cs && <CaseEvidencePanel cs={cs} />}
         <Tile title="출처 이동과 관측량">

@@ -59,11 +59,11 @@ export function Network({ ctx }: { ctx: Ctx }) {
       <section className="rvbox">
         <div className="pstTop"><Selector ctx={ctx} blank /><div id="pstControls" role="group" aria-label="네트워크 보기">
           <button id="pstAll" aria-pressed={pressed[0]} title="선택한 후보를 유지하고 전체 네트워크 보기" onClick={() => focus(-1)}>전체 보기</button>
-          <button id="pstCenter" aria-pressed={pressed[1]} disabled={overview} title={overview ? "먼저 후보를 선택하세요" : "선택한 후보의 문제·해결책·기술 보기"} onClick={() => focus("center")}>후보 중심</button>
-          <button id="pstSource" aria-pressed={pressed[2]} disabled={overview || root < 0} title={overview ? "먼저 후보를 선택하세요" : root < 0 ? "이 후보에 직접 연결된 원본 항목이 없습니다" : "선택 후보와 연결된 원본 항목 보기"} onClick={() => focus(root)}>원본 연결</button></div></div>
+          <button id="pstCenter" aria-pressed={pressed[1]} disabled={overview} title={overview ? "후보 선택 필요" : "선택한 후보의 문제·해결책·기술 보기"} onClick={() => focus("center")}>후보 중심</button>
+          <button id="pstSource" aria-pressed={pressed[2]} disabled={overview || root < 0} title={overview ? "후보 선택 필요" : root < 0 ? "이 후보에 직접 연결된 원본 항목이 없음" : "선택 후보와 연결된 원본 항목 보기"} onClick={() => focus(root)}>원본 연결</button></div></div>
         <div id="rvrel" style={{ marginTop: 12 }}><iframe id="flightFrame" ref={frame} title="PST 네트워크" className="pst-frame" srcDoc={doc} />
           <div id="pstFacts">{!overview && <section className="candfacts"><h2>{c.concept} · 저장된 근거</h2>
-            {(c.stage_evidence || []).length ? (c.stage_evidence || []).map((x: Any, k: number) => <p key={k}><SafeLink url={x.url} label={x.publisher + " · " + x.date} />　{x.claim}</p>) : <p>별도 단계 근거가 없습니다. 후보 상세에서 출처별 기록을 확인하세요.</p>}
+            {(c.stage_evidence || []).length ? (c.stage_evidence || []).map((x: Any, k: number) => <p key={k}><SafeLink url={x.url} label={x.publisher + " · " + x.date} />　{x.claim}</p>) : <p>별도 단계 근거가 없음. 후보 상세에서 출처별 기록 확인</p>}
             <Link to={`/detail/${i}`}>후보 상세와 출처 보기 →</Link></section>}</div></div>
       </section>
       <div id="pstLinks">{!overview && <AtlasLinks i={i} />}</div>
@@ -158,7 +158,7 @@ export default function Ask({ ctx, dock }: { ctx: Ctx; dock?: boolean }) {
         <div className="glquick">{last && GL_NEXT[last.intent] && <button type="button" data-intent="continue" disabled={pending} onClick={(e) => send(e.currentTarget.textContent || "", "continue")}>네, 보여주세요</button>}
           {chips(last ? [...new Set([...prompts.slice(0, 2), role[0]])] : [])}</div>
         <form id="glform" onSubmit={(e) => { e.preventDefault(); send(draft.trim()); }}>
-          <textarea rows={1} id="atlas-question" ref={input} aria-label="글로사에게 질문하기" placeholder={`${term}에 대해 질문하세요`} value={draft} onChange={(e) => setDraft(e.target.value)}
+          <textarea rows={1} id="atlas-question" ref={input} aria-label="글로사에게 질문하기" placeholder={`${term}에 대해 질문 입력`} value={draft} onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && e.keyCode !== 229) { e.preventDefault(); if (!pending) send(draft.trim()); } }} />
           <button type="submit" title="질문 보내기" aria-label="질문 보내기" disabled={!draft.trim() || pending}><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20V4m-7 7 7-7 7 7" /></svg></button></form></div></footer></section>
   );

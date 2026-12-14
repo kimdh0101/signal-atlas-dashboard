@@ -8,17 +8,17 @@ import { priorityCount, type Ctx } from "./core";
 import { useS } from "./store";
 
 export const PAGES: Record<string, { title: string; q: string }> = {
-  overview: { title: "미래기술 한눈에 보기", q: "2026년 11월 20일 기준 · 저장된 관측 자료와 기존 평가로 검토할 기술을 찾습니다." },
-  catalog: { title: "기술 후보 목록", q: "분야별 변화를 비교하고 공개 전에 확인할 근거를 살펴보세요." },
-  priority: { title: "기술 후보 목록", q: "우선 검토 필터로 시작합니다. 조건을 변경해 다른 후보도 확인하세요." },
-  all: { title: "기술 후보 목록", q: "분야별 변화를 비교하고 공개 전에 확인할 근거를 살펴보세요." },
-  detail: { title: "후보 상세", q: "후보가 된 이유와 다음으로 확인할 자료를 검토하세요." },
-  network: { title: "PST 네트워크", q: "문제와 해결책을 잇는 원문 속 관계를 탐색하세요." },
-  ask: { title: "물어보기", q: "답변 대상을 바꾸면 마지막 답변을 해당 관점으로 다시 볼 수 있습니다." },
-  candidates: { title: "미래 기술 탐지", q: "아틀라스가 저장된 관측 자료에서 검토할 후보를 찾습니다." },
+  overview: { title: "미래기술 한눈에 보기", q: "2026년 11월 20일 기준 · 저장된 관측 자료와 기존 평가로 검토할 기술을 찾음" },
+  catalog: { title: "기술 후보 목록", q: "분야별 변화 비교 · 공개 전 확인할 근거 검토" },
+  priority: { title: "기술 후보 목록", q: "우선 검토 필터로 시작 · 조건 변경으로 다른 후보도 확인 가능" },
+  all: { title: "기술 후보 목록", q: "분야별 변화 비교 · 공개 전 확인할 근거 검토" },
+  detail: { title: "후보 상세", q: "후보가 된 이유와 다음 확인 자료 검토" },
+  network: { title: "PST 네트워크", q: "문제와 해결책을 잇는 원문 속 관계 탐색" },
+  ask: { title: "물어보기", q: "답변 대상을 바꾸면 마지막 답변을 해당 관점으로 다시 볼 수 있음" },
+  candidates: { title: "미래 기술 탐지", q: "아틀라스가 저장된 관측 자료에서 검토할 후보를 찾음" },
   map: { title: "출처별 관측 지도", q: "많이 언급되는 기술 외에 무엇을 살펴봐야 하는가?" },
   review: { title: "근거 검토", q: "왜 이 기술을 주목해야 한다고 판단했는가?" },
-  replay: { title: "탐지 성능 검증", q: "선별한 표현이 이후 기업 발표에서 얼마나 자주 급증했나요?" },
+  replay: { title: "탐지 성능 검증", q: "선별한 표현의 이후 기업 발표 급증 빈도" },
 };
 export const NAV: { group: string; items: [string, string][] }[] = [
   { group: "기술 탐색", items: [["overview", "종합 대시보드"], ["candidates", "미래기술 탐지"], ["catalog", "기술 후보 목록"]] },
@@ -130,11 +130,11 @@ export default function Shell({ ctx, children }: { ctx: Ctx | null; children: Re
           <header><img className="guide-logo" src="/logo-signal-atlas-bold.png" alt="" width="172" height="17" /><h2 id="guide-title">사용법</h2><button className="guide-close" aria-label="사용법 닫기">×</button></header>
           <ol className="guide-body">
             <li><span className="guide-symbol" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65">{ICON_PATHS.overview}</svg></span>
-              <div><b>후보 현황</b><p>종합 화면의 점을 선택해 기술별 변화를 비교하세요. 기술 후보 목록에서는 검색한 결과를 CSV로 저장할 수 있어요.</p></div></li>
-            <li><span className="agent-mini atlas-mini" aria-hidden="true" /><div><b>미래 기술 탐지</b><p>‘탐지 시작’을 누르면 아틀라스가 저장된 자료를 비교해 먼저 검토할 후보를 추천해요.</p></div></li>
-            <li><span className="agent-mini glosa-mini" aria-hidden="true" /><div><b>물어보기</b><p>오른쪽 아래 말풍선 버튼을 누르면 글로사가 열려요. 후보와 답변 대상을 선택하고 선정 이유나 근거를 질문하세요.</p></div></li>
+              <div><b>후보 현황</b><p>종합 화면의 <b className="em">점 선택</b>으로 기술별 변화 비교. 기술 후보 목록에서 검색 결과를 <b className="em">CSV로 저장</b> 가능</p></div></li>
+            <li><span className="agent-mini atlas-mini" aria-hidden="true" /><div><b>미래 기술 탐지</b><p><b className="em">‘탐지 시작’</b> 선택 시 아틀라스가 저장된 자료를 비교해 먼저 검토할 후보를 추천</p></div></li>
+            <li><span className="agent-mini glosa-mini" aria-hidden="true" /><div><b>물어보기</b><p>오른쪽 아래 <b className="em">말풍선 버튼</b>으로 글로사 열기. 후보와 답변 대상을 선택해 선정 이유·근거 질문</p></div></li>
           </ol>
-          <footer><small>왼쪽 메뉴 하단의 ‘사용법’에서 다시 볼 수 있어요.</small><button className="btn primary" autoFocus>시작하기</button></footer>
+          <footer><small>왼쪽 메뉴 하단 ‘사용법’에서 다시 확인 가능</small><button className="btn primary" autoFocus>시작하기</button></footer>
         </form>
       </Modal>}
     </HeadCtx.Provider>

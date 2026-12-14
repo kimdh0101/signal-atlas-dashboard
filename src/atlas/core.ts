@@ -58,7 +58,7 @@ export function assessment(A: AtlasExtra, b: Brief): Snapshot {
     checks: [verifiedIssuers(b.card).length >= 3, b.card.source_types_present >= 2, b.level >= 2],
     stage: !b.level && b.card.stage_evidence?.length ? "근거 있음 · 단계 미분류" : A.evidenceStages[b.level],
     rec: history ? (rr.paths.length ? "탐지 경로 확인" : "경로 판정 보류") : (b.entry?.rec || "판정 미기재"),
-    why: history ? historyLabel(history) + " · " + (history.problem || history.note) : b.entry?.why || b.card.next_evidence_needed || "독립된 단계 근거를 더 확인해야 합니다.",
+    why: history ? historyLabel(history) + " · " + (history.problem || history.note) : b.entry?.why || b.card.next_evidence_needed || "독립된 단계 근거를 더 확인해야 함",
   };
 }
 

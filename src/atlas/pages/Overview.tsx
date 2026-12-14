@@ -2,7 +2,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { labelFor, manualState, nf, reviewRows, scanCandidate, type Ctx, type RevRow } from "../core";
-import { Choices, MiniTrend } from "../parts";
+import { Choices, MiniTrend, rich } from "../parts";
 import PipelineLine from "../PipelineLine";
 import { S, openChat, setS, useS } from "../store";
 
@@ -13,9 +13,9 @@ function RevFlag({ ctx, r }: { ctx: Ctx; r: RevRow }) {
 }
 function revNote(ctx: Ctx, r: RevRow) {
   const m = manualState(r.i);
-  if (m.blocked) return "검토 결과 · 부분 적합 " + m.partial + "건, 부적합 " + m.bad + "건. 근거를 다시 확인하세요.";
+  if (m.blocked) return "**검토 결과** · 부분 적합 **" + m.partial + "건**, 부적합 **" + m.bad + "건**. 근거 재확인 필요";
   const missed = ctx.A.criteria.filter((_, i) => !r.a.checks[i]);
-  return missed.length ? "추가 확인 · " + missed.join(", ") : labelFor(ctx, r.b) === "분석자 확정" ? "이 브라우저에 확정 기록을 저장했습니다." : "세 기준 충족 · 원문 검토 후 공개 여부를 결정하세요.";
+  return missed.length ? "**추가 확인** · " + missed.join(", ") : labelFor(ctx, r.b) === "분석자 확정" ? "이 브라우저에 확정 기록을 저장했음" : "**세 기준 충족** · 원문 검토 후 공개 여부 결정";
 }
 const useRows = (ctx: Ctx) => useMemo(() => reviewRows(ctx), [ctx]);
 
@@ -61,19 +61,19 @@ export default function Overview({ ctx }: { ctx: Ctx }) {
       <div className="rvgrid">
         <section className="rvbox"><div className="rvhead"><h2>관측 변화와 기술 발전 단계</h2>
           <select className="sel" id="rvfield" aria-label="분야별 비교" value={s.rvDomain} onChange={(e) => setS({ rvDomain: e.target.value })}><Choices values={["전체", ...new Set(all.map((r) => r.c.domain))]} /></select></div>
-          <div className="rvlegend"><span>우선 검토</span><span>계속 관찰</span><span>경로 보류</span><small id="rvtotal">{rows.length}개 · 점을 선택하세요</small></div>
+          <div className="rvlegend"><span>우선 검토</span><span>계속 관찰</span><span>경로 보류</span><small id="rvtotal">{rows.length}개 · 점 선택</small></div>
           <div id="rvplot"><div className="rvarea" ref={areaRef} style={{ height: plot.height }}>
             {ticks.map((t, x) => <div key={t} className="rvband" style={{ bottom: plot.layout[x].bottom, height: plot.layout[x].height }}><span>{t}</span></div>)}
             {plot.dots.map(({ r, x, y }) => { const title = r.c.concept + " · " + r.pre + " → " + r.post + "건 · " + (r.score > 0 ? "+" : "") + (100 * r.score).toFixed(1); return (
               <button key={r.i} data-dot={r.i} title={title} aria-label={title} aria-pressed={r.i === focus.i} style={{ left: x + "%", bottom: y, ["--dot" as string]: revColor(r) }}
                 onClick={() => pick(r.i)} />); })}
           </div><div className="rvaxis"><span>−100 · 감소</span><span>0</span><span>증가 · +100</span></div></div>
-          <details><summary>그래프와 우선순위 산정 기준</summary>가로축은 (후반 − 전반) ÷ (전반 + 후반) × 100입니다. 두 반기 합계가 0이면 중앙에 표시합니다. 세로축은 저장된 최고 단계이며 대표 사례 4개는 사전 판정에 맞췄습니다. 같은 단계에서 겹치는 점은 가로 좌표를 유지하고 위아래로 나눕니다. 오픈소스·앱·위키를 제외한 출처 중 전반 1건 이상, 후반 3건 이상이면서 증가한 출처가 2종 이상이고 탐지 경로가 있는 후보부터 검토합니다. 관측량은 수집 범위에 영향을 받습니다.</details></section>
+          <details><summary>그래프와 우선순위 산정 기준</summary>가로축은 (후반 − 전반) ÷ (전반 + 후반) × 100임. 두 반기 합계가 0이면 중앙에 표시함. 세로축은 저장된 최고 단계이며 대표 사례 4개는 사전 판정에 맞췄음. 같은 단계에서 겹치는 점은 가로 좌표를 유지하고 위아래로 나눔. 오픈소스·앱·위키를 제외한 출처 중 전반 1건 이상, 후반 3건 이상이면서 증가한 출처가 2종 이상이고 탐지 경로가 있는 후보부터 검토함. 관측량은 수집 범위에 영향을 받음</details></section>
         <section className="rvbox rvfocus" ref={focusRef}><div className="rvhead"><h2>선택한 후보</h2><div><button id="rvprev" aria-label="이전 후보" onClick={() => step(-1)}>‹</button> <button id="rvnext" aria-label="다음 후보" onClick={() => step(1)}>›</button></div></div>
           <div id="rvinfo" aria-live="polite"><div className="rvtitle">{focus.c.concept}</div><div className="rvline"><RevFlag ctx={ctx} r={focus} /> <small>공개 기준 {focus.pass}/3 · {focus.a.stage}</small></div>
             <div className="rvpair"><div>전반 6개월<b>{nf(focus.pre)}건</b></div><span>→</span><div>후반 6개월<b>{nf(focus.post)}건</b></div><div>증가 출처<b>{focus.rise}종</b></div></div>
-            <p>{revNote(ctx, focus)}</p><small style={{ display: "block", marginBottom: 12 }}>{rising || "증가 조건을 충족한 출처 없음"}</small>
-            {ctx.A.monthlyActual.uncertain[focus.c.concept] && <small className="rvcaution">일부 채용 자료가 불완전해 실제 건수는 더 많을 수 있습니다.</small>}
+            <p>{rich(revNote(ctx, focus))}</p><small style={{ display: "block", marginBottom: 12 }}>{rising || "증가 조건을 충족한 출처 없음"}</small>
+            {ctx.A.monthlyActual.uncertain[focus.c.concept] && <small className="rvcaution">일부 채용 자료가 불완전해 실제 건수는 더 많을 수 있음</small>}
             <div className="rvlinks"><Link className="rvprimary" to={"/detail/" + focus.i}>후보 상세 →</Link><Link to={"/candidates/" + focus.i}>탐지 근거</Link><button type="button" className="linklike" onClick={() => openChat(focus.i)}>물어보기</button></div></div></section>
       </div>
       <section className="rvbox rvlist"><div className="rvhead"><h2>분야별 검토 순서</h2><Link to="/all">전체 목록 보기 →</Link></div>
@@ -123,13 +123,13 @@ export function Catalog({ ctx }: { ctx: Ctx }) {
         {filters.map(([k, label, xs], n) => <select key={k} className="sel" aria-label={label} value={[domain, path, status, stage, verdict, sort][n]} onChange={(e) => setS({ [k]: e.target.value })}><option value="전체">{label}</option><Choices values={xs} /></select>)}
         <button id="rvreset" onClick={() => setS({ searchTerm: "", domain: "전체", pathFilter: "전체", statusFilter: "전체", stageFilter: "전체", verdictFilter: "전체", sortKey: "전체" })}>초기화</button></section>
       <div className="rvhead"><h2 id="rvcount" aria-live="polite">{"후보 " + rows.length + "개" + (shadow ? " · 추가 사례 1개" : "")}</h2><button id="rvcsv" disabled={!rows.length} onClick={csv}>CSV 저장 ↓</button></div>
-      <details><summary>범례와 정렬 기준</summary>● 관측　○ 0건　× 자료 없음　△ 최소 확인 건수. 추천순은 경로 확인 여부, 증가 출처 수, 반기 증가 건수 순입니다. 반기 비교에서는 오픈소스·앱·위키를 제외합니다. 월별 추이는 위키를 제외한 전체 출처입니다. 기존 평가와 계산된 검토 순서는 다를 수 있습니다. 추가 사례는 CSV에서 제외합니다.</details>
+      <details><summary>범례와 정렬 기준</summary>● 관측　○ 0건　× 자료 없음　△ 최소 확인 건수. 추천순은 경로 확인 여부, 증가 출처 수, 반기 증가 건수 순임. 반기 비교에서는 오픈소스·앱·위키를 제외함. 월별 추이는 위키를 제외한 전체 출처임. 기존 평가와 계산된 검토 순서는 다를 수 있음. 추가 사례는 CSV에서 제외함</details>
       <div id="rvcards">{rows.length || shadow ? <>
         {rows.map((r) => <article key={r.i} className="rvbox"><div className="rvhead"><small>{r.c.domain} · {r.a.paths.join(" + ") || "경로 보류"}</small><RevFlag ctx={ctx} r={r} /></div>
           <h2>{r.priority === "priority" && <span className="priority-flag">우선 검토</span>}<Link to={"/detail/" + r.i}>{r.c.concept}</Link></h2><div>{r.a.stage} · 공개 기준 {r.pass}/3</div><MiniTrend A={ctx.A} name={r.c.concept} /><p>{revNote(ctx, r)}</p>
           <div className="rvlinks"><Link to={"/detail/" + r.i}>상세 보기 →</Link><Link to={"/candidates/" + r.i}>탐지 근거</Link></div></article>)}
-        {shadow && <article className="rvbox"><small>추가 사례 · B</small><h2>섀도 AI</h2><p>AI 에이전트 보안의 후속 표현입니다. 개별 월별 수치와 공개 판정은 없습니다.</p><Link to="/detail/shadow">상세 보기 →</Link></article>}
-      </> : <p>검색 조건을 바꾸거나 초기화하세요.</p>}</div>
+        {shadow && <article className="rvbox"><small>추가 사례 · B</small><h2>섀도 AI</h2><p>AI 에이전트 보안의 후속 표현임. 개별 월별 수치와 공개 판정은 없음</p><Link to="/detail/shadow">상세 보기 →</Link></article>}
+      </> : <p>검색 조건 변경 또는 초기화</p>}</div>
     </div>
   );
 }

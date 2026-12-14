@@ -38,7 +38,7 @@ export default function Overview({ d, viewer = false }: { d: AtlasData; viewer?:
         <Stat label="자동 공개 기준 통과" value={`${passN}개`} note="분석자 확정 전에는 미리보기" />
         <Stat label="출처 유형" value={`${Object.keys(pack.coverage).length}종`} note="기업·기관·커뮤니티·SNS·채용 등" />
       </div>}
-      <Panel title={viewer ? `기술 후보 ${pack.concepts}개` : "후보 목록"} sub={viewer ? "카드를 누르면 근거와 단계가 열려요." : "카드를 누르면 탐지 경로·공개 기준·출처별 관측·PPSTE 맥락이 열립니다."}
+      <Panel title={viewer ? `기술 후보 ${pack.concepts}개` : "후보 목록"} sub={viewer ? "카드를 누르면 근거와 단계 확인" : "카드를 누르면 탐지 경로·공개 기준·출처별 관측·PPSTE 맥락이 열림"}
         right={<div className="filters">
           <select value={domain} onChange={(e) => setDomain(e.target.value)}>{domains.map((x) => <option key={x}>{x}</option>)}</select>
           {!viewer && <label className="chk"><input type="checkbox" checked={onlyPass} onChange={(e) => setOnlyPass(e.target.checked)} /> 공개 기준 통과만</label>}

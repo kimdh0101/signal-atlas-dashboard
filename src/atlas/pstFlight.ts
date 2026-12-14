@@ -120,7 +120,7 @@ queryBox.onkeydown=e=>{
   if(!mode.disabled)remember=mode.value;
   mode.disabled=candidate;
   mode.value=candidate?'topic':remember;
-  mode.title=candidate?'원본 항목 또는 전체 보기에서 연결 유형을 바꿀 수 있습니다':'표시할 연결 유형 선택';
+  mode.title=candidate?'원본 항목 또는 전체 보기에서 연결 유형을 바꿀 수 있음':'표시할 연결 유형 선택';
   $('spinBtn').disabled=i>=0;
   $('spinBtn').title=i>=0?'전체 보기에서 자동 회전 가능':'자동 회전 켜기·끄기';
   $('spinBtn').setAttribute('aria-pressed',String(i<0&&spin));
@@ -174,7 +174,7 @@ queryBox.onkeydown=e=>{
 <div class="findHeading"><b id="nodeHeading">네트워크 항목 찾기</b><button id="exitNodes" aria-label="닫기">×</button></div>
 <div class="findLine"><input id="nodeQuery" type="search" role="combobox" aria-expanded="true" aria-controls="nodeItems" aria-label="항목명 또는 번호 검색" placeholder="항목명 또는 번호 검색" autocomplete="off" autofocus><select id="nodeOrder" aria-label="항목 정렬"><option value="links">연결 많은 순</option><option value="name">가나다순</option></select></div>
 <div id="nodeKinds" role="group" aria-label="항목 유형"></div>
-<div id="nodeItems" role="listbox" aria-label="검색 결과"></div><p id="noNodes" hidden>일치하는 항목이 없습니다. 검색어나 유형을 바꿔 보세요.</p>
+<div id="nodeItems" role="listbox" aria-label="검색 결과"></div><p id="noNodes" hidden>일치 항목 없음. 검색어·유형 변경 필요</p>
 <div class="findFooter">↑ ↓ 이동　 Enter 선택　 Esc 닫기</div>
 </div></dialog>
 `).replace('</style>',()=>`main header nav #pick{display:none}

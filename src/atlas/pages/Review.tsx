@@ -8,7 +8,7 @@ import { S, useS, type Stamp } from "../store";
 type Draft = { vote: string; target: number; note: string };
 const drafts = new Map<number, Draft>(); // 작성 중인 판정 (화면을 옮겨도 유지, 새로고침하면 사라짐)
 const TABS = ["우선 검토", "미검토", "검토 완료", "판정 차이", "전체"];
-const PROMPTS: Record<string, string> = { "후속 관측": "관측된 표현이 기존 예측 기술과 직접 연결되나요?", "약신호 후보": "이 표현은 구체적인 기술이나 변화를 가리키나요?", "사례 근거": "원문이 검토 중인 주장을 직접 뒷받침하나요?" };
+const PROMPTS: Record<string, string> = { "후속 관측": "관측된 표현이 기존 예측 기술과 직접 연결되는지 확인", "약신호 후보": "표현이 구체적인 기술·변화를 가리키는지 확인", "사례 근거": "원문이 검토 중인 주장을 직접 뒷받침하는지 확인" };
 const CAPTIONS: Record<string, string> = { "O": "직접 뒷받침", "△": "일부만 뒷받침", "X": "뒷받침하지 않음" };
 const host = (x: EvRow) => { try { return new URL(x.url).hostname.replace(/^www[.]/, ""); } catch { return x.excerpt || "원문 없음"; } };
 const belongs = (x: EvRow, i: number) => stamped(x.id).target === i || x.related.includes(i);
@@ -21,7 +21,7 @@ export function HumanSummary({ ctx, i }: { ctx: Ctx; i: number }) {
   const m = manualState(i), rows = evidenceRows(ctx).filter((r) => stamped(r.id).target === i && stamped(r.id).grade);
   return (
     <div className="jsummary"><b>공개 상태 · {labelFor(ctx, ctx.briefs[i])}</b>　<Link to={"/review/" + i}>근거 검토 →</Link><br />
-      적합 {m.good}건 · 부분 적합 {m.partial}건 · 부적합 {m.bad}건{m.blocked && <><br />부분 적합 또는 부적합 근거를 재검토한 후 확정할 수 있습니다.</>}
+      적합 {m.good}건 · 부분 적합 {m.partial}건 · 부적합 {m.bad}건{m.blocked && <><br />부분 적합 또는 부적합 근거를 재검토한 후 확정할 수 있음</>}
       {m.rows.length > 0 && <details><summary>반영된 판정 {m.rows.length}건</summary>{rows.map((r) => <p key={r.id}>#{r.id + 1} · {vshort(stamped(r.id).grade)} · {r.title}<br />{stamped(r.id).note || ""}</p>)}</details>}
     </div>
   );
@@ -60,8 +60,8 @@ export default function Review({ ctx }: { ctx: Ctx }) {
   const undo = () => {
     const rec = log[log.length - 1];
     if (!rec) return;
-    if (saveRegistry({ ...S.registry.entries, [rec.id]: rec.before }, log.slice(0, -1))) { drafts.delete(rec.id); setFocus(rec.id); say("#" + (rec.id + 1) + " 판정을 되돌렸습니다."); }
-    else toast("저장할 수 없습니다. 이 브라우저의 저장 권한을 확인하세요.");
+    if (saveRegistry({ ...S.registry.entries, [rec.id]: rec.before }, log.slice(0, -1))) { drafts.delete(rec.id); setFocus(rec.id); say("#" + (rec.id + 1) + " 판정을 되돌렸음"); }
+    else toast("저장할 수 없음. 이 브라우저의 저장 권한 확인 필요");
   };
   const entryName = (k: number) => k >= 0 ? names[k] : "기록만 저장";
 
@@ -84,7 +84,7 @@ export default function Review({ ctx }: { ctx: Ctx }) {
             <button key={z.id} className="jrow" data-jid={z.id} aria-pressed={z.id === x?.id} onClick={() => pick(z.id)}>
               <small>{z.group} · #{z.id + 1}<b>{drafts.has(z.id) ? "작성 중" : vshort(stamped(z.id).grade)}</b></small><strong title={z.title}>{z.title}</strong>
               <span><em>{host(z)}</em><i className={z.different ? "j-conflict" : ""}>{reason(z)}</i></span></button>
-          ))}{!rows.length && <p className="jempty">조건에 맞는 기록이 없습니다.</p>}</div>
+          ))}{!rows.length && <p className="jempty">조건에 맞는 기록이 없음</p>}</div>
           <div id="jpage">{rows.length > 0 && <><button id="jprev" disabled={!offset} onClick={() => setFocus(rows[offset - 6].id)}>‹ 이전</button><span>{offset / 6 + 1} / {Math.ceil(rows.length / 6)}</span><button id="jnext" disabled={offset + 6 >= rows.length} onClick={() => setFocus(rows[offset + 6].id)}>다음 ›</button></>}</div>
         </section>
         <section className="jbox" id="jright" ref={right}>
@@ -92,19 +92,19 @@ export default function Review({ ctx }: { ctx: Ctx }) {
             onDraft={() => bump((n) => n + 1)} onDiscard={() => { drafts.delete(x.id); setDiscard((n) => n + 1); }}
             onSkip={() => { say(""); pick(rows[(rows.indexOf(x) + 1) % rows.length].id); }}
             onSaved={(next, msg) => { setFocus(next); say(msg); if (narrow()) right.current?.scrollIntoView({ block: "start" }); }} />
-            : <><h2>{tab === "우선 검토" ? "우선 검토할 기록이 없습니다." : "표시할 기록이 없습니다."}</h2><p>필터를 변경하거나 전체 기록을 확인하세요.</p><button id="jall" onClick={reset}>전체 기록 보기</button></>}
+            : <><h2>{tab === "우선 검토" ? "우선 검토할 기록이 없음" : "표시할 기록이 없음"}</h2><p>필터 변경 또는 전체 기록 확인</p><button id="jall" onClick={reset}>전체 기록 보기</button></>}
         </section>
       </div>
       <details className="jhelp"><summary>우선 검토 기준과 공개 상태 반영 방법</summary>
-        <p>저장된 판정이 △이거나 같은 원문 또는 다른 출처의 동일 표현에 판정 차이가 있을 때, 발췌 부족·중복·혼입이 표시됐을 때, 관련 후보가 하나이고 공개 기준 2개를 충족할 때 우선 검토합니다. 같은 원문도 검토 주제가 다르면 평가가 달라질 수 있습니다. 서로 다른 문서의 사실관계 충돌은 직접 대조해야 합니다.</p>
-        <p>후보명·관련 표현·원문 주소를 대조해 연결 후보를 추천합니다. 적용 대상을 선택하고 저장한 판정만 공개 검토에 반영합니다. X가 있으면 공개 보류, △가 남으면 재검토, 모두 O면 기존 세 기준에 따라 확정 여부를 판단합니다. 원래 기준 수치와 탐지 경로는 유지됩니다. 관련 판정이 달라지면 분석자가 다시 확정합니다.</p>
-        <p>작성 중인 내용은 새로고침하거나 창을 닫으면 사라집니다. 저장한 결과와 최근 변경 300건은 현재 브라우저에 저장됩니다. 기존 검수 기록은 후보를 지정하기 전까지 기록으로만 유지됩니다.</p></details>
+        <p>저장된 판정이 △이거나 같은 원문 또는 다른 출처의 동일 표현에 판정 차이가 있을 때, 발췌 부족·중복·혼입이 표시됐을 때, 관련 후보가 하나이고 공개 기준 2개를 충족할 때 우선 검토함. 같은 원문도 검토 주제가 다르면 평가가 달라질 수 있음. 서로 다른 문서의 사실관계 충돌은 직접 대조해야 함</p>
+        <p>후보명·관련 표현·원문 주소를 대조해 연결 후보를 추천함. 적용 대상을 선택하고 저장한 판정만 공개 검토에 반영함. X가 있으면 공개 보류, △가 남으면 재검토, 모두 O면 기존 세 기준에 따라 확정 여부를 판단함. 원래 기준 수치와 탐지 경로는 유지됨. 관련 판정이 달라지면 분석자가 다시 확정함</p>
+        <p>작성 중인 내용은 새로고침하거나 창을 닫으면 사라짐. 저장한 결과와 최근 변경 300건은 현재 브라우저에 저장됨. 기존 검수 기록은 후보를 지정하기 전까지 기록으로만 유지됨</p></details>
       <dialog id="jdialog" ref={hist} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}><div>
         <button onClick={() => hist.current?.close()}>닫기 ×</button><h2>검토 변경 이력</h2>
         {log.length ? log.slice().reverse().map(({ id, before, after }, k) => (
           <article key={k}><small>{new Date(after.at || 0).toLocaleString("ko-KR")} · #{id + 1}</small><p>{all[id]?.title}</p>
             <b>{entryName(before.target)} {vshort(before.grade)} → {entryName(after.target)} {vshort(after.grade)}</b><p>{after.note}</p></article>
-        )) : <p>변경 이력이 없습니다.</p>}
+        )) : <p>변경 이력이 없음</p>}
       </div></dialog>
     </div>
   );
@@ -124,11 +124,11 @@ function Judge({ ctx, x, rows, topic, reason, onDraft, onDiscard, onSkip, onSave
   const remaining = Object.entries(S.registry.entries).filter(([key, r]) => +key !== x.id && r.target === target).map(([, r]) => r.grade).concat(vote);
   const status = remaining.includes("X") ? "공개 보류" : remaining.includes("△") ? "재검토" : assessment(ctx.A, ctx.briefs[Math.max(0, target)]).checks.every(Boolean) ? "확정 대기" : "근거 보완";
   const unchanged = target === prev.target && vote === prev.grade;
-  const impact = !vote ? (target < 0 ? "후보를 지정하지 않으면 기록만 저장됩니다." : "") : target < 0 ? "이 기록에만 판정을 저장합니다." : "저장 후 공개 상태 · " + (unchanged ? labelFor(ctx, ctx.briefs[target]) : status);
+  const impact = !vote ? (target < 0 ? "후보를 지정하지 않으면 기록만 저장됨" : "") : target < 0 ? "이 기록에만 판정을 저장함" : "저장 후 공개 상태 · " + (unchanged ? labelFor(ctx, ctx.briefs[target]) : status);
   const commit = (clear: boolean) => {
     const after: Stamp = { grade: clear ? "" : vote, target: clear ? -1 : target, note: clear ? "" : note.trim(), at: Date.now() };
     const next = rows[(rows.indexOf(x) + 1) % rows.length]?.id ?? x.id;
-    if (!saveRegistry({ ...S.registry.entries, [x.id]: after }, [...S.registry.log, { id: x.id, before: prev, after }])) { toast("저장할 수 없습니다. 이 브라우저의 저장 권한을 확인하세요."); return; }
+    if (!saveRegistry({ ...S.registry.entries, [x.id]: after }, [...S.registry.log, { id: x.id, before: prev, after }])) { toast("저장할 수 없음. 이 브라우저의 저장 권한 확인 필요"); return; }
     drafts.delete(x.id);
     onSaved(next, "#" + (x.id + 1) + " " + vshort(after.grade) + " 저장 완료" + (after.target >= 0 ? " · " + names[after.target] + " → " + labelFor(ctx, ctx.briefs[after.target]) : "")
       + (prev.target >= 0 && prev.target !== after.target ? " · " + names[prev.target] + " 연결 해제" : ""));
@@ -154,7 +154,7 @@ function Judge({ ctx, x, rows, topic, reason, onDraft, onDiscard, onSkip, onSave
     <strong className="jprompt">{PROMPTS[x.group]}</strong>
     <div className="jvote">{Object.keys(VNAMES).map((g) => <button key={g} data-vote={g} aria-pressed={vote === g} onClick={() => setVote(g)}>{vshort(g)}<small>{labels[g]}</small></button>)}</div>
     <div id="jimpact" aria-live="polite">{impact}</div>
-    <textarea id="jmemo" rows={1} placeholder="판정 이유를 남겨 주세요 (선택)" aria-label="검토 메모" value={note} onChange={(e) => setNote(e.target.value)} />
+    <textarea id="jmemo" rows={1} placeholder="판정 이유 (선택)" aria-label="검토 메모" value={note} onChange={(e) => setNote(e.target.value)} />
     <div className="jactions"><button id="jdiscard" hidden={!dirty} onClick={onDiscard}>작성 취소</button><button id="jclear" hidden={!prev.grade} onClick={() => commit(true)}>미검토로 변경</button>
       <button id="jskip" disabled={rows.length < 2} onClick={onSkip}>건너뛰기</button><button id="jsave" disabled={!vote} onClick={() => commit(false)}>{rows.length === 1 ? "판정 저장" : "저장 후 다음 →"}</button></div>
   </>;

@@ -18,7 +18,7 @@ export default function CandidateDetail({ d, viewer = false }: { d: AtlasData; v
   const [saved, setSaved] = useState("");
   const gate = useGate();
   const home = viewer ? "/m/c" : "/overview";
-  if (!c) return <Panel title="후보를 찾을 수 없습니다"><Link to={home}>후보 목록으로</Link></Panel>;
+  if (!c) return <Panel title="후보를 찾을 수 없음"><Link to={home}>후보 목록으로</Link></Panel>;
   const g = publicGate(c, gate(c));
   const pv = pageviews(c);
   const cs = d.cases?.[c.concept];
@@ -39,7 +39,7 @@ export default function CandidateDetail({ d, viewer = false }: { d: AtlasData; v
         <Badge tone={g.pass ? "ok" : "warn"}>{g.pass ? "자동 기준 통과 · 공개 전 미리보기" : "공개 기준 미달"}</Badge>
       </div>
       <div className="grid-2">
-        <Panel title="공개 기준 판정" sub="세 기준을 모두 넘고 분석자가 확정해야 외부에 전달됩니다.">
+        <Panel title="공개 기준 판정" sub="세 기준을 모두 넘고 분석자가 확정해야 외부에 전달됨">
           <ul className="checks">{g.checks.map((x) => <li key={x.label} className={x.ok ? "ok" : "no"}>{x.ok ? "✔" : "✖"} {x.label} <b>{x.value}</b></li>)}</ul>
           {!viewer && <div className="row gap">
             <button className="btn primary" disabled={!g.pass} onClick={() => decide("공개 승인")}>공개 승인</button>
@@ -47,22 +47,22 @@ export default function CandidateDetail({ d, viewer = false }: { d: AtlasData; v
           </div>}
           {saved && <p className="note">{saved}</p>}
         </Panel>
-        <Panel title="근거 단계와 표현 상한" sub="근거가 도달한 단계보다 강한 표현은 쓰지 않습니다 (제안서 표 4).">
+        <Panel title="근거 단계와 표현 상한" sub="근거가 도달한 단계보다 강한 표현은 쓰지 않음 (제안서 표 4).">
           <ol className="ladder">{STAGE_LADDER.map((l, i) => (
             <li key={l.stage} className={i === g.cap.level ? "on" : i < g.cap.level ? "past" : ""}><span>{l.stage}</span><b>{l.word}</b></li>
           ))}</ol>
           <p className="note">다음에 필요한 근거: <b>{c.next_evidence_needed || "—"}</b></p>
         </Panel>
       </div>
-      <Panel title="단계 근거" sub="원문 링크가 붙은 근거만 단계 판정에 씁니다. '분석자 확인'은 사람이 원문을 열어 확인하고 추가한 근거입니다.">
+      <Panel title="단계 근거" sub="원문 링크가 붙은 근거만 단계 판정에 씀. '분석자 확인'은 사람이 원문을 열어 확인하고 추가한 근거임">
         <table className="tbl"><thead><tr><th>날짜</th><th>단계</th><th>행동</th><th>내용</th><th>발표 주체</th></tr></thead>
           <tbody>{c.stage_evidence.map((s, i) => (
             <tr key={i}><td>{s.date}</td><td><Badge>{s.stage}</Badge></td><td>{s.action}</td><td>{s.claim}</td>
               <td><a href={s.url} target="_blank" rel="noreferrer">{s.publisher} ↗</a>{s.added ? <><br /><Badge tone="info">분석자 확인{s.checked_by ? ` · ${String(s.checked_by)}` : ""}</Badge></> : null}</td></tr>
           ))}</tbody></table>
-        {!c.stage_evidence.length && <p className="note">단계 근거가 아직 없습니다. 이 후보는 '언급' 수준으로만 전달합니다.{cs ? " 원본 작업물에도 단계 판정은 없고, 아래 원문 근거 문서만 있습니다." : ""}</p>}
+        {!c.stage_evidence.length && <p className="note">단계 근거가 아직 없음. 이 후보는 '언급' 수준으로만 전달함.{cs ? " 원본 작업물에도 단계 판정은 없고, 아래 원문 근거 문서만 있음" : ""}</p>}
       </Panel>
-      {cs && <Panel title={`원본 사례 근거 · ${cs.case}`} sub={`${cs.title} — 관련 문서 ${fmt(cs.docs_core)}건, 그중 핵심 표현 ${fmt(cs.docs_focus)}건. 원본 작업물(08_사례_기술발견)에서 옮겼습니다.`}>
+      {cs && <Panel title={`원본 사례 근거 · ${cs.case}`} sub={`${cs.title} — 관련 문서 ${fmt(cs.docs_core)}건, 그중 핵심 표현 ${fmt(cs.docs_focus)}건. 원본 작업물(08_사례_기술발견)에서 옮겼음`}>
         <table className="tbl"><thead><tr><th>시점</th><th>출처</th><th>내용</th></tr></thead>
           <tbody>{cs.flow.map((f, i) => <tr key={i}><td>{f.when}</td><td>{f.source}</td><td>{f.content}</td></tr>)}</tbody></table>
         {cs.roles_change && <p className="note">기술 역할 변화: {cs.roles_change}</p>}
@@ -81,11 +81,11 @@ export default function CandidateDetail({ d, viewer = false }: { d: AtlasData; v
             ))}</ul>
           </details>;
         })}
-        <p className="note">O·△·X는 근거가 이 사례와 맞는지에 대한 에이전트 판정이에요(검수표 1_사례근거). 검수표 규칙상 사람이 동의하면 검수자 칸을 비워 둬요. 단계(언급·전망·실증) 판정은 아니에요.</p>
-        <p className="note">구조화(목적·문제·해결·기술)는 로컬 LLM 결과이며 사람이 검수하지 않았습니다. 단계 판정에는 쓰지 않습니다.</p>
+        <p className="note">O·△·X는 근거가 이 사례와 맞는지에 대한 에이전트 판정(검수표 1_사례근거). 검수표 규칙상 사람이 동의하면 검수자 칸을 비워 둠. 단계(언급·전망·실증) 판정은 아님.</p>
+        <p className="note">구조화(목적·문제·해결·기술)는 로컬 LLM 결과이며 사람이 검수하지 않았음. 단계 판정에는 쓰지 않음</p>
       </Panel>}
       <div className="grid-2">
-        <Panel title="출처별 관측" sub="문서 수 (주체 수). 위키 조회수는 문서가 아니라 따로 표시합니다."><HBars rows={srcRows} />
+        <Panel title="출처별 관측" sub="문서 수 (주체 수). 위키 조회수는 문서가 아니라 따로 표시함"><HBars rows={srcRows} />
           {pv && <p className="note">참고: 위키 조회수 {fmt(pv)}회 (관심도 지표, 공개 기준 계산에는 쓰지 않음)</p>}</Panel>
         <Panel title="출처 이동 타임라인" sub="각 출처에 처음 나타난 날짜 순서">
           <ol className="timeline">{c.first_seen_order.map(([dt, s]) => (

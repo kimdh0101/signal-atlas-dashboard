@@ -30,7 +30,7 @@ export function MapView({ ctx }: { ctx: Ctx }) {
   const sortBy = (k: string) => setS({ mapDir: k === key ? -dir : -1, source: k });
   const Docs = ({ c, k }: { c: Any; k: string }) => { const v = c.sources[k], ex: Any[] = v?.examples || []; return <>
     <p>{[...new Set([v?.first, v?.last].filter(Boolean))].join(" – ")}</p>
-    {ex.length ? ex.map((t, j) => <article key={j}><small>{[t.date, t.actor].filter(Boolean).join(" · ")}</small><div><SafeLink url={t.url} label={t.title || t.actor || "원문 열기"} /></div></article>) : <p>저장된 원문 예시가 없습니다.</p>}</>; };
+    {ex.length ? ex.map((t, j) => <article key={j}><small>{[t.date, t.actor].filter(Boolean).join(" · ")}</small><div><SafeLink url={t.url} label={t.title || t.actor || "원문 열기"} /></div></article>) : <p>저장된 원문 예시가 없음</p>}</>; };
   return (
     <div className="mx"><section className="mxpanel">
       <header><div><h2>출처별 탐색</h2><b id="mxcount">{cards.length} / {pack.cards.length}개 기술</b></div><small>전체 수집 기록 <strong>{nf(pack.observations)}건</strong></small></header>
@@ -50,14 +50,14 @@ export function MapView({ ctx }: { ctx: Ctx }) {
           <tr key={i} data-i={i} className={sel === i ? "mxon" : ""} onClick={() => setS({ concept: i })}><th scope="row"><button title={c.concept + " · " + c.domain}>{c.concept}</button></th>
             {names.map((k) => { const v = amount(c, k), val = v == null ? "—" : nf(v), tip = c.concept + " · " + mxName(k) + " · " + (v == null ? "집계 없음" : val + (k === "위키 조회수" ? "일 조회 기록(참고, 다른 열과 같은 척도 아님)" : "건 · 이 출처 전체의 " + (100 * v / pack.coverage[k].n).toFixed(1) + "%"));
               return <td key={k} className={k === key ? "mxsort" : ""}>{v! > 0 ? <button data-level={mxScale(v, k)} title={tip} aria-label={tip + " 원문 확인"} onClick={() => setOpen(k)}>{val}</button> : <span data-level={mxScale(v, k)} title={tip}>{val}</span>}</td>; })}</tr>); })
-          : <tr><td colSpan={12} className="mxempty">조건에 맞는 기술이 없습니다. 검색어나 분야를 변경해 주세요.</td></tr>}</tbody></table></div>
+          : <tr><td colSpan={12} className="mxempty">조건에 맞는 기술이 없음. 검색어·분야 변경 필요</td></tr>}</tbody></table></div>
       <div className="mxfoot"><span id="mxchosen">{x && <Link to={"/detail/" + sel}>{x.concept} 상세 보기 →</Link>}</span></div></section>
       <div className="map-summaries">{x && <>
         <Tile title={x.concept}><div className="mxoverview" tabIndex={0} role="region" aria-label="후보와 단계 근거"><p>{x.domain} · {x.origin}</p><h3>다음에 확인할 근거</h3><p>{x.next_evidence_needed || "등록된 조사 요청 없음"}</p>
-          <h3>단계 근거</h3><ul>{x.stage_evidence?.length ? <Proof c={x} /> : <li>등록된 단계 근거가 없습니다.</li>}</ul></div>
+          <h3>단계 근거</h3><ul>{x.stage_evidence?.length ? <Proof c={x} /> : <li>등록된 단계 근거가 없음</li>}</ul></div>
           <section className="mxrefs"><h3>출처별 관측과 원문</h3><div className="mxrefscroll" tabIndex={0} role="region" aria-label="출처별 관측과 원문 목록">
             {keys.filter((k) => amount(x, k)! > 0).sort((a, b) => amount(x, b)! - amount(x, a)!).map((k) => <div key={k} className="mxgroup"><div className="mxgrouphead"><b>{mxName(k)}</b><small>관측 {nf(amount(x, k)!)}건 · 원문 예시 {x.sources[k].examples?.length || 0}건</small></div><Docs c={x} k={k} /></div>)}
-            {!keys.some((k) => amount(x, k)! > 0) && <p>등록된 출처가 없습니다.</p>}</div></section></Tile>
+            {!keys.some((k) => amount(x, k)! > 0) && <p>등록된 출처가 없음</p>}</div></section></Tile>
         <Tile title="출처별 수집 기록">{keys.map((k) => <div key={k} className="mxbar"><span>{mxName(k)}</span><i><em style={{ width: `${100 * pack.coverage[k].n / pack.coverage[keys[0]].n}%` }} /></i><b>{nf(pack.coverage[k].n)}</b></div>)}</Tile></>}</div>
       <dialog className="mxmodal" ref={modal} onClose={() => setOpen(null)} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}><div className="mxinside">{open && x && <>
         <header><h2>{x.concept}</h2><button aria-label="닫기" onClick={() => modal.current?.close()}>×</button></header><h3>{mxName(open)} · {nf(amount(x, open)!)}건</h3><Docs c={x} k={open} />
@@ -85,22 +85,22 @@ export function Replay({ ctx }: { ctx: Ctx }) {
         <div><span>상위 200개 적중률</span><strong>{(m["P@200"] * 100).toFixed(1)}%</strong></div>
         <div><span>적중 / 미적중</span><strong>{hits}개 / {200 - hits}개</strong></div>
         <div><span>전체 후보 급증률 대비</span><strong>{m["lift@200"]}배</strong></div></div>
-      <p>가속도 × 기술성 필터로 선별한 표현 중 이후 기업 발표에서 언급이 급증한 비율입니다. 기술의 상용화 성공률과는 다릅니다.</p>
+      <p>가속도 × 기술성 필터로 선별한 표현 중 이후 기업 발표에서 언급이 급증한 비율임. 기술의 상용화 성공률과는 다름</p>
       <div className="ob-scroll"><table className="t"><thead><tr><th>선별 방식</th><th>상위 50개</th><th>상위 200개</th><th>상위 1,000개</th><th>전체 대비 (상위 200개)</th></tr></thead>
         <tbody>{Object.entries(v.precision).map(([k, x]: Any) => <tr key={k}><td>{k.replace("기술성 관문", "기술성 필터")}</td>
           {[50, 200, 1000].map((n) => <td key={n}><b>{(100 * x["P@" + n]).toFixed(1)}%</b><div className="rvbar" style={{ width: `${100 * x["P@" + n] / .25}%` }} /></td>)}<td>{x["lift@200"]}배</td></tr>)}</tbody></table></div>
-      <small>표 안의 비율은 상위 N개 중 적중한 비율입니다. 막대의 오른쪽 끝은 25%입니다.</small></section>
+      <small>표 안의 비율은 상위 N개 중 적중한 비율임. 막대의 오른쪽 끝은 25%임</small></section>
       <div className="rvgrid">{["top_hits_gated", "top_misses_gated"].map((k, i) => <section key={k} className="rvbox"><h2>{i ? "미적중" : "적중"} 표현 예시</h2>{(v[k] || []).slice(0, 5).map((x: string) => <p key={x}>{x}</p>)}</section>)}</div>
-      <p>홍보 문구도 급증할 수 있습니다. 기술 용어로서의 적합성과 실제 도입 여부는 별도로 확인해야 합니다.</p>
+      <p>홍보 문구도 급증할 수 있음. 기술 용어로서의 적합성과 실제 도입 여부는 별도로 확인해야 함</p>
       <details className="rvbox verify-method" id="verify-method" ref={info}><summary>데이터 및 분석 방법</summary><dl className="task-kv">
-        <dt>분석 방식</dt><dd>저장된 관측 자료로 검토 순서를 계산합니다. PST 요약은 편집한 설명이며, 물어보기는 질문 키워드와 저장된 답변을 사용합니다.</dd>
+        <dt>분석 방식</dt><dd>저장된 관측 자료로 검토 순서를 계산함. PST 요약은 편집한 설명이며, 물어보기는 질문 키워드와 저장된 답변을 사용함</dd>
         <dt>수집·정제</dt><dd>기초 문서 {nf(pack.clean.documents)}건 · 정제 전 {nf(pack.corpus.chunks)}개 청크 → 정제 후 {nf(pack.clean.chunks)}개 청크</dd>
-        <dt>비교 기간</dt><dd>전 출처 비교는 2025.11.21–2026.11.20. 기업의 장기 증감은 60개월 자료로 별도 계산했습니다.</dd>
-        <dt>임베딩</dt><dd>문서 군집 {pack.primary.primary} · 짧은 용어 {pack.primary.term_model}. 모델 선택은 잠정 결과입니다.</dd>
+        <dt>비교 기간</dt><dd>전 출처 비교는 2025.11.21–2026.11.20. 기업의 장기 증감은 60개월 자료로 별도 계산했음</dd>
+        <dt>임베딩</dt><dd>문서 군집 {pack.primary.primary} · 짧은 용어 {pack.primary.term_model}. 모델 선택은 잠정 결과임</dd>
         <dt>약신호</dt><dd>기업 문서 8건 이상 표현 {nf(pack.kw["terms_with_corp_df>=8"])}개 중 필터 적용 후 약신호형 {nf(pack.kw.weak_signal_type_after_filters)}개</dd>
         <dt>PPSTE</dt><dd>{pack.qa.chunks}개 청크 표본 · 추출 항목 {a.items}개 · A단계 인용문 정확 일치율 {(100 * a.quote_exact_match_rate).toFixed(2)}% · 엄격 스키마 통과율 {(100 * a.strict_schema_valid_rate).toFixed(2)}%</dd>
         <dt>PST 네트워크</dt><dd>{pack.net.nodes}개 노드 · 유형 관계 {pack.net.typed_relation_edges}개 · 공동 출현 {pack.net.cocontext_pairs}쌍</dd>
-        <dt>출처 한계</dt><dd>GitHub·Hugging Face 등은 대표 질의와 수집 상한의 영향을 받습니다. 위키 일별 관측 건수는 페이지 조회 수와 단위가 다릅니다.</dd></dl></details>
+        <dt>출처 한계</dt><dd>GitHub·Hugging Face 등은 대표 질의와 수집 상한의 영향을 받음. 위키 일별 관측 건수는 페이지 조회 수와 단위가 다름</dd></dl></details>
     </div>
   );
 }

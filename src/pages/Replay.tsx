@@ -31,7 +31,7 @@ export default function Replay({ d }: { d: AtlasData }) {
         <div className="axis"><span>{mock.MONTHS[0]}</span><span>{mock.MONTHS[mock.MONTHS.length - 1]}</span></div>
       </Panel>
       <div className="grid-2">
-        <Panel title={`그 시점에 알 수 있던 근거 ${known.length}건`} sub="회색 줄은 아직 일어나지 않은 일입니다.">
+        <Panel title={`그 시점에 알 수 있던 근거 ${known.length}건`} sub="회색 줄은 아직 일어나지 않은 일임">
           <ol className="timeline">{evs.map((e, i) => {
             const future = e.d.slice(0, 7) > month;
             return (
@@ -45,7 +45,7 @@ export default function Replay({ d }: { d: AtlasData }) {
         <Panel title="판단 기록" sub="그 시점의 판정과 이유">
           {vNow.length ? <ol className="timeline">{vNow.map((v, i) => (
             <li key={i}><time>{v.d}</time><Badge tone={i === vNow.length - 1 ? "info" : "plain"}>{v.v}</Badge><span>{v.why}</span></li>
-          ))}</ol> : <p className="note">이 시점에는 아직 후보로 올라오지 않았습니다.</p>}
+          ))}</ol> : <p className="note">이 시점에는 아직 후보로 올라오지 않았음</p>}
         </Panel>
       </div>
     </>

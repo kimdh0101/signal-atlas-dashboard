@@ -66,7 +66,7 @@ export function DetailTrend({ A, name, src = -1 }: { A: AtlasExtra; name: string
     <div className="monthly-trend mt-detail">
       <div className="mt-caption"><b>{src < 0 ? "전체 출처" : A.monthlyActual.sources[src]}</b><span>2025.12 – 2026.11</span></div>
       <div className="mt-scroll" tabIndex={0} aria-label="월별 관측량 그래프">
-        <svg viewBox="0 0 544 202" role="img" aria-label={`${name} 월별 관측 건수. 월별 수치는 아래 표에서도 확인할 수 있습니다.`}><text x="27" y="22" textAnchor="end" className="mt-axis">건</text><rect x="495" y="26" width="39" height="144" fill="#c78a19" opacity=".12" />{grid}{segments}{points}</svg>
+        <svg viewBox="0 0 544 202" role="img" aria-label={`${name} 월별 관측 건수. 월별 수치는 아래 표에서도 확인할 수 있음`}><text x="27" y="22" textAnchor="end" className="mt-axis">건</text><rect x="495" y="26" width="39" height="144" fill="#c78a19" opacity=".12" />{grid}{segments}{points}</svg>
       </div>
       <div className="mt-key"><span>{legend}</span><span>11월은 20일까지 집계</span></div>
     </div>
@@ -118,11 +118,14 @@ export function HistoryMarkup({ h, compact = false }: { h: Any; compact?: boolea
       <blockquote>{r.text}<br /><small>{r.loc}</small></blockquote>
       {h.contrast && <><p>대조 기록 · <Ref x={h.contrast} /></p><blockquote>{h.contrast.text}</blockquote></>}
       <details><summary>과거 원문과 관측 범위</summary>
-        <p>2021.11~2026.10 통합 관측 원장과 문서 본문 조각을 대조했습니다. 후보 검색 표현에 걸린 URL은 {h.matched}개이며, 그중 최근 3개월 자료는 {h.recent}개입니다. 검색 결과에는 주변 용어와 동음이의어가 포함됩니다. 최초 관측일은 이 범위에서 위 문제·해결 조합을 명시한 것으로 확인한 가장 이른 문서의 기록일입니다. 출처별 수집 시작일과 검색어에 따라 더 이른 기록이 빠질 수 있습니다.</p>
-        <p>40개 기업 공식 발표 제목에서도 별도로 확인했습니다. 해당 표현이 들어간 문서는 {t.n}건입니다. A의 8~10월 대 2~7월 평균 언급률 배수는 {t.ratio == null ? "이전 언급률이 0이라 산출할 수 없습니다" : t.ratio.toFixed(2) + "배입니다"}. 제목에서 최근 처음 관측된 기업 {t.new}곳 중 기존 본문 원장의 신규 기업과 일치한 곳은 {t.cross}곳입니다.</p>
+        <p>2021.11~2026.10 통합 관측 원장과 문서 본문 조각을 대조했음. 후보 검색 표현에 걸린 URL은 {h.matched}개이며, 그중 최근 3개월 자료는 {h.recent}개임. 검색 결과에는 주변 용어와 동음이의어가 포함됨. 최초 관측일은 이 범위에서 위 문제·해결 조합을 명시한 것으로 확인한 가장 이른 문서의 기록일임. 출처별 수집 시작일과 검색어에 따라 더 이른 기록이 빠질 수 있음</p>
+        <p>40개 기업 공식 발표 제목에서도 별도로 확인했음. 해당 표현이 들어간 문서는 {t.n}건임. A의 8~10월 대 2~7월 평균 언급률 배수는 {t.ratio == null ? "이전 언급률이 0이라 산출할 수 없음" : t.ratio.toFixed(2) + "배임"}. 제목에서 최근 처음 관측된 기업 {t.new}곳 중 기존 본문 원장의 신규 기업과 일치한 곳은 {t.cross}곳임</p>
         <p>2~10월 제목 언급/전체 · {t.monthly.map((x: number[]) => x.join("/")).join(" · ")}</p>
         {t.refs.map((x: string[], i: number) => <p key={i}><SafeLink url={x[2]} label={x[0] + " · " + x[1] + " · " + x[3]} /></p>)}
       </details>
     </>
   );
 }
+
+/** **강조** 표기를 굵은 인디고 글씨로 그리는 짧은 문장용 도우미 */
+export const rich = (s: string) => s.split(/\*\*(.+?)\*\*/g).map((x, i) => (i % 2 ? <b key={i} className="em">{x}</b> : x));

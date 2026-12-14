@@ -37,7 +37,7 @@ export default function Ask({ d, viewer = false }: { d: AtlasData; viewer?: bool
         {AUDIENCES.map((x) => <button key={x.key} className={aud === x.key ? "on" : ""} onClick={() => setAud(x.key)} title={x.asks}>{x.emoji} {x.label}</button>)}
       </div>}>
         <div className="chat">
-          {!log.length && <div className="empty"><p>기술에 대해 물어보세요. 근거가 도달한 단계보다 강한 표현은 쓰지 않습니다.</p>
+          {!log.length && <div className="empty"><p>기술에 대해 질문 가능 · 근거가 도달한 단계보다 강한 표현은 쓰지 않음</p>
             <div className="tags">{EXAMPLES.map((e) => <button key={e} className="chip" onClick={() => ask(e)}>{e}</button>)}</div></div>}
           {log.map(({ q, a, ran }, i) => (
             <div key={i} className="turn" ref={i === log.length - 1 ? lastTurn : undefined} style={{ scrollMarginTop: 80 }}>
@@ -65,7 +65,7 @@ export default function Ask({ d, viewer = false }: { d: AtlasData; viewer?: bool
       {(!viewer || !!last?.links.length) && <Panel title="PST 연결로 본 답의 출처" sub="답에 쓴 해결책·기술이 핵심 문제와 어떻게 이어지는지">
         {last?.links.length ? <ul className="links">{last.links.map((l, i) => (
           <li key={i}><span className="from">{l.from}</span><small>{l.kind}</small><span className="to">{l.to}</span></li>
-        ))}</ul> : <p className="note">답변이 나오면 인용한 노드의 연결이 여기 표시됩니다.</p>}
+        ))}</ul> : <p className="note">답변이 나오면 인용한 노드의 연결이 여기 표시됨</p>}
       </Panel>}
     </div>
   );
