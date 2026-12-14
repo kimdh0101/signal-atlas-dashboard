@@ -1782,3 +1782,5 @@ body,body *{word-break:keep-all;overflow-wrap:break-word}
 .guide-logo{display:block;margin:0 0 8px;height:19px;width:auto}
 
 .team strong{line-height:1}.team-word{display:block;width:132px;height:auto;margin-bottom:5px}
+.team{display:block}.team-mark{display:none}.team-word{width:172px;margin:2px 0 7px}
+.app.collapsed .team{display:flex}.app.collapsed .team-mark{display:grid}
